@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LifeUp</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --green: #22c55e; --text: #f8fafc; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 480px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .xp-badge { background: var(--accent); color: #0f172a; font-weight: bold; padding: 6px 14px; border-radius: 20px; }
+    .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    h2 { margin-top: 0; font-size: 1.1rem; color: #94a3b8; }
+    .habit { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #0f172a; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
+    .habit.done { opacity: 0.5; text-decoration: line-through; }
+    #game-box { height: 150px; border-radius: 12px; background: #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; cursor: pointer; user-select: none; text-align: center; padding: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>🚀 LifeUp</h1>
+      <div class="xp-badge" id="xp-display">0 XP</div>
+    </div>
+
+    <div class="card">
+      <h2>Tägliche Ziele (+25 XP)</h2>
+      <div id="habit-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚡ Minigame: Reaktions-Test</h2>
+      <div id="game-box" onclick="handleGameClick()">Tippen zum Starten</div>
+    </div>
+  </div>
+
+  <script>
+    let xp = Number(localStorage.getItem('lifeup_xp')) || 0;
+    let habits = JSON.parse(localStorage.getItem('lifeup_habits')) || [
+      { text: '💧 2 Liter Wasser trinken', done: false },
+      { text: '🏃 20 Min. Bewegung / Sport', done: false },
+      { text: '🧠 15 Min. etwas Neues lernen', done: false }
+    ];
+
+    function save() {
+      localStorage.setItem('lifeup_xp', xp);
+      localStorage.setItem('lifeup_habits', JSON.stringify(habits));
+      render();
+    }
+
+    function toggleHabit(index) {
+      habits[index].done = !habits[index].done;
+      xp += habits[index].done ? 25 : -25;
+      if (xp < 0) xp = 0;
+      save();
+    }
+
+    function render() {
+      document.getElementById('xp-display').textContent = xp + ' XP';
+      const list = document.getElementById('habit-list');
+      list.innerHTML = '';
+      habits.forEach((h, i) => {
+        const div = document.createElement('div');
+        div.className = 'habit' + (h.done ? ' done' : '');
+        div.innerHTML = `<span>${h.text}</span><span>${h.done ? '✅' : '⬜'}</span>`;
+        div.onclick = () => toggleHabit(i);
+        list.appendChild(div);
+      });
+    }
+
+    // Minigame Logik
+    let state = 'idle', startTime = 0, timer = null;
+    const box = document.getElementById('game-box');
+
+    function handleGameClick() {
+      if (state === 'idle') {
+        state = 'waiting';
+        box.style.background = '#dc2626';
+        box.textContent = 'Warte auf GRÜN...';
+        timer = setTimeout(() => {
+          state = 'ready';
+          box.style.background = '#22c55e';
+          box.textContent = 'JETZT TIPPEN!';
+          startTime = Date.now();
+        }, 1500 + Math.random() * 2500);
+      } else if (state === 'waiting') {
+        clearTimeout(timer);
+        state = 'idle';
+        box.style.background = '#334155';
+        box.textContent = 'Zu früh! Tippen für Neustart';
+      } else if (state === 'ready') {
+        const ms = Date.now() - startTime;
+        const bonus = ms < 350 ? 20 : 10;
+        xp += bonus;
+        save();
+        state = 'idle';
+        box.style.background = '#334155';
+        box.textContent = `${ms} ms! (+${bonus} XP) – Nochmal?`;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
