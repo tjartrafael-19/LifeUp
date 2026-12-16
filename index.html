@@ -159,7 +159,7 @@
     .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
 
-    /* CHARAKTER LAYOUT (Glitch-frei!) */
+    /* CHARAKTER LAYOUT */
     .lvl-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
     .lvl-num { font-size: 1.45rem; font-weight: 900; }
     .lvl-num span { color: var(--cyan); font-size: 0.9rem; }
@@ -325,16 +325,16 @@
     .r-6 { color: var(--r6); border-color: rgba(236, 72, 153, 0.85); box-shadow: 0 0 10px rgba(236, 72, 153, 0.25); }
     .r-7 { color: var(--r7); border-color: #ffffff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
 
-    /* DUNGEON PFAD (nach oben scrollend) */
+    /* DUNGEON PFAD */
     .dungeon-path-wrap {
-      max-height: 410px;
+      max-height: 360px;
       overflow-y: auto;
       background: #050912;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 10px;
       display: flex;
-      flex-direction: column-reverse; /* Ebene 1 unten, Ebene 100 oben */
+      flex-direction: column-reverse;
       gap: 10px;
     }
 
@@ -342,29 +342,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
-    .path-node-row:nth-child(odd) { justify-content: flex-start; padding-left: 16%; }
-    .path-node-row:nth-child(even) { justify-content: flex-end; padding-right: 16%; }
+    .path-node-row:nth-child(odd) { justify-content: flex-start; padding-left: 14%; }
+    .path-node-row:nth-child(even) { justify-content: flex-end; padding-right: 14%; }
 
     .path-node {
       background: #0d1629;
       border: 2px solid var(--border);
       border-radius: 14px;
       padding: 8px 12px;
-      min-width: 175px;
+      min-width: 185px;
       display: flex;
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      position: relative;
     }
     .path-node.unlocked { border-color: var(--cyan); }
+    .path-node.cleared { border-color: rgba(34, 197, 94, 0.7); }
     .path-node.current { border-color: var(--gold); box-shadow: 0 0 14px rgba(251, 191, 36, 0.35); background: #16223b; }
-    .path-node.locked { opacity: 0.48; cursor: not-allowed; }
+    .path-node.locked { opacity: 0.45; cursor: not-allowed; }
     .path-node.boss-node { border-style: dashed; }
 
-    /* KAMPF ARENA (Jurassic World Aktionspunkte) */
+    /* KAMPF ARENA */
     .battle-arena {
       background: #050912;
       border: 1px solid var(--border);
@@ -421,7 +420,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px;
-      height: 125px;
+      height: 130px;
       overflow-y: auto;
       font-size: 0.78rem;
       line-height: 1.45;
@@ -494,6 +493,7 @@
       cursor: pointer;
       padding: 5px;
     }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .nav-btn .ico { font-size: 1.3rem; }
     .nav-btn.active { color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
 
@@ -593,7 +593,7 @@
 
       <div class="sys-box">
         <div class="sys-box-title">
-          <span id="lbl-habits-title">📋 Tägliche Aufgaben</span>
+          <span id="lbl-habits-title">📋 Tägliche Gewohnheiten</span>
           <button class="btn btn-sm" onclick="openHabitModal()">✏️ <span id="lbl-new-habit">Neu</span></button>
         </div>
         <div id="habit-list"></div>
@@ -621,21 +621,21 @@
           <!-- LINKS: HELM, BRUSTPANZER, HOSE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-helm" onclick="openInventoryModal('helm')">
-              <canvas id="slot-ico-helm" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-helm" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-helm">Helm</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-chest" onclick="openInventoryModal('chest')">
-              <canvas id="slot-ico-chest" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-chest" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-chest">Brustpanzer</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-legs" onclick="openInventoryModal('legs')">
-              <canvas id="slot-ico-legs" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-legs" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-legs">Hose</span>
                 <span class="slot-val">Leer</span>
@@ -645,28 +645,28 @@
 
           <!-- MITTE: PIXEL CHARAKTER -->
           <div class="avatar-box">
-            <canvas id="hero-canvas" width="96" height="128" style="width:88px; height:118px; image-rendering:pixelated;"></canvas>
+            <canvas id="hero-canvas" width="96" height="128" style="width:92px; height:122px; image-rendering:pixelated;"></canvas>
             <span style="font-size:0.64rem; color:var(--cyan); margin-top:3px; font-weight:800;">HUNTER</span>
           </div>
 
           <!-- RECHTS: WAFFE, ZWEITE HAND, SCHUHE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-weapon" onclick="openInventoryModal('weapon')">
-              <canvas id="slot-ico-weapon" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-weapon" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-weapon">Waffe</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-accessory" onclick="openInventoryModal('accessory')">
-              <canvas id="slot-ico-accessory" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-accessory" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-accessory">Zweite Hand</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-boots" onclick="openInventoryModal('boots')">
-              <canvas id="slot-ico-boots" width="64" height="64" style="width:34px; height:34px; image-rendering:pixelated; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-boots" width="64" height="64" style="width:36px; height:36px; image-rendering:pixelated; flex-shrink:0;"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-boots">Schuhe</span>
                 <span class="slot-val">Leer</span>
@@ -727,27 +727,27 @@
       <div class="sys-box" id="battle-panel">
         <div class="sys-box-title">
           <span id="battle-stage-title">Ebene 1 • Die Grabstätte</span>
-          <span id="battle-wave-badge" style="color:var(--gold);">Gegner 1/1</span>
+          <span id="battle-wave-badge" style="color:var(--gold);">Gegner: 1</span>
         </div>
 
         <div class="battle-arena">
           <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted);">
-            <span id="enemy-preview-info">Gegner: ❤️ 60 | ⚔️ 10 | Stil: Ausgewogen</span>
+            <span id="enemy-preview-info">Gegner: ❤️ 68 | ⚔️ 11</span>
             <span id="enemy-style-badge" style="color:var(--cyan); font-weight:700;">Bereit</span>
           </div>
 
           <div class="fighters-row">
             <div class="fighter" id="enemy-fighter-box">
-              <canvas id="enemy-canvas" width="96" height="96" style="width:88px; height:88px; image-rendering:pixelated;"></canvas>
-              <div id="enemy-name" style="font-weight:800; font-size:0.8rem; color:#fca5a5;">Skelett-Späher</div>
+              <canvas id="enemy-canvas" width="96" height="96" style="width:92px; height:92px; image-rendering:pixelated;"></canvas>
+              <div id="enemy-name" style="font-weight:800; font-size:0.8rem; color:#fca5a5;">Gegner</div>
               <div class="hp-wrap"><div class="hp-fill enemy" id="enemy-hp-bar" style="width:100%;"></div></div>
-              <div class="hp-text" id="enemy-hp-text">60 / 60 HP</div>
+              <div class="hp-text" id="enemy-hp-text">68 / 68 HP</div>
             </div>
 
             <div style="font-weight:900; color:var(--cyan); align-self:center;">VS</div>
 
             <div class="fighter" id="player-fighter-box">
-              <canvas id="battle-hero-canvas" width="96" height="96" style="width:88px; height:88px; image-rendering:pixelated;"></canvas>
+              <canvas id="battle-hero-canvas" width="96" height="128" style="width:76px; height:102px; image-rendering:pixelated;"></canvas>
               <div style="font-weight:800; font-size:0.8rem; color:var(--cyan);"><span id="lbl-you">Du</span> (Lv.<span id="battle-player-lvl">1</span>)</div>
               <div class="hp-wrap"><div class="hp-fill" id="player-hp-bar" style="width:100%;"></div></div>
               <div class="hp-text" id="player-hp-text">100 / 100 HP</div>
@@ -757,8 +757,8 @@
           <!-- JURASSIC WORLD AKTIONS-PUNKTE STEUERUNG -->
           <div id="jw-controls" style="display:none;">
             <div class="ap-bar">
-              <span>⚡ <strong id="lbl-ap-pool">Verfügbare Aktionspunkte</strong>: <span id="ap-remaining" style="color:var(--gold); font-weight:900; font-size:0.95rem;">0</span></span>
-              <span style="font-size:0.72rem; color:var(--muted);" id="lbl-ap-hint">Verteile auf Angriff / Block / Sparen</span>
+              <span>⚡ <strong id="lbl-ap-pool">Aktionspunkte dieser Runde</strong>: <span id="ap-remaining" style="color:var(--gold); font-weight:900; font-size:0.95rem;">0</span></span>
+              <span style="font-size:0.72rem; color:var(--muted);" id="lbl-ap-hint">Verteile auf Angriff, Block oder Punkte+</span>
             </div>
 
             <div class="ap-alloc-grid">
@@ -929,7 +929,7 @@
     };
 
     /* ==========================================================================
-       2. SELTENHEITEN, ITEMS, DUNGEONS & SHOP-DATEN
+       2. SELTENHEITEN, 10 WAFFENARTEN, RÜSTUNGEN, EXTRAS & DUNGEONS
        ========================================================================== */
     const RARITIES = [
       { id: 0, de: 'Gewöhnlich',   en: 'Common',       mult: 1.0,  sell: 15,   cls: 'r-0', hex: '#9ca3af' },
@@ -942,39 +942,48 @@
       { id: 7, de: 'Monarch',      en: 'Monarch',      mult: 8.0,  sell: 5000, cls: 'r-7', hex: '#ffffff' }
     ];
 
-    // 4 Rüstungsteile (je Leicht / Mittel / Schwer) + Waffe + Zweite Hand
+    // 4 Rüstungsteile (je Leicht / Mittel / Schwer) + 10 bekannte Waffenarten + Extras
     const ITEM_TEMPLATES = [
-      // Helm
-      { slot: 'helm', type: 'Light',  de: 'Schatten-Kapuze',       en: 'Shadow Hood',        art: 'hood',   str: 2,  agi: 8 },
+      // HELM (Leicht / Mittel / Schwer)
+      { slot: 'helm', type: 'Light',  de: 'Kapuze der Schatten',   en: 'Shadow Hood',        art: 'hood',   str: 2,  agi: 9 },
       { slot: 'helm', type: 'Medium', de: 'Kettenhaube',           en: 'Chain Coif',         art: 'helm',   str: 5,  agi: 3 },
-      { slot: 'helm', type: 'Heavy',  de: 'Obsidian-Vollhelm',     en: 'Obsidian Greathelm', art: 'helm',   str: 10, agi: -4 },
-      // Brustpanzer
-      { slot: 'chest', type: 'Light',  de: 'Leder-Wams',           en: 'Leather Tunic',      art: 'armor',  str: 3,  agi: 10 },
+      { slot: 'helm', type: 'Heavy',  de: 'Eisen-Vollhelm',        en: 'Iron Greathelm',     art: 'helm',   str: 10, agi: -4 },
+
+      // BRUSTPANZER (Leicht / Mittel / Schwer)
+      { slot: 'chest', type: 'Light',  de: 'Lederwams',            en: 'Leather Tunic',      art: 'armor',  str: 3,  agi: 10 },
       { slot: 'chest', type: 'Medium', de: 'Kettenhemd',           en: 'Mail Hauberk',       art: 'armor',  str: 7,  agi: 3 },
-      { slot: 'chest', type: 'Heavy',  de: 'Diamant-Plattenpanzer',en: 'Diamond Plate',      art: 'armor',  str: 15, agi: -6 },
-      // Hose
-      { slot: 'legs', type: 'Light',  de: 'Nachtläufer-Hose',     en: 'Nightrunner Pants',  art: 'pants',  str: 1,  agi: 9 },
-      { slot: 'legs', type: 'Medium', de: 'Eisenring-Beinschutz', en: 'Chain Greaves',      art: 'pants',  str: 5,  agi: 2 },
-      { slot: 'legs', type: 'Heavy',  de: 'Goldstahl-Beinpanzer', en: 'Goldsteel Legplates',art: 'pants',  str: 11, agi: -5 },
-      // Schuhe
-      { slot: 'boots', type: 'Light',  de: 'Windläufer-Stiefel',   en: 'Windrunner Boots',   art: 'boots',  str: 1,  agi: 12 },
-      { slot: 'boots', type: 'Medium', de: 'Runen-Stiefel',        en: 'Rune Boots',         art: 'boots',  str: 4,  agi: 5 },
-      { slot: 'boots', type: 'Heavy',  de: 'Koloss-Stampfer',      en: 'Colossus Greaves',   art: 'boots',  str: 9,  agi: -4 },
-      // Waffen
-      { slot: 'weapon', type: 'Dagger',    de: 'Kasakas Giftdolch',  en: 'Kasaka Dagger',     art: 'dagger', str: 11, agi: 14 },
-      { slot: 'weapon', type: 'Katana',    de: 'Blitz-Katana',       en: 'Lightning Katana',  art: 'sword',  str: 16, agi: 8 },
-      { slot: 'weapon', type: 'Greatsword',de: 'Dämonen-Großschwert', en: 'Demon Greatsword',  art: 'gsword', str: 28, agi: -8 },
-      { slot: 'weapon', type: 'Axe',       de: 'Schädelspalter-Axt', en: 'Skullsplitter Axe', art: 'axe',    str: 25, agi: -5 },
-      // Zweite Hand / Accessoires
-      { slot: 'accessory', type: 'Shield', de: 'Turmschild',       en: 'Tower Shield',      art: 'shield', str: 7,  agi: -5 },
-      { slot: 'accessory', type: 'Buckler',de: 'Parier-Schild',    en: 'Buckler',           art: 'shield', str: 4,  agi: 7 },
-      { slot: 'accessory', type: 'Ring',   de: 'Monarchen-Ring',   en: 'Monarch Ring',      art: 'ring',   str: 12, agi: 10 },
-      { slot: 'accessory', type: 'Rune',   de: 'Eile-Rune',        en: 'Haste Rune',        art: 'rune',   str: 5,  agi: 15 },
-      { slot: 'accessory', type: 'Potion', de: 'Kraft-Elixier',    en: 'Might Elixir',      art: 'potion', str: 16, agi: 2 }
+      { slot: 'chest', type: 'Heavy',  de: 'Plattenpanzer',        en: 'Plate Cuirass',      art: 'armor',  str: 15, agi: -6 },
+
+      // HOSE (Leicht / Mittel / Schwer)
+      { slot: 'legs', type: 'Light',  de: 'Späherhose',           en: 'Scout Breeches',     art: 'pants',  str: 1,  agi: 9 },
+      { slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz',     en: 'Mail Leggings',      art: 'pants',  str: 5,  agi: 2 },
+      { slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 'pants',  str: 11, agi: -5 },
+
+      // SCHUHE (Leicht / Mittel / Schwer)
+      { slot: 'boots', type: 'Light',  de: 'Leichtstiefel',        en: 'Light Boots',        art: 'boots',  str: 1,  agi: 12 },
+      { slot: 'boots', type: 'Medium', de: 'Reiterstiefel',        en: 'Rider Boots',        art: 'boots',  str: 4,  agi: 5 },
+      { slot: 'boots', type: 'Heavy',  de: 'Eisenstiefel',         en: 'Iron Sabatons',      art: 'boots',  str: 9,  agi: -4 },
+
+      // 10 BEKANNTE WAFFENARTEN mit klaren Eigenschaften
+      { slot: 'weapon', type: 'Dolch',       de: 'Giftdolch',        en: 'Dagger',       art: 'dagger',     str: 9,  agi: 16 },
+      { slot: 'weapon', type: 'Schwert',     de: 'Ritterschwert',    en: 'Sword',        art: 'sword',      str: 16, agi: 6 },
+      { slot: 'weapon', type: 'Großschwert', de: 'Großschwert',      en: 'Greatsword',   art: 'gsword',     str: 28, agi: -8 },
+      { slot: 'weapon', type: 'Hammer',      de: 'Kriegshammer',     en: 'Warhammer',    art: 'hammer',     str: 32, agi: -11 },
+      { slot: 'weapon', type: 'Morgenstern', de: 'Morgenstern',      en: 'Morningstar',  art: 'morningstar',str: 24, agi: -5 },
+      { slot: 'weapon', type: 'Bogen',       de: 'Langbogen',        en: 'Bow',          art: 'bow',        str: 15, agi: 11 },
+      { slot: 'weapon', type: 'Armbrust',    de: 'Schwere Armbrust', en: 'Crossbow',     art: 'crossbow',   str: 22, agi: -4 },
+      { slot: 'weapon', type: 'Speer',       de: 'Sturmspeer',       en: 'Spear',        art: 'spear',      str: 18, agi: 8 },
+      { slot: 'weapon', type: 'Streitaxt',   de: 'Streitaxt',        en: 'Battleaxe',    str: 26, agi: -7 },
+      { slot: 'weapon', type: 'Klinge',      de: 'Schattenklinge',   en: 'Blade',        art: 'blade',      str: 14, agi: 12 },
+
+      // EXTRAS / ZWEITE HAND (Ringe, Runen, Schilde, Tränke)
+      { slot: 'accessory', type: 'Ring',   de: 'Siegelring',       en: 'Signet Ring',   art: 'ring',   str: 8,  agi: 8 },
+      { slot: 'accessory', type: 'Rune',   de: 'Runenstein',       en: 'Rune Stone',    art: 'rune',   str: 10, agi: 10 },
+      { slot: 'accessory', type: 'Schild', de: 'Wächterschild',    en: 'Guard Shield',  art: 'shield', str: 9,  agi: -4 },
+      { slot: 'accessory', type: 'Trank',  de: 'Krafttrank',       en: 'Strength Vial', art: 'potion', str: 14, agi: 3 }
     ];
 
-    // 10 Dungeon-Welten (1-100) mit je 3 Kleingegner-Typen & 1 Boss
-    // Kampfstile: 'tank' (viel Defensive/Block), 'rusher' (viel Angriff + Punkte herstellen), 'tactical' (ausgewogen / spart Punkte)
+    // 10 Dungeon-Welten (1-100) mit vielfältigen Kleingegnern & Bossen
     const DUNGEON_WORLDS = [
       {
         min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1',
@@ -990,23 +999,23 @@
         mobs: [
           { de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', style: 'tank', kind: 'giant' },
           { de: 'Kleiner Ninja-Goblin', en: 'Mini Ninja Goblin', style: 'rusher', kind: 'goblin' },
-          { de: 'Sporen-Schamane', en: 'Spore Shaman', style: 'tactical', kind: 'mage' }
+          { de: 'Sporen-Bestie', en: 'Spore Beast', style: 'tactical', kind: 'beast' }
         ],
         boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', style: 'tank', kind: 'boss' }
       },
       {
         min: 21, max: 30, de: 'Verfluchter Wald', en: 'Cursed Forest', color: '#a3e635',
         mobs: [
-          { de: 'Rinden-Wächter', en: 'Bark Guardian', style: 'tank', kind: 'giant' },
-          { de: 'Schatten-Stalker', en: 'Shadow Stalker', style: 'rusher', kind: 'goblin' },
-          { de: 'Dornen-Bogenschütze', en: 'Thorn Archer', style: 'tactical', kind: 'archer' }
+          { de: 'Gift-Spinne', en: 'Venom Spider', style: 'rusher', kind: 'spider' },
+          { de: 'Rinden-Koloss', en: 'Bark Colossus', style: 'tank', kind: 'giant' },
+          { de: 'Dornen-Schütze', en: 'Thorn Marksman', style: 'tactical', kind: 'archer' }
         ],
         boss: { de: 'Wächter des Waldes', en: 'Forest Sovereign', style: 'rusher', kind: 'boss' }
       },
       {
         min: 31, max: 40, de: 'Vulkankern', en: 'Magma Core', color: '#fb923c',
         mobs: [
-          { de: 'Basalt-Golem', en: 'Basalt Golem', style: 'tank', kind: 'giant' },
+          { de: 'Magma-Golem', en: 'Magma Golem', style: 'tank', kind: 'giant' },
           { de: 'Funken-Goblin', en: 'Spark Goblin', style: 'rusher', kind: 'goblin' },
           { de: 'Glut-Magier', en: 'Ember Mage', style: 'tactical', kind: 'mage' }
         ],
@@ -1015,25 +1024,25 @@
       {
         min: 41, max: 50, de: 'Ewiges Eis', en: 'Eternal Frost', color: '#38bdf8',
         mobs: [
-          { de: 'Eis-Panzerbär', en: 'Frost Ironbear', style: 'tank', kind: 'giant' },
+          { de: 'Frost-Bestie', en: 'Frost Beast', style: 'tank', kind: 'beast' },
           { de: 'Kristall-Schütze', en: 'Crystal Archer', style: 'tactical', kind: 'archer' },
-          { de: 'Schnee-Wiesel', en: 'Snow Raider', style: 'rusher', kind: 'goblin' }
+          { de: 'Schnee-Goblin', en: 'Snow Goblin', style: 'rusher', kind: 'goblin' }
         ],
         boss: { de: 'Frostmonarch Sillad', en: 'Frost Monarch Sillad', style: 'tactical', kind: 'boss' }
       },
       {
         min: 51, max: 60, de: 'Ameisen-Nest', en: 'Ant Nest', color: '#c084fc',
         mobs: [
-          { de: 'Panzer-Soldat', en: 'Armored Soldier', style: 'tank', kind: 'giant' },
+          { de: 'Panzer-Käfer', en: 'Armored Spider', style: 'tank', kind: 'spider' },
           { de: 'Flügel-Jäger', en: 'Winged Hunter', style: 'rusher', kind: 'goblin' },
-          { de: 'Säure-Speier', en: 'Acid Caster', style: 'tactical', kind: 'mage' }
+          { de: 'Säure-Magier', en: 'Acid Caster', style: 'tactical', kind: 'mage' }
         ],
         boss: { de: 'Ameisenkönig Beru', en: 'Ant King Beru', style: 'rusher', kind: 'boss' }
       },
       {
         min: 61, max: 70, de: 'Dämonenturm', en: 'Demon Spire', color: '#f87171',
         mobs: [
-          { de: 'Höllen-Bastion', en: 'Hell Bastion', style: 'tank', kind: 'giant' },
+          { de: 'Höllen-Koloss', en: 'Hell Colossus', style: 'tank', kind: 'giant' },
           { de: 'Klingen-Teufel', en: 'Blade Imp', style: 'rusher', kind: 'goblin' },
           { de: 'Seelen-Hexer', en: 'Soul Warlock', style: 'tactical', kind: 'mage' }
         ],
@@ -1042,17 +1051,17 @@
       {
         min: 71, max: 80, de: 'Ruinen-Tempel', en: 'Ancient Ruins', color: '#facc15',
         mobs: [
-          { de: 'Säulen-Wächter', en: 'Pillar Sentinel', style: 'tank', kind: 'giant' },
-          { de: 'Runen-Bogenschütze', en: 'Rune Marksman', style: 'tactical', kind: 'archer' },
-          { de: 'Blitz-Springer', en: 'Volt Striker', style: 'rusher', kind: 'goblin' }
+          { de: 'Wächter-Golem', en: 'Sentinel Golem', style: 'tank', kind: 'giant' },
+          { de: 'Runen-Schütze', en: 'Rune Marksman', style: 'tactical', kind: 'archer' },
+          { de: 'Blitz-Goblin', en: 'Volt Goblin', style: 'rusher', kind: 'goblin' }
         ],
         boss: { de: 'System-Architekt', en: 'System Architect', style: 'tactical', kind: 'boss' }
       },
       {
         min: 81, max: 90, de: 'Leeren-Riss', en: 'Void Rift', color: '#f472b6',
         mobs: [
-          { de: 'Riss-Koloss', en: 'Rift Colossus', style: 'tank', kind: 'giant' },
-          { de: 'Leeren-Klinge', en: 'Void Blade', style: 'rusher', kind: 'goblin' },
+          { de: 'Leeren-Spinne', en: 'Void Spider', style: 'rusher', kind: 'spider' },
+          { de: 'Riss-Bestie', en: 'Rift Beast', style: 'tank', kind: 'beast' },
           { de: 'Astral-Magier', en: 'Astral Mage', style: 'tactical', kind: 'mage' }
         ],
         boss: { de: 'Fürst der Leere', en: 'Lord of the Void', style: 'rusher', kind: 'boss' }
@@ -1060,9 +1069,9 @@
       {
         min: 91, max: 100, de: 'Monarchen-Thron', en: 'Monarch Throne', color: '#ffffff',
         mobs: [
-          { de: 'Garde-Riese', en: 'Royal Guard Giant', style: 'tank', kind: 'giant' },
-          { de: 'Schatten-Klinge', en: 'Shadow Assassin', style: 'rusher', kind: 'goblin' },
-          { de: 'Drachen-Priester', en: 'Dragon Priest', style: 'tactical', kind: 'mage' }
+          { de: 'Garde-Koloss', en: 'Royal Guard Giant', style: 'tank', kind: 'giant' },
+          { de: 'Schatten-Goblin', en: 'Shadow Goblin', style: 'rusher', kind: 'goblin' },
+          { de: 'Drachen-Schütze', en: 'Dragon Archer', style: 'tactical', kind: 'archer' }
         ],
         boss: { de: 'Drachenkaiser Antares', en: 'Dragon Emperor Antares', style: 'rusher', kind: 'boss' }
       }
@@ -1075,7 +1084,6 @@
       { id: 'c4', de: 'Göttliche Truhe', en: 'Divine Chest', price: 2000, count: 4, weights: [0, 0, 0, 0, 42, 34, 17, 7] }
     ];
 
-    // 8 Lucky-Spin Preise (500 Coins/Dreh, Selten bis Göttlich/Monarch + Coins)
     const SPIN_REWARDS = [
       { id: 's1', de: '+250 Coins', en: '+250 Coins', type: 'coins', amount: 250, rarity: 2, weight: 28 },
       { id: 's2', de: 'Seltenes Item', en: 'Rare Item', type: 'item', rarity: 2, weight: 25 },
@@ -1090,16 +1098,16 @@
     const RANDOM_QUESTS = [
       { emoji: '💧', de: 'Trinke jetzt ein großes Glas Wasser', en: 'Drink a full glass of water right now' },
       { emoji: '🧘', de: '5 Minuten dehnen und tief durchatmen', en: 'Stretch and breathe deeply for 5 minutes' },
-      { emoji: '🧹', de: 'Räume 10 Dinge auf deinem Tisch/Zimmer auf', en: 'Tidy up 10 items around your space' },
+      { emoji: '🧹', de: 'Räume 10 Dinge an ihren Platz', en: 'Tidy up 10 items around your space' },
       { emoji: '💪', de: 'Mache 25 Kniebeugen oder Liegestütze', en: 'Do 25 squats or push-ups' },
-      { emoji: '📖', de: 'Lies 10 Seiten oder einen langen Artikel', en: 'Read 10 pages or a focused article' },
+      { emoji: '📖', de: 'Lies 10 Seiten oder einen Artikel', en: 'Read 10 pages or a focused article' },
       { emoji: '🚶', de: 'Gehe 10 Minuten an die frische Luft', en: 'Take a 10-minute walk outside' }
     ];
 
     /* ==========================================================================
        3. SPIELSTAND & SPEICHER
        ========================================================================== */
-    const SAVE_KEY = 'lifeup_solo_v2_save';
+    const SAVE_KEY = 'lifeup_solo_v3_save';
     const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 
     function defaultState() {
@@ -1117,14 +1125,14 @@
         randomQuest: null,
         inventory: [],
         equipped: { helm: null, chest: null, legs: null, boots: null, weapon: null, accessory: null },
-        appearance: { hair: '#b45309', outfit: '#1e293b', trim: '#38bdf8' },
+        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' },
         maxDungeon: 1,
         selectedDungeon: 1
       };
     }
 
     let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || defaultState();
-    if (!state.appearance) state.appearance = { hair: '#b45309', outfit: '#1e293b', trim: '#38bdf8' };
+    if (!state.appearance) state.appearance = { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
     if (!state.lang) state.lang = 'de';
 
     function save() {
@@ -1137,7 +1145,7 @@
     const tplName = (tpl) => tpl[state.lang] || tpl.de;
 
     /* ==========================================================================
-       4. MODAL-STACK (Zurück zum vorherigen Fenster!)
+       4. MODAL-STACK
        ========================================================================== */
     let modalStack = [];
 
@@ -1189,10 +1197,14 @@
     }
 
     function computeStats() {
-      // Ausgewogenes HP-Wachstum pro Level (kein extremes Explodieren)
       const hp = 100 + (state.level - 1) * 18;
-      // Defense steigt moderat mit Level und gibt prozentuale Schadensresistenz
-      const def = 8 + (state.level - 1) * 3;
+      let def = 8 + (state.level - 1) * 3;
+
+      // Bogen & Armbrust geben durch Distanz/Präzision einen kleinen extra Defensive-Bonus
+      const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
+      if (eqWeapon && (eqWeapon.type === 'Bogen' || eqWeapon.type === 'Bow')) def += 4;
+      if (eqWeapon && (eqWeapon.type === 'Armbrust' || eqWeapon.type === 'Crossbow')) def += 6;
+
       const resistPct = Math.min(65, Math.round((def / (def + 80)) * 100));
 
       let str = 14 + (state.level - 1) * 2;
@@ -1398,7 +1410,6 @@
       if (!state.randomQuest) return;
       state.randomQuest = null;
       grantXP(20);
-      // Genau 1 Item, von Ungewöhnlich (1) bis Legendär (5)
       const rId = 1 + rollFromWeights([55, 28, 12, 4, 1]);
       const item = generateItem(rId);
       state.inventory.push(item);
@@ -1550,7 +1561,7 @@
       const filterHTML = `
         <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px;">
           ${slots.map(s => `
-            <button class="btn btn-sm ${filterSlot === s ? '' : 'btn-ghost'}" onclick="replaceTopModal(t('invBtn'), buildInventoryHTML('${s}'))">
+            <button class="btn btn-sm ${filterSlot === s ? '' : 'btn-ghost'}" onclick="openInventoryModal('${s}')">
               ${s === 'all' ? (state.lang === 'de' ? 'Alle' : 'All') : t('slot' + s.charAt(0).toUpperCase() + s.slice(1))}
             </button>
           `).join('')}
@@ -1565,25 +1576,6 @@
       }
 
       sorted.forEach(it => drawItemPixelArt('sq-cv-' + it.uid, it));
-    }
-
-    function buildInventoryHTML(filterSlot) {
-      const list = filterSlot === 'all'
-        ? state.inventory
-        : state.inventory.filter(i => i.slot === filterSlot);
-      const sorted = [...list].sort((a, b) => b.rarity - a.rarity);
-      const slots = ['all', 'helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'];
-      const filterHTML = `
-        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px;">
-          ${slots.map(s => `
-            <button class="btn btn-sm ${filterSlot === s ? '' : 'btn-ghost'}" onclick="openInventoryModal('${s}')">
-              ${s === 'all' ? (state.lang === 'de' ? 'Alle' : 'All') : t('slot' + s.charAt(0).toUpperCase() + s.slice(1))}
-            </button>
-          `).join('')}
-        </div>
-      `;
-      setTimeout(() => sorted.forEach(it => drawItemPixelArt('sq-cv-' + it.uid, it)), 10);
-      return filterHTML + buildInventoryGridOnly(sorted);
     }
 
     function buildInventoryGridOnly(sorted) {
@@ -1615,7 +1607,7 @@
 
       const html = `
         <div style="text-align:center; margin-bottom:12px;">
-          <canvas id="det-cv-${it.uid}" width="96" height="96" style="width:76px; height:76px; image-rendering:pixelated; background:#070c18; border:2px solid ${rar.hex}; border-radius:14px; padding:6px;"></canvas>
+          <canvas id="det-cv-${it.uid}" width="96" height="96" style="width:80px; height:80px; image-rendering:pixelated; background:#070c18; border:2px solid ${rar.hex}; border-radius:14px; padding:6px;"></canvas>
           <div style="font-size:1.05rem; font-weight:900; color:${rar.hex}; margin-top:8px;">${tplName(it)}</div>
           <div style="font-size:0.78rem; color:var(--muted);">${rName(it.rarity)} • ${it.type} (${it.slot})</div>
         </div>
@@ -1661,7 +1653,7 @@
     }
 
     /* ==========================================================================
-       8. AUSSEHEN & EINSTELLUNGEN (Sprache + Reset mit behaltenen To-Dos)
+       8. AUSSEHEN & EINSTELLUNGEN
        ========================================================================== */
     function openAppearanceModal() {
       const hairs = [
@@ -1754,36 +1746,40 @@
 
     function getEncounterList(floor) {
       const world = getWorldForFloor(floor);
-      const unit = ((floor - 1) % 10) + 1; // 1..10
-      const scale = Math.pow(1.065, floor - 1);
+      const unit = ((floor - 1) % 10) + 1;
+      const scale = Math.pow(1.068, floor - 1);
 
       let count = 1;
       if (unit >= 4 && unit <= 8) count = 2;
       else if (unit === 9) count = 3;
-      else if (unit === 10) count = 1; // Boss
+      else if (unit === 10) count = 1;
 
       const enemies = [];
       for (let i = 0; i < count; i++) {
         if (unit === 10) {
+          const maxHp = Math.round(145 * scale);
           enemies.push({
             name: world.boss[state.lang] || world.boss.de,
             style: world.boss.style,
             kind: 'boss',
-            maxHp: Math.round(140 * scale),
-            atk: Math.round(18 * scale),
-            coinDrop: Math.round((24 + Math.min(26, floor * 0.25)) * 1.3),
-            xpDrop: Math.round(45 * scale)
+            maxHp,
+            hp: maxHp,
+            atk: Math.round(19 * scale),
+            coinDrop: Math.round(25 + Math.min(25, floor * 0.25)),
+            xpDrop: Math.round(48 * scale)
           });
         } else {
           const mob = world.mobs[(floor + i) % world.mobs.length];
+          const maxHp = Math.round(72 * scale);
           enemies.push({
             name: `${mob[state.lang] || mob.de} #${i + 1}`,
             style: mob.style,
             kind: mob.kind,
-            maxHp: Math.round(68 * scale),
-            atk: Math.round(11 * scale),
+            maxHp,
+            hp: maxHp,
+            atk: Math.round(12 * scale),
             coinDrop: Math.min(50, Math.max(10, Math.round(10 + floor * 0.35))),
-            xpDrop: Math.round(18 * scale)
+            xpDrop: Math.round(20 * scale)
           });
         }
       }
@@ -1800,13 +1796,14 @@
         const w = getWorldForFloor(f);
         const isBoss = f % 10 === 0;
         const unlocked = f <= state.maxDungeon;
+        const cleared = f < state.maxDungeon;
         const isCur = f === state.selectedDungeon;
 
         html += `
           <div class="path-node-row">
-            <div class="path-node ${unlocked ? 'unlocked' : 'locked'} ${isCur ? 'current' : ''} ${isBoss ? 'boss-node' : ''}"
+            <div class="path-node ${unlocked ? 'unlocked' : 'locked'} ${cleared ? 'cleared' : ''} ${isCur ? 'current' : ''} ${isBoss ? 'boss-node' : ''}"
                  onclick="selectFloor(${f})">
-              <div style="font-size:1.15rem;">${!unlocked ? '🔒' : (isBoss ? '👑' : (isCur ? '🧙‍♂️' : '⚔️'))}</div>
+              <div style="font-size:1.1rem;">${!unlocked ? '🔒' : (cleared ? '✅' : (isBoss ? '👑' : '⚔️'))}</div>
               <div>
                 <div style="font-weight:900; font-size:0.84rem; color:${isBoss ? '#fca5a5' : '#fff'};">
                   ${state.lang === 'de' ? 'Ebene' : 'Floor'} ${f} ${isBoss ? 'BOSS' : ''}
@@ -1831,6 +1828,8 @@
       active: false,
       busy: false,
       floor: 1,
+      world: null,
+      isBoss: false,
       enemies: [],
       waveIdx: 0,
       playerHp: 100,
@@ -1879,6 +1878,7 @@
 
     function appendLog(msg) {
       const log = document.getElementById('battle-log');
+      if (!log) return;
       log.innerHTML += `<div>${msg}</div>`;
       log.scrollTop = log.scrollHeight;
     }
@@ -1917,12 +1917,11 @@
       battleState.enemyAP = Math.min(5, battleState.enemyAP + 1);
       battleState.alloc = { atk: 0, def: 0, store: 0 };
 
-      document.getElementById('battle-wave-badge').textContent =
-        `${idx + 1} / ${battleState.enemies.length}`;
+      document.getElementById('battle-wave-badge').textContent = `${idx + 1} / ${battleState.enemies.length}`;
       document.getElementById('enemy-name').textContent = e.name;
       document.getElementById('enemy-style-badge').textContent = styleLabel(e.style);
-      document.getElementById('enemy-hp-bar').style.width = '100%';
-      document.getElementById('enemy-hp-text').textContent = `${e.maxHp} / ${e.maxHp} HP`;
+      document.getElementById('enemy-hp-bar').style.width = `${(e.hp / e.maxHp) * 100}%`;
+      document.getElementById('enemy-hp-text').textContent = `${e.hp} / ${e.maxHp} HP`;
       drawEnemyPixelArt('enemy-canvas', battleState.world, e.kind);
 
       appendLog(`<span style="color:var(--cyan);">⚔️ ${e.name} (${styleLabel(e.style)})</span>`);
@@ -1952,7 +1951,6 @@
     }
 
     function chooseEnemyPlan(enemy, eAP) {
-      // Gegner wählt nach seinem Kampfstil: atk, def, store
       let atk = 0, def = 0, store = 0;
       for (let p = 0; p < eAP; p++) {
         const roll = Math.random();
@@ -1965,7 +1963,6 @@
           else if (roll < 0.85) store++;
           else def++;
         } else {
-          // tactical
           if (roll < 0.42) atk++;
           else if (roll < 0.72) def++;
           else store++;
@@ -1981,95 +1978,99 @@
       battleState.busy = true;
       renderAPControls();
 
-      const stats = computeStats();
-      const enemy = battleState.enemies[battleState.waveIdx];
-      const pPlan = { ...battleState.alloc };
-      const ePlan = chooseEnemyPlan(enemy, battleState.enemyAP);
+      try {
+        const stats = computeStats();
+        const enemy = battleState.enemies[battleState.waveIdx];
+        const pPlan = { ...battleState.alloc };
+        const ePlan = chooseEnemyPlan(enemy, battleState.enemyAP);
 
-      // Verbrauchte AP abziehen, plus 'store' gibt nächste Runde extra Punkte!
-      const pSpent = pPlan.atk + pPlan.def + pPlan.store;
-      const eSpent = ePlan.atk + ePlan.def + ePlan.store;
-      battleState.playerAP = Math.max(0, battleState.playerAP - pSpent) + 1 + pPlan.store;
-      battleState.enemyAP = Math.max(0, battleState.enemyAP - eSpent) + 1 + ePlan.store;
+        const pSpent = pPlan.atk + pPlan.def + pPlan.store;
+        const eSpent = ePlan.atk + ePlan.def + ePlan.store;
+        battleState.playerAP = Math.max(0, battleState.playerAP - pSpent) + 1 + pPlan.store;
+        battleState.enemyAP = Math.max(0, battleState.enemyAP - eSpent) + 1 + ePlan.store;
 
-      appendLog(`<b>— ${state.lang === 'de' ? 'Zug gestartet' : 'Turn Start'} —</b>`);
-      await waitMs(650);
+        appendLog(`<b>— ${state.lang === 'de' ? 'Zug gestartet' : 'Turn Start'} —</b>`);
+        await waitMs(650);
 
-      appendLog(`⚡ ${t('you')}: ${pPlan.atk} ${t('atk')} | ${pPlan.def} ${t('def')} | ${pPlan.store} ${t('store')}`);
-      await waitMs(750);
+        appendLog(`⚡ ${t('you')}: ${pPlan.atk} ${t('atk')} | ${pPlan.def} ${t('def')} | ${pPlan.store} ${t('store')}`);
+        await waitMs(750);
 
-      appendLog(`👾 ${enemy.name}: ${ePlan.atk} ${t('atk')} | ${ePlan.def} ${t('def')} | ${ePlan.store} ${t('store')}`);
-      await waitMs(800);
+        appendLog(`👾 ${enemy.name}: ${ePlan.atk} ${t('atk')} | ${ePlan.def} ${t('def')} | ${ePlan.store} ${t('store')}`);
+        await waitMs(800);
 
-      // 1. Spieler-Angriffe
-      if (pPlan.atk > 0) {
-        const blockFactor = Math.max(0.25, 1 - ePlan.def * 0.28);
-        const totalDmg = Math.max(1, Math.round(pPlan.atk * stats.str * 0.85 * blockFactor));
-        enemy.maxHp = Math.max(0, enemy.maxHp - totalDmg);
-        const origHp = getEncounterList(battleState.floor).enemies[battleState.waveIdx].maxHp;
-        document.getElementById('enemy-hp-bar').style.width = `${Math.min(100, (enemy.maxHp / origHp) * 100)}%`;
-        document.getElementById('enemy-hp-text').textContent = `${enemy.maxHp} HP`;
-        triggerShake('enemy-fighter-box');
-        appendLog(`🗡️ ${t('you')} -> <b>${totalDmg}</b> ${state.lang === 'de' ? 'Schaden' : 'DMG'}.`);
-        await waitMs(850);
-      }
-
-      if (enemy.maxHp <= 0) {
-        await handleEnemyDefeated(enemy);
-        return;
-      }
-
-      // 2. Gegner-Angriffe (mit Agility Ausweichchance + eigener Defensive-Punkte + Defense-%-Resistenz)
-      if (ePlan.atk > 0) {
-        if (Math.random() < stats.dodgePct / 100) {
-          appendLog(`💨 ${state.lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`);
-          await waitMs(800);
-        } else {
-          const turnBlockMult = Math.max(0.2, 1 - pPlan.def * 0.30);
-          const armorResistMult = 1 - (stats.resistPct / 100);
-          const raw = ePlan.atk * enemy.atk * 0.78;
-          const finalDmg = Math.max(1, Math.round(raw * turnBlockMult * armorResistMult));
-          battleState.playerHp = Math.max(0, battleState.playerHp - finalDmg);
-
-          document.getElementById('player-hp-bar').style.width = `${(battleState.playerHp / battleState.playerMaxHp) * 100}%`;
-          document.getElementById('player-hp-text').textContent = `${battleState.playerHp} / ${battleState.playerMaxHp} HP`;
-          triggerShake('player-fighter-box');
-          appendLog(`💥 ${enemy.name} -> <b style="color:#fca5a5;">${finalDmg}</b> ${state.lang === 'de' ? 'Schaden' : 'DMG'}.`);
+        if (pPlan.atk > 0) {
+          const blockFactor = Math.max(0.25, 1 - ePlan.def * 0.28);
+          const totalDmg = Math.max(1, Math.round(pPlan.atk * stats.str * 0.85 * blockFactor));
+          enemy.hp = Math.max(0, enemy.hp - totalDmg);
+          document.getElementById('enemy-hp-bar').style.width = `${Math.min(100, (enemy.hp / enemy.maxHp) * 100)}%`;
+          document.getElementById('enemy-hp-text').textContent = `${enemy.hp} / ${enemy.maxHp} HP`;
+          triggerShake('enemy-fighter-box');
+          appendLog(`🗡️ ${t('you')} -> <b>${totalDmg}</b> ${state.lang === 'de' ? 'Schaden' : 'DMG'}.`);
           await waitMs(850);
         }
-      }
 
-      if (battleState.playerHp <= 0) {
-        appendLog(`<div style="color:var(--red); font-weight:800;">💀 ${state.lang === 'de' ? 'Besiegt! Leben voll geheilt.' : 'Defeated! HP restored.'}</div>`);
-        endDungeonEncounter(false);
-        return;
-      }
+        if (enemy.hp <= 0) {
+          await handleEnemyDefeated(enemy);
+          return;
+        }
 
-      if (pPlan.store > 0 || ePlan.store > 0) {
-        appendLog(`🔋 ${state.lang === 'de' ? 'Extra-Punkte für nächste Runde gesichert.' : 'Bonus AP banked for next turn.'}`);
-        await waitMs(650);
-      }
+        if (ePlan.atk > 0) {
+          if (Math.random() < stats.dodgePct / 100) {
+            appendLog(`💨 ${state.lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`);
+            await waitMs(800);
+          } else {
+            const turnBlockMult = Math.max(0.2, 1 - pPlan.def * 0.30);
+            const armorResistMult = 1 - (stats.resistPct / 100);
+            const raw = ePlan.atk * enemy.atk * 0.78;
+            const finalDmg = Math.max(1, Math.round(raw * turnBlockMult * armorResistMult));
+            battleState.playerHp = Math.max(0, battleState.playerHp - finalDmg);
 
-      battleState.busy = false;
-      battleState.alloc = { atk: 0, def: 0, store: 0 };
-      renderAPControls();
+            document.getElementById('player-hp-bar').style.width = `${(battleState.playerHp / battleState.playerMaxHp) * 100}%`;
+            document.getElementById('player-hp-text').textContent = `${battleState.playerHp} / ${battleState.playerMaxHp} HP`;
+            triggerShake('player-fighter-box');
+            appendLog(`💥 ${enemy.name} -> <b style="color:#fca5a5;">${finalDmg}</b> ${state.lang === 'de' ? 'Schaden' : 'DMG'}.`);
+            await waitMs(850);
+          }
+        }
+
+        if (battleState.playerHp <= 0) {
+          appendLog(`<div style="color:var(--red); font-weight:800;">💀 ${state.lang === 'de' ? 'Niederlage! Leben voll geheilt.' : 'Defeated! HP restored.'}</div>`);
+          endDungeonEncounter(false);
+          return;
+        }
+
+        if (pPlan.store > 0 || ePlan.store > 0) {
+          appendLog(`🔋 ${state.lang === 'de' ? 'Extra-Punkte für nächste Runde gesichert.' : 'Bonus AP banked for next turn.'}`);
+          await waitMs(650);
+        }
+
+        battleState.busy = false;
+        battleState.alloc = { atk: 0, def: 0, store: 0 };
+        renderAPControls();
+      } catch (err) {
+        battleState.busy = false;
+        renderAPControls();
+      }
     }
 
     async function handleEnemyDefeated(enemy) {
       state.coins += enemy.coinDrop;
       grantXP(enemy.xpDrop);
       appendLog(`🏆 ${enemy.name} ${state.lang === 'de' ? 'besiegt' : 'defeated'}! +${enemy.coinDrop} 🪙, +${enemy.xpDrop} XP`);
-      await waitMs(800);
+      await waitMs(750);
 
       if (battleState.waveIdx + 1 < battleState.enemies.length) {
         battleState.busy = false;
         setupEnemyWave(battleState.waveIdx + 1);
       } else {
-        if (battleState.floor === state.maxDungeon && state.maxDungeon < 100) {
+        const finishedFloor = battleState.floor;
+        if (finishedFloor === state.maxDungeon && state.maxDungeon < 100) {
           state.maxDungeon++;
           state.selectedDungeon = state.maxDungeon;
+        } else if (finishedFloor < 100) {
+          state.selectedDungeon = finishedFloor + 1;
         }
-        appendLog(`<div style="color:var(--green); font-weight:800;">✨ ${state.lang === 'de' ? 'Ebene geschafft! Leben voll geheilt.' : 'Floor cleared! HP restored.'}</div>`);
+        appendLog(`<div style="color:var(--green); font-weight:800;">✅ ${state.lang === 'de' ? `Sieg! Ebene ${finishedFloor} abgeschlossen → Nächste Ebene freigeschaltet!` : `Victory! Floor ${finishedFloor} cleared → Next floor unlocked!`}</div>`);
         endDungeonEncounter(true);
       }
     }
@@ -2083,7 +2084,7 @@
     }
 
     /* ==========================================================================
-       10. FEINERE PIXEL-ART (Charakter, Gegner & Items)
+       10. PIXEL-ART (Charakter, Gegner & zentrierte Items)
        ========================================================================== */
     function drawHeroPixelArt(canvasId) {
       const c = document.getElementById(canvasId);
@@ -2091,33 +2092,34 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      // 24x32 feines Pixel-Raster skaliert auf 96x128 (4px pro Pixel)
-      const px = 4;
-      const drawPx = (x, y, w, h, color) => {
+      const px = 4; // 24x32 auf 96x128
+      const p = (x, y, w, h, color) => {
         ctx.fillStyle = color;
         ctx.fillRect(x * px, y * px, w * px, h * px);
       };
 
-      // Haare
-      drawPx(8, 2, 8, 3, state.appearance.hair);
-      drawPx(7, 4, 10, 2, state.appearance.hair);
-      // Gesicht & Augen
-      drawPx(8, 6, 8, 5, '#fed7aa');
-      drawPx(9, 8, 2, 2, state.appearance.trim);
-      drawPx(13, 8, 2, 2, state.appearance.trim);
+      // Dunkler Umriss & Haare
+      p(8, 2, 8, 1, '#050811');
+      p(7, 3, 10, 3, state.appearance.hair);
+      p(8, 3, 6, 1, '#ffffff22');
+      // Gesicht & leuchtende Augen
+      p(8, 6, 8, 5, '#fed7aa');
+      p(9, 8, 2, 2, state.appearance.trim);
+      p(13, 8, 2, 2, state.appearance.trim);
       // Oberkörper / Rüstung
-      drawPx(6, 12, 12, 8, state.appearance.outfit);
-      drawPx(11, 12, 2, 8, state.appearance.trim);
-      // Arme & Schwert/Klinge rechts
-      drawPx(4, 13, 2, 6, state.appearance.outfit);
-      drawPx(18, 13, 2, 6, state.appearance.outfit);
-      drawPx(20, 7, 2, 13, state.appearance.trim);
-      drawPx(19, 17, 4, 2, '#94a3b8');
+      p(6, 12, 12, 8, state.appearance.outfit);
+      p(11, 12, 2, 8, state.appearance.trim);
+      p(7, 13, 2, 5, '#ffffff18');
+      // Arme & Schwert rechts
+      p(4, 13, 2, 6, state.appearance.outfit);
+      p(18, 13, 2, 6, state.appearance.outfit);
+      p(20, 6, 2, 13, state.appearance.trim);
+      p(19, 17, 4, 2, '#cbd5e1');
       // Hose & Stiefel
-      drawPx(7, 20, 4, 7, '#0f172a');
-      drawPx(13, 20, 4, 7, '#0f172a');
-      drawPx(6, 27, 5, 3, '#334155');
-      drawPx(13, 27, 5, 3, '#334155');
+      p(7, 20, 4, 7, '#0f172a');
+      p(13, 20, 4, 7, '#0f172a');
+      p(6, 27, 5, 3, '#475569');
+      p(13, 27, 5, 3, '#475569');
     }
 
     function drawEnemyPixelArt(canvasId, world, kind) {
@@ -2126,20 +2128,40 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, c.width, c.height);
 
-      const px = 4; // 24x24 Raster auf 96x96
-      const col = world.color;
-      const p = (x, y, w, h, color = col) => {
+      const px = 4; // 24x24 auf 96x96
+      const mainCol = world.color;
+      const darkCol = '#1e293b';
+      const p = (x, y, w, h, color = mainCol) => {
         ctx.fillStyle = color;
         ctx.fillRect(x * px, y * px, w * px, h * px);
       };
 
-      if (kind === 'giant' || kind === 'boss') {
-        p(5, 4, 14, 6);
-        p(7, 6, 2, 2, '#ef4444');
-        p(15, 6, 2, 2, '#ef4444');
-        p(3, 10, 18, 8);
-        p(5, 18, 5, 5);
-        p(14, 18, 5, 5);
+      if (kind === 'spider') {
+        // Spinne mit 6 Beinen & rotem Auge
+        p(7, 8, 10, 7, mainCol);
+        p(9, 9, 4, 2, '#ffffff33');
+        p(10, 11, 2, 2, '#ef4444');
+        p(4, 7, 3, 2, darkCol); p(3, 9, 2, 8, mainCol);
+        p(17, 7, 3, 2, darkCol); p(19, 9, 2, 8, mainCol);
+        p(5, 13, 2, 6, darkCol); p(17, 13, 2, 6, darkCol);
+      } else if (kind === 'beast') {
+        // Bestie / Wolf / Monster
+        p(5, 6, 9, 6, mainCol);
+        p(14, 7, 5, 4, mainCol);
+        p(6, 4, 2, 2, darkCol); p(11, 4, 2, 2, darkCol);
+        p(15, 8, 2, 2, '#ef4444');
+        p(6, 12, 10, 6, darkCol);
+        p(7, 18, 2, 4, mainCol); p(13, 18, 2, 4, mainCol);
+      } else if (kind === 'giant' || kind === 'boss') {
+        // Riese / Koloss / Boss mit Krone
+        p(5, 5, 14, 6, mainCol);
+        p(6, 6, 12, 2, '#ffffff28');
+        p(8, 8, 2, 2, '#ef4444');
+        p(14, 8, 2, 2, '#ef4444');
+        p(3, 11, 18, 7, darkCol);
+        p(6, 12, 12, 5, mainCol);
+        p(6, 18, 4, 4, mainCol);
+        p(14, 18, 4, 4, mainCol);
         if (kind === 'boss') {
           p(6, 1, 2, 3, '#fbbf24');
           p(11, 1, 2, 3, '#fbbf24');
@@ -2147,36 +2169,40 @@
           p(6, 3, 12, 1, '#fbbf24');
         }
       } else if (kind === 'goblin') {
-        p(2, 6, 3, 2);
-        p(19, 6, 3, 2);
-        p(7, 5, 10, 6);
-        p(8, 7, 2, 2, '#facc15');
-        p(14, 7, 2, 2, '#facc15');
-        p(8, 11, 8, 6);
-        p(17, 9, 2, 8, '#e2e8f0');
-        p(8, 17, 3, 5);
-        p(13, 17, 3, 5);
+        // Goblin / Ninja mit Ohren & Klinge
+        p(2, 6, 4, 2, mainCol);
+        p(18, 6, 4, 2, mainCol);
+        p(7, 5, 10, 6, mainCol);
+        p(9, 7, 2, 2, '#facc15');
+        p(13, 7, 2, 2, '#facc15');
+        p(8, 11, 8, 6, darkCol);
+        p(17, 7, 2, 10, '#e2e8f0');
+        p(8, 17, 3, 4, mainCol);
+        p(13, 17, 3, 4, mainCol);
       } else if (kind === 'archer') {
-        p(8, 4, 8, 6);
+        // Bogenschütze mit Bogen
+        p(8, 4, 8, 6, mainCol);
         p(9, 6, 2, 2, '#38bdf8');
         p(13, 6, 2, 2, '#38bdf8');
-        p(7, 10, 10, 7);
-        p(18, 6, 2, 12, '#d97706');
-        p(8, 17, 3, 5);
-        p(13, 17, 3, 5);
+        p(7, 10, 10, 7, darkCol);
+        p(18, 5, 1, 12, '#d97706');
+        p(19, 6, 1, 10, '#d97706');
+        p(8, 17, 3, 4, mainCol);
+        p(13, 17, 3, 4, mainCol);
       } else {
-        // mage / default
-        p(8, 3, 8, 2, '#a855f7');
-        p(8, 5, 8, 6);
+        // Magier / Skelett
+        p(7, 3, 10, 2, '#a855f7');
+        p(8, 5, 8, 6, mainCol);
         p(9, 7, 2, 2, '#ef4444');
         p(13, 7, 2, 2, '#ef4444');
-        p(7, 11, 10, 7);
-        p(19, 5, 2, 15, '#fbbf24');
-        p(8, 18, 3, 4);
-        p(13, 18, 3, 4);
+        p(7, 11, 10, 7, darkCol);
+        p(18, 5, 2, 14, '#fbbf24');
+        p(8, 18, 3, 4, mainCol);
+        p(13, 18, 3, 4, mainCol);
       }
     }
 
+    // Zentrierte, klar erkennbare Pixel-Art für alle Waffen, Rüstungen und Extras (16x16 auf 64x64)
     function drawItemPixelArt(canvasId, item) {
       const c = document.getElementById(canvasId);
       if (!c) return;
@@ -2184,51 +2210,102 @@
       ctx.clearRect(0, 0, c.width, c.height);
 
       const rar = RARITIES[item.rarity] || RARITIES[0];
-      const px = 4; // 16x16 Raster auf 64x64
-      const fill = (x, y, w, h, color) => {
+      const px = 4;
+      const p = (x, y, w, h, color) => {
         ctx.fillStyle = color;
         ctx.fillRect(x * px, y * px, w * px, h * px);
       };
 
-      const metal = item.type === 'Heavy' ? '#e2e8f0' : (item.type === 'Light' ? '#a16207' : '#94a3b8');
+      const armorShade = item.type === 'Heavy' ? '#cbd5e1' : (item.type === 'Light' ? '#b45309' : '#94a3b8');
 
       switch (item.art) {
+        case 'dagger':
+        case 'blade':
+          // Zentrierter Dolch / Klinge senkrecht in der Mitte (x=7..8)
+          p(7, 3, 2, 7, rar.hex);
+          p(5, 10, 6, 1, '#e2e8f0');
+          p(7, 11, 2, 3, '#78350f');
+          break;
         case 'sword':
         case 'gsword':
-          fill(11, 2, 2, 8, rar.hex);
-          fill(8, 10, 8, 2, '#fbbf24');
-          fill(11, 12, 2, 3, '#78350f');
+        case 'spear':
+          // Zentriertes Schwert / Speer (x=7..8)
+          p(7, 2, 2, 8, rar.hex);
+          p(4, 10, 8, 2, '#fbbf24');
+          p(7, 12, 2, 3, '#78350f');
           break;
-        case 'dagger':
-          fill(9, 4, 2, 6, rar.hex);
-          fill(7, 10, 6, 1, '#cbd5e1');
-          fill(9, 11, 2, 3, '#475569');
-          break;
+        case 'hammer':
+        case 'morningstar':
         case 'axe':
-          fill(8, 2, 2, 12, '#78350f');
-          fill(10, 3, 4, 5, rar.hex);
+          // Zentrierter Schaft (x=7..8) + Kopf oben
+          p(7, 5, 2, 9, '#92400e');
+          p(4, 2, 8, 4, rar.hex);
           break;
-        case 'shield':
-          fill(4, 3, 8, 9, metal);
-          fill(6, 5, 4, 5, rar.hex);
-          fill(5, 12, 6, 2, metal);
+        case 'bow':
+        case 'crossbow':
+          // Zentrierter Bogen / Armbrust
+          p(5, 3, 2, 2, rar.hex);
+          p(4, 5, 2, 6, rar.hex);
+          p(5, 11, 2, 2, rar.hex);
+          p(7, 4, 1, 8, '#cbd5e1');
+          p(8, 7, 4, 2, '#d97706');
+          break;
+        case 'hood':
+        case 'helm':
+          // Klarer Helm / Kapuze in der Mitte
+          p(4, 4, 8, 2, armorShade);
+          p(3, 6, 10, 5, armorShade);
+          p(5, 8, 6, 2, rar.hex);
+          p(3, 11, 2, 2, armorShade);
+          p(11, 11, 2, 2, armorShade);
+          break;
+        case 'armor':
+          // Klarer Brustpanzer / Rüstung
+          p(3, 4, 10, 2, armorShade);
+          p(2, 6, 12, 2, armorShade);
+          p(4, 8, 8, 5, armorShade);
+          p(7, 6, 2, 7, rar.hex);
+          break;
+        case 'pants':
+          // Klare Hose / Beinschienen
+          p(4, 3, 8, 3, armorShade);
+          p(4, 6, 3, 7, armorShade);
+          p(9, 6, 3, 7, armorShade);
+          p(6, 4, 4, 1, rar.hex);
+          break;
+        case 'boots':
+          // Klare Stiefel
+          p(4, 3, 3, 6, armorShade);
+          p(4, 9, 5, 3, rar.hex);
+          p(9, 3, 3, 6, armorShade);
+          p(9, 9, 5, 3, rar.hex);
           break;
         case 'ring':
-          fill(5, 5, 6, 6, 'none');
-          ctx.strokeStyle = rar.hex;
-          ctx.lineWidth = px * 1.5;
-          ctx.strokeRect(5 * px, 5 * px, 6 * px, 6 * px);
-          fill(7, 3, 2, 2, '#fbbf24');
+          // Echter Ring mit Stein oben
+          p(6, 2, 4, 2, '#fbbf24');
+          p(5, 4, 6, 2, rar.hex);
+          p(4, 6, 2, 5, rar.hex);
+          p(10, 6, 2, 5, rar.hex);
+          p(5, 11, 6, 2, rar.hex);
+          break;
+        case 'rune':
+          // Runenstein mit leuchtender Rune
+          p(4, 3, 8, 10, '#475569');
+          p(7, 5, 2, 6, rar.hex);
+          p(6, 7, 4, 2, rar.hex);
+          break;
+        case 'shield':
+          // Schild mit Rand & Wappen
+          p(4, 3, 8, 7, armorShade);
+          p(5, 10, 6, 2, armorShade);
+          p(7, 12, 2, 2, armorShade);
+          p(6, 5, 4, 4, rar.hex);
           break;
         case 'potion':
-        case 'rune':
-          fill(6, 4, 4, 2, '#cbd5e1');
-          fill(4, 6, 8, 8, rar.hex);
-          break;
-        default:
-          // helm, hood, armor, pants, boots
-          fill(4, 4, 8, 8, metal);
-          fill(6, 6, 4, 4, rar.hex);
+          // Trankflasche
+          p(6, 2, 4, 2, '#cbd5e1');
+          p(5, 4, 6, 2, '#e2e8f0');
+          p(4, 6, 8, 7, rar.hex);
           break;
       }
     }
@@ -2327,4 +2404,3 @@
   </script>
 </body>
 </html>
-
