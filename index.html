@@ -882,5 +882,3098 @@ function renderItemIconToCanvas(canvas, item, time = 0) {
   ctx.restore();
 }
 </script>
+  <script>
+// ============================================================================
+// LIFEUP // SYSTEM — VOLLSTÄNDIGE LOGIK, BALANCING, KATALOG & ENGINE
+// ============================================================================
+
+const STORAGE_KEY = 'lifeup_system_save_v2026_full';
+const MAX_LEVEL = 120;
+const MAX_FLOOR = 120;
+const MAX_HABIT_COINS = 2500;
+const DAILY_CHEST_COOLDOWN_MS = 5 * 60 * 60 * 1000;
+const HABIT_COOLDOWN_MS = 10 * 60 * 60 * 1000;
+
+const SET_DEFINITIONS = {
+  lava: {
+    key: 'lava',
+    name: 'Lava-Set',
+    pieceBonusText: '4er-Set: +16% STR/DEF & Glut-Nachschlag (5% DMG)',
+    statMult: 0.16,
+    bonusHitPct: 0.05,
+    status: 'burn'
+  },
+  frost: {
+    key: 'frost',
+    name: 'Eis-Set',
+    pieceBonusText: '4er-Set: +15% DEF/AGI & Frost-Verlangsamung (5% DMG)',
+    statMult: 0.15,
+    bonusHitPct: 0.05,
+    status: 'freeze'
+  },
+  poison: {
+    key: 'poison',
+    name: 'Gift-Set',
+    pieceBonusText: '4er-Set: +16% STR/AGI & Gift-Nachschlag (5.5% DMG)',
+    statMult: 0.16,
+    bonusHitPct: 0.055,
+    status: 'poison'
+  },
+  shadow: {
+    key: 'shadow',
+    name: 'Monarch-Set',
+    pieceBonusText: '4er-Set: +18% All Stats & Schatten-Echo (6% DMG)',
+    statMult: 0.18,
+    bonusHitPct: 0.06,
+    status: 'fear'
+  }
+};
+
+const CHEST_CATALOG = [
+  {
+    key: 'wooden',
+    name: 'Beschlagene Holzkiste',
+    price: 100,
+    pityMax: 18,
+    secretChance: 0.1,
+    rates: [
+      'Gewöhnlich: 48%', 'Ungewöhnlich: 30%', 'Selten: 14%',
+      'Episch: 6%', 'Mythisch: 1.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'supply',
+    name: 'Proviantkiste',
+    price: 150,
+    pityMax: 16,
+    secretChance: 0.1,
+    rates: [
+      'Ungewöhnlich: 42%', 'Selten: 30%', 'Episch: 18%',
+      'Mythisch: 7%', 'Legendär: 2.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'rare',
+    name: 'Seltene Kassette',
+    price: 300,
+    pityMax: 15,
+    secretChance: 0.1,
+    rates: [
+      'Selten: 38%', 'Episch: 32%', 'Mythisch: 18%',
+      'Legendär: 9%', 'Transzendent: 2.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'epic',
+    name: 'Epischer Plündergut',
+    price: 500,
+    pityMax: 14,
+    secretChance: 0.1,
+    rates: [
+      'Episch: 35%', 'Mythisch: 28%', 'Legendär: 20%',
+      'Transzendent: 11%', 'Ätherisch: 5.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'legendary',
+    name: 'Legendäre Prunktruhe',
+    price: 750,
+    pityMax: 13,
+    secretChance: 0.1,
+    rates: [
+      'Mythisch: 28%', 'Legendär: 30%', 'Transzendent: 20%',
+      'Ätherisch: 13%', 'Astral: 8.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'aether',
+    name: 'Ätherischer Tresor',
+    price: 1000,
+    pityMax: 12,
+    secretChance: 0.1,
+    rates: [
+      'Legendär: 22%', 'Transzendent: 25%', 'Ätherisch: 24%',
+      'Astral: 18%', 'Monarch: 10.9%', 'Geheimnis: 0.1%'
+    ]
+  },
+  {
+    key: 'monarch',
+    name: 'Schatz des Monarch',
+    price: 2000,
+    pityMax: 10,
+    secretChance: 0.1,
+    rates: [
+      'Transzendent: 18%', 'Ätherisch: 22%', 'Astral: 26%',
+      'Monarch: 33.9%', 'Geheimnis: 0.1%'
+    ]
+  }
+];
+
+const ENEMY_GRIMOIRE = [
+  {
+    id: 'skeleton_archer',
+    archetype: 'archer',
+    name: 'Bogenschützen-Skelett',
+    zone: 'Grabstätte & Katakomben',
+    element: 'Knochen / Fernkampf',
+    threat: 'Niedrig–Mittel',
+    lore: 'Vergessene Wachen, deren Sehnen aus Kälte bestehen. Sie feuern lautlos aus dem Nebel der unteren Ebenen.'
+  },
+  {
+    id: 'mini_mage',
+    archetype: 'mage',
+    name: 'Kleines Magier-Skelett',
+    zone: 'Ruinen & Arkane Hallen',
+    element: 'Arkane Funken',
+    threat: 'Mittel',
+    lore: 'In den Schädeln dieser Kultisten glimmt noch ein Rest fremder Runenmacht, der unvorsichtige Jäger bestraft.'
+  },
+  {
+    id: 'grave_knight',
+    archetype: 'knight',
+    name: 'Grabwächter-Ritter',
+    zone: 'Eisenkorridore',
+    element: 'Schwerer Stahl',
+    threat: 'Hoch',
+    lore: 'Ein gebundener Panzer, der selbst nach dem Zerfall seines Trägers Befehle ausführt und Schläge abfängt.'
+  },
+  {
+    id: 'frost_monarch',
+    archetype: 'frost_monarch',
+    name: 'Frostmonarch Sillad',
+    zone: 'Ebene 50+ • Ewiger Thron',
+    element: 'Absoluter Frost',
+    threat: 'Monarch-Boss',
+    lore: 'Herrscher über das zersplitterte Eis. Seine Rüstungsteile tragen die Kälte alter Kriege und verlangen Tribut.'
+  }
+];
+
+const WHEEL_SEGMENTS = [
+  { label: '+250 🪙', kind: 'coins', amount: 250, rarity: 2 },
+  { label: 'Schwert', kind: 'item', slot: 'weapon', weaponKind: 'sword', setKey: 'shadow', rarity: 5, name: 'Nachtklinge' },
+  { label: '+750 🪙', kind: 'coins', amount: 750, rarity: 4 },
+  { label: 'Helm', kind: 'item', slot: 'helm', setKey: 'frost', rarity: 4, name: 'Gletschervisier' },
+  { label: 'Truhe', kind: 'chest', chestKey: 'epic', rarity: 3, name: 'Epischer Plündergut' },
+  { label: 'Speer', kind: 'item', slot: 'weapon', weaponKind: 'spear', setKey: 'frost', rarity: 7, name: 'Sturmspeer' },
+  { label: '+1500 🪙', kind: 'coins', amount: 1500, rarity: 5 },
+  { label: 'Monarch', kind: 'chest', chestKey: 'monarch', rarity: 9, name: 'Schatz des Monarch' }
+];
+
+const WEAPON_KINDS = ['sword', 'dagger', 'axe', 'hammer', 'spear', 'staff', 'bow'];
+const ARMOR_SLOTS = ['helm', 'chest', 'legs', 'boots', 'accessory'];
+const SLOT_LABELS = {
+  helm: 'Helm',
+  chest: 'Brustpanzer',
+  legs: 'Hose',
+  boots: 'Schuhe',
+  accessory: 'Zweite Hand',
+  weapon: 'Waffe'
+};
+
+function makeUid() {
+  return 'itm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+}
+
+function clampHabitCoins(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(MAX_HABIT_COINS, Math.round(num));
+}
+
+function createDefaultState() {
+  const starterWeapon = {
+    uid: makeUid(),
+    name: 'Trainingsklinge',
+    slot: 'weapon',
+    weaponKind: 'sword',
+    setKey: 'none',
+    rarity: 1,
+    atk: 18,
+    def: 6,
+    agi: 4,
+    value: 120
+  };
+  return {
+    coins: 600,
+    level: 1,
+    xp: 0,
+    streak: 1,
+    lastDailyChestAt: 0,
+    highestUnlockedFloor: 1,
+    selectedFloor: 1,
+    autoSellMaxRarity: -1,
+    pity: {},
+    wheelAngle: 0,
+    wheelSpinning: false,
+    lastWheelResult: '+750 Coins!',
+    equipped: {
+      helm: null,
+      chest: null,
+      legs: null,
+      boots: null,
+      accessory: null,
+      weapon: starterWeapon
+    },
+    inventory: [starterWeapon],
+    chests: [
+      { uid: makeUid(), chestKey: 'wooden', name: 'Beschlagene Holzkiste' }
+    ],
+    habits: [
+      {
+        id: 'h1',
+        title: '20 Min Sport / Bewegung',
+        emoji: '🏃',
+        coins: 150,
+        xp: 45,
+        lastDoneAt: 0,
+        weekMarks: {}
+      },
+      {
+        id: 'h2',
+        title: 'Fokus-Session (45 Min)',
+        emoji: '📚',
+        coins: 220,
+        xp: 65,
+        lastDoneAt: 0,
+        weekMarks: {}
+      }
+    ],
+    randomQuest: {
+      title: 'Trinke 2,5L Wasser & räume den Schreibtisch auf',
+      rewardCoins: 180,
+      rewardXp: 50,
+      claimed: false
+    }
+  };
+}
+
+let state = loadState();
+let currentTab = 'char';
+let inventoryFilter = 'all';
+let modalStack = [];
+let battleState = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    const base = createDefaultState();
+    const merged = {
+      ...base,
+      ...parsed,
+      equipped: { ...base.equipped, ...(parsed.equipped || {}) },
+      inventory: Array.isArray(parsed.inventory) ? parsed.inventory : base.inventory,
+      chests: Array.isArray(parsed.chests) ? parsed.chests : base.chests,
+      habits: Array.isArray(parsed.habits) ? parsed.habits : base.habits,
+      pity: { ...(parsed.pity || {}) }
+    };
+    merged.habits = merged.habits.map(h => ({ ...h, coins: clampHabitCoins(h.coins) }));
+    merged.level = Math.max(1, Math.min(MAX_LEVEL, Number(merged.level) || 1));
+    return merged;
+  } catch (err) {
+    console.warn('Save load fallback:', err);
+    return createDefaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error('Save error:', err);
+  }
+}
+
+function xpNeededForLevel(lvl) {
+  return Math.round(100 * Math.pow(1.11, Math.max(0, lvl - 1)));
+}
+
+function grantXp(amount) {
+  state.xp += Math.max(0, Math.round(amount));
+  while (state.level < MAX_LEVEL && state.xp >= xpNeededForLevel(state.level)) {
+    state.xp -= xpNeededForLevel(state.level);
+    state.level += 1;
+  }
+  if (state.level >= MAX_LEVEL) {
+    state.level = MAX_LEVEL;
+    state.xp = xpNeededForLevel(MAX_LEVEL);
+  }
+}
+
+function getActiveSetSummary() {
+  const counts = { lava: 0, frost: 0, poison: 0, shadow: 0 };
+  const armorSlots = ['helm', 'chest', 'legs', 'boots'];
+  for (const s of armorSlots) {
+    const it = state.equipped[s];
+    if (it && counts[it.setKey] !== undefined) counts[it.setKey] += 1;
+  }
+  const active = [];
+  for (const [k, cnt] of Object.entries(counts)) {
+    if (cnt >= 4 && SET_DEFINITIONS[k]) {
+      active.push(SET_DEFINITIONS[k]);
+    }
+  }
+  return { counts, active };
+}
+
+function computeStats() {
+  const streakMult = 1 + Math.min(0.5, state.streak * 0.02);
+  let eqAtk = 0, eqDef = 0, eqAgi = 0;
+  for (const slot of Object.keys(state.equipped)) {
+    const it = state.equipped[slot];
+    if (!it) continue;
+    eqAtk += it.atk || 0;
+    eqDef += it.def || 0;
+    eqAgi += it.agi || 0;
+  }
+  const { active } = getActiveSetSummary();
+  let setMult = 1;
+  let bonusHitPct = 0;
+  let statusEffect = null;
+  for (const def of active) {
+    setMult += def.statMult;
+    bonusHitPct = Math.max(bonusHitPct, def.bonusHitPct);
+    statusEffect = def.status;
+  }
+
+  const baseHp = 100 + (state.level - 1) * 34;
+  const baseDef = 10 + (state.level - 1) * 4 + eqDef;
+  const baseStr = 16 + (state.level - 1) * 6 + eqAtk;
+  const baseAgi = 10 + (state.level - 1) * 3 + eqAgi;
+
+  const hp = Math.round(baseHp * streakMult * (active.length ? 1.1 : 1));
+  const def = Math.round(baseDef * streakMult * setMult);
+  const str = Math.round(baseStr * streakMult * setMult);
+  const agi = Math.round(baseAgi * streakMult * setMult);
+
+  const dmgReductionPct = Math.min(78, Math.round((def / (def + 180)) * 100));
+  const dodgePct = Math.min(60, Math.round((agi / (agi + 220)) * 100));
+
+  return { hp, def, str, agi, dmgReductionPct, dodgePct, streakMult, active, bonusHitPct, statusEffect };
+}
+
+// ============================================================================
+// ITEM-GENERIERUNG & GARANTIERTE INVENTAR-BUCHUNG (KEIN BOSS-DROP-GLITCH)
+// ============================================================================
+
+function generateItem({ slot, rarity = 2, setKey = 'none', weaponKind = null, customName = null, floorScale = 1 }) {
+  const actualSlot = slot || (Math.random() < 0.25 ? 'weapon' : ARMOR_SLOTS[Math.floor(Math.random() * ARMOR_SLOTS.length)]);
+  const rNum = rarity === 'secret' ? 10 : Number(rarity) || 0;
+  const scale = Math.max(1, (state.level * 0.65) + (floorScale * 0.75) + (rNum * 11));
+
+  const setPrefix = {
+    lava: 'des Lavamonarchen',
+    frost: 'des Frostmonarch Sillad',
+    poison: 'des Seuchenfürsten',
+    shadow: 'des Schattenmonarchen',
+    none: ''
+  }[setKey] || '';
+
+  const slotNoun = {
+    helm: 'Helm',
+    chest: 'Brustpanzer',
+    legs: 'Beinschutz',
+    boots: 'Stiefel',
+    accessory: 'Siegelring',
+    weapon: 'Klinge'
+  }[actualSlot];
+
+  const name = customName || (setPrefix ? `${slotNoun} ${setPrefix}` : `${RARITY_PALETTE[rarity === 'secret' ? 'secret' : rNum]?.name || 'Relikt'}-${slotNoun}`);
+
+  const atk = Math.round(scale * (actualSlot === 'weapon' ? 3.2 : 1.15));
+  const def = Math.round(scale * (actualSlot === 'chest' || actualSlot === 'helm' ? 1.8 : 0.85));
+  const agi = Math.round(scale * (actualSlot === 'boots' || actualSlot === 'accessory' ? 1.4 : 0.55));
+  const value = Math.max(80, Math.round((rNum + 1) * 1450 * (1 + floorScale * 0.04)));
+
+  return {
+    uid: makeUid(),
+    name,
+    slot: actualSlot,
+    weaponKind: actualSlot === 'weapon' ? (weaponKind || WEAPON_KINDS[Math.floor(Math.random() * WEAPON_KINDS.length)]) : null,
+    setKey: actualSlot === 'weapon' ? (setKey || 'none') : (setKey || 'none'),
+    rarity,
+    atk,
+    def,
+    agi,
+    value,
+    isBossDrop: Boolean(customName)
+  };
+}
+
+function addItemToInventoryGuaranteed(item, { bypassAutoSell = false } = {}) {
+  const fresh = JSON.parse(JSON.stringify(item));
+  fresh.uid = makeUid();
+  const rNum = fresh.rarity === 'secret' ? 10 : Number(fresh.rarity) || 0;
+  if (!bypassAutoSell && state.autoSellMaxRarity >= 0 && rNum <= state.autoSellMaxRarity && !fresh.isBossDrop) {
+    state.coins += fresh.value || 50;
+    saveState();
+    return { sold: true, item: fresh };
+  }
+  state.inventory.unshift(fresh);
+  saveState();
+  return { sold: false, item: fresh };
+}
+
+function addChestToInventoryGuaranteed(chestKey) {
+  const def = CHEST_CATALOG.find(c => c.key === chestKey) || CHEST_CATALOG[0];
+  const entry = { uid: makeUid(), chestKey: def.key, name: def.name };
+  state.chests.unshift(entry);
+  saveState();
+  return entry;
+}
+
+// ============================================================================
+// NAVIGATION & MODAL-STACK
+// ============================================================================
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.getElementById(`tab-${tab}`)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`nav-${tab}`)?.classList.add('active');
+  renderAll();
+}
+
+function openModal(title, html, { replaceTop = false } = {}) {
+  if (replaceTop && modalStack.length > 0) {
+    modalStack[modalStack.length - 1] = { title, html };
+  } else {
+    modalStack.push({ title, html });
+  }
+  syncModal();
+}
+
+function syncModal() {
+  const backdrop = document.getElementById('modal-backdrop');
+  const top = modalStack[modalStack.length - 1];
+  if (!top) {
+    backdrop.classList.remove('open');
+    return;
+  }
+  document.getElementById('modal-title').textContent = top.title;
+  document.getElementById('modal-body').innerHTML = top.html;
+  backdrop.classList.add('open');
+  hydrateCanvasesInside(document.getElementById('modal-card'));
+}
+
+function handleCloseButton() {
+  modalStack.pop();
+  syncModal();
+  renderAll();
+}
+
+function onBackdropClick(e) {
+  if (e.target.id === 'modal-backdrop') handleCloseButton();
+}
+
+// ============================================================================
+// GEWOHNHEITEN & 2500-COIN-LIMIT
+// ============================================================================
+
+function openHabitModal(habitId = null) {
+  const h = habitId ? state.habits.find(x => x.id === habitId) : null;
+  openModal(h ? 'Gewohnheit bearbeiten' : 'Neue Gewohnheit', `
+    <label>Titel</label>
+    <input id="h-title" value="${h ? escapeHtml(h.title) : ''}" placeholder="z. B. 30 Min Lesen" />
+    <label>Emoji</label>
+    <input id="h-emoji" value="${h ? escapeHtml(h.emoji) : '⚡'}" maxlength="4" />
+    <label>Coins (max. ${MAX_HABIT_COINS})</label>
+    <input id="h-coins" type="number" min="0" max="${MAX_HABIT_COINS}" value="${h ? clampHabitCoins(h.coins) : 150}" />
+    <label>XP</label>
+    <input id="h-xp" type="number" min="5" max="2000" value="${h ? h.xp : 45}" />
+    <button class="btn btn-green" style="width:100%;" onclick="saveHabit('${habitId || ''}')">Speichern</button>
+  `);
+}
+
+function saveHabit(habitId) {
+  const title = (document.getElementById('h-title').value || '').trim() || 'Gewohnheit';
+  const emoji = (document.getElementById('h-emoji').value || '⚡').trim();
+  const coins = clampHabitCoins(document.getElementById('h-coins').value);
+  const xp = Math.max(5, Math.min(2000, Number(document.getElementById('h-xp').value) || 40));
+
+  if (habitId) {
+    const h = state.habits.find(x => x.id === habitId);
+    if (h) { h.title = title; h.emoji = emoji; h.coins = coins; h.xp = xp; }
+  } else {
+    state.habits.push({
+      id: 'h_' + Date.now().toString(36),
+      title, emoji, coins, xp, lastDoneAt: 0, weekMarks: {}
+    });
+  }
+  saveState();
+  handleCloseButton();
+}
+
+function completeHabit(habitId) {
+  const h = state.habits.find(x => x.id === habitId);
+  if (!h) return;
+  const now = Date.now();
+  if (now - (h.lastDoneAt || 0) < HABIT_COOLDOWN_MS) return;
+
+  const payoutCoins = clampHabitCoins(h.coins);
+  h.coins = payoutCoins;
+  h.lastDoneAt = now;
+  const dayKey = new Date(now).toISOString().slice(0, 10);
+  h.weekMarks = h.weekMarks || {};
+  h.weekMarks[dayKey] = true;
+
+  state.coins += payoutCoins;
+  state.streak += 1;
+  grantXp(h.xp || 40);
+  saveState();
+  renderAll();
+}
+
+function deleteHabit(habitId) {
+  state.habits = state.habits.filter(h => h.id !== habitId);
+  saveState();
+  renderAll();
+}
+
+function claimRandomQuest() {
+  if (!state.randomQuest || state.randomQuest.claimed) return;
+  const coins = clampHabitCoins(state.randomQuest.rewardCoins);
+  state.coins += coins;
+  grantXp(state.randomQuest.rewardXp || 50);
+  state.randomQuest.claimed = true;
+  saveState();
+  renderAll();
+}
+
+// ============================================================================
+// TÄGLICHE TRUHE, SHOP, TRUHEN-INFO ("i") & GLÜCKSRAD MIT PREVIEWS
+// ============================================================================
+
+function startDailyChestTapFlow() {
+  const now = Date.now();
+  if (now - (state.lastDailyChestAt || 0) < DAILY_CHEST_COOLDOWN_MS) return;
+  state.lastDailyChestAt = now;
+  const chest = addChestToInventoryGuaranteed('wooden');
+  openModal('Tägliche Truhe erhalten', `
+    <div class="item-detail-center">
+      <canvas class="js-chest-cv" data-chest="${chest.chestKey}" width="96" height="96" style="width:96px;height:96px;"></canvas>
+      <div style="font-weight:900; margin-top:8px; color:#d97706;">${chest.name}</div>
+      <div style="font-size:0.8rem; color:var(--muted);">Wurde deinem Truhen-Inventar hinzugefügt.</div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;" onclick="openChestInventoryModal()">Truhen-Inventar öffnen</button>
+  `, { replaceTop: true });
+}
+
+function openChestInfoModal(chestKey) {
+  const def = CHEST_CATALOG.find(c => c.key === chestKey) || CHEST_CATALOG[0];
+  const pityVal = state.pity[def.key] || 0;
+  openModal(`Info • ${def.name}`, `
+    <div class="item-detail-center">
+      <canvas class="js-chest-cv" data-chest="${def.key}" width="96" height="96" style="width:96px;height:96px;"></canvas>
+      <div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Pity: ${pityVal}/${def.pityMax} • Geheimnis: ${def.secretChance}%</div>
+    </div>
+    <div class="sys-box" style="margin:0;">
+      ${def.rates.map(r => `<div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:0.84rem;">• ${r}</div>`).join('')}
+    </div>
+  `);
+}
+
+function buyChest(chestKey) {
+  const def = CHEST_CATALOG.find(c => c.key === chestKey);
+  if (!def || state.coins < def.price) return;
+  state.coins -= def.price;
+  addChestToInventoryGuaranteed(def.key);
+  openShopModal(true);
+}
+
+function openChestInventoryModal() {
+  const rows = state.chests.length
+    ? state.chests.map(c => {
+      const def = CHEST_CATALOG.find(x => x.key === c.chestKey) || CHEST_CATALOG[0];
+      return `
+        <div class="habit-card">
+          <div class="habit-top-row">
+            <div class="habit-left">
+              <canvas class="js-chest-cv" data-chest="${c.chestKey}" width="64" height="64" style="width:46px;height:46px;"></canvas>
+              <div>
+                <div class="habit-title">${def.name}</div>
+                <div class="habit-reward">Bereit zum Öffnen</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="info-btn" onclick="openChestInfoModal('${c.chestKey}')">i</button>
+              <button class="btn btn-gold btn-sm" onclick="openChestRollModal('${c.uid}')">Öffnen</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('')
+    : '<div style="color:var(--muted); text-align:center; padding:18px;">Keine Truhen im Inventar.</div>';
+  openModal('Truhen-Inventar', rows);
+}
+
+function openChestRollModal(chestUid) {
+  const idx = state.chests.findIndex(c => c.uid === chestUid);
+  if (idx === -1) return;
+  const chest = state.chests[idx];
+  state.chests.splice(idx, 1);
+
+  const pity = (state.pity[chest.chestKey] || 0) + 1;
+  const def = CHEST_CATALOG.find(c => c.key === chest.chestKey) || CHEST_CATALOG[0];
+  let rarity = 2;
+  if (Math.random() * 100 < def.secretChance) {
+    rarity = 'secret';
+    state.pity[chest.chestKey] = 0;
+  } else if (pity >= def.pityMax) {
+    rarity = chest.chestKey === 'monarch' ? 9 : 6;
+    state.pity[chest.chestKey] = 0;
+  } else {
+    state.pity[chest.chestKey] = pity;
+    const pool = chest.chestKey === 'monarch' ? [6, 7, 8, 9] : [0, 1, 2, 3, 4, 5, 6];
+    rarity = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  const sets = ['lava', 'frost', 'poison', 'shadow'];
+  const rewardItem = generateItem({
+    rarity,
+    setKey: sets[Math.floor(Math.random() * sets.length)],
+    floorScale: state.selectedFloor
+  });
+  const stored = addItemToInventoryGuaranteed(rewardItem, { bypassAutoSell: rarity === 'secret' || rarity >= 8 });
+
+  const stripItems = Array.from({ length: 18 }, (_, i) =>
+    i === 14 ? stored.item : generateItem({ rarity: i % 10, setKey: sets[i % sets.length], floorScale: state.selectedFloor })
+  );
+
+  openModal(def.name, `
+    <div class="cs2-roller-viewport">
+      <div class="cs2-marker-line"></div>
+      <div class="cs2-strip" id="cs2-strip">
+        ${stripItems.map((it, i) => `
+          <div class="cs2-card ${RARITY_PALETTE[it.rarity]?.css || 'r-0'}" id="cs2-card-${i}">
+            <canvas class="js-item-cv" data-item-json='${escapeAttr(JSON.stringify(it))}' width="64" height="64" style="width:56px;height:56px;"></canvas>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div id="cs2-result" class="item-detail-center" style="display:none;">
+      <div class="loot-celebrate">
+        <canvas class="js-item-cv" data-item-json='${escapeAttr(JSON.stringify(stored.item))}' width="96" height="96" style="width:96px;height:96px;"></canvas>
+      </div>
+      <div style="font-weight:900; margin-top:8px;" class="${RARITY_PALETTE[stored.item.rarity]?.css || 'r-0'}">${stored.item.name}</div>
+      <div style="font-size:0.78rem; color:var(--muted);">${stored.sold ? 'Auto-Verkauft' : 'Im Inventar gespeichert!'}</div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;" onclick="openChestInventoryModal()">Weiter</button>
+  `, { replaceTop: true });
+
+  requestAnimationFrame(() => {
+    const strip = document.getElementById('cs2-strip');
+    if (!strip) return;
+    strip.style.transition = 'transform 1.7s cubic-bezier(0.12, 0.85, 0.22, 1)';
+    strip.style.transform = 'translateX(-1140px)';
+    setTimeout(() => {
+      const res = document.getElementById('cs2-result');
+      if (res) {
+        res.style.display = 'flex';
+        hydrateCanvasesInside(res);
+      }
+    }, 1760);
+  });
+}
+
+function openShopModal(replaceTop = false) {
+  const chestRows = CHEST_CATALOG.map(c => {
+    const pity = state.pity[c.key] || 0;
+    return `
+      <div class="habit-card">
+        <div class="habit-top-row">
+          <div class="habit-left">
+            <canvas class="js-chest-cv" data-chest="${c.key}" width="64" height="64" style="width:46px;height:46px;"></canvas>
+            <div>
+              <div class="habit-title">${c.name}</div>
+              <div class="habit-reward">Pity ${pity}/${c.pityMax} • ${c.secretChance}% Geheimnis</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="info-btn" onclick="openChestInfoModal('${c.key}')">i</button>
+            <button class="btn btn-gold btn-sm" ${state.coins < c.price ? 'disabled' : ''} onclick="buyChest('${c.key}')">${c.price} 🪙</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const wheelChips = WHEEL_SEGMENTS.map((seg, i) => `
+    <div style="display:flex;align-items:center;gap:6px;background:#070c18;border:1px solid var(--border);border-radius:8px;padding:5px 7px;font-size:0.72rem;">
+      <canvas class="js-wheel-seg-cv" data-seg-idx="${i}" width="64" height="64" style="width:28px;height:28px;"></canvas>
+      <span>${seg.label}</span>
+    </div>`).join('');
+
+  openModal('Shop & Glücksrad', `
+    <div class="sys-box-title"><span>📦 Truhen im Shop</span></div>
+    ${chestRows}
+    <div class="sys-box" style="margin-top:12px;">
+      <div class="sys-box-title"><span>🎡 Pixel-Glücksrad (mit Item-Previews)</span></div>
+      <div style="display:flex; justify-content:center; margin:8px 0;">
+        <canvas id="wheel-preview-cv" width="240" height="240" style="width:210px;height:210px;border-radius:50%;border:2px solid var(--gold);"></canvas>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:10px;">${wheelChips}</div>
+      <div style="text-align:center; font-weight:800; color:#fde047; margin-bottom:8px;" id="wheel-result-txt">${state.lastWheelResult}</div>
+      <button class="btn btn-gold" style="width:100%;" ${state.coins < 650 || state.wheelSpinning ? 'disabled' : ''} onclick="spinPixelWheel()">650 🪙 Drehen</button>
+    </div>
+  `, { replaceTop });
+}
+
+function spinPixelWheel() {
+  if (state.wheelSpinning || state.coins < 650) return;
+  state.coins -= 650;
+  state.wheelSpinning = true;
+  const hitIndex = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+  const seg = WHEEL_SEGMENTS[hitIndex];
+  const extraTurns = 4 * 360;
+  const targetAngle = extraTurns + (360 - hitIndex * (360 / WHEEL_SEGMENTS.length));
+  const startAngle = state.wheelAngle || 0;
+  const startTime = performance.now();
+  const duration = 1800;
+
+  function step(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    state.wheelAngle = (startAngle + (targetAngle - startAngle) * eased) % 360;
+    drawWheelCanvas();
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      state.wheelSpinning = false;
+      if (seg.kind === 'coins') {
+        state.coins += seg.amount;
+        state.lastWheelResult = `+${seg.amount} Coins!`;
+      } else if (seg.kind === 'chest') {
+        addChestToInventoryGuaranteed(seg.chestKey);
+        state.lastWheelResult = `Truhe: ${seg.name}!`;
+      } else {
+        const it = generateItem({
+          slot: seg.slot,
+          weaponKind: seg.weaponKind,
+          setKey: seg.setKey,
+          rarity: seg.rarity,
+          customName: seg.name,
+          floorScale: state.selectedFloor
+        });
+        addItemToInventoryGuaranteed(it, { bypassAutoSell: true });
+        state.lastWheelResult = `Item: ${it.name}!`;
+      }
+      saveState();
+      openShopModal(true);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+function drawWheelCanvas() {
+  const cv = document.getElementById('wheel-preview-cv');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const cx = cv.width / 2, cy = cv.height / 2, r = cx - 6;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const n = WHEEL_SEGMENTS.length;
+  const slice = (Math.PI * 2) / n;
+  const rot = ((state.wheelAngle || 0) * Math.PI) / 180;
+
+  WHEEL_SEGMENTS.forEach((seg, i) => {
+    const a0 = rot + i * slice;
+    const a1 = a0 + slice;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? '#172554' : '#7f1d1d';
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Mini-Preview im Segment
+    const mid = (a0 + a1) / 2;
+    const ix = cx + Math.cos(mid) * (r * 0.62);
+    const iy = cy + Math.sin(mid) * (r * 0.62);
+    const mini = document.createElement('canvas');
+    mini.width = 64;
+    mini.height = 64;
+    if (seg.kind === 'chest') {
+      drawChestPixelArt(mini.getContext('2d'), seg.chestKey, performance.now());
+    } else if (seg.kind === 'coins') {
+      const mctx = mini.getContext('2d');
+      px(mctx, 14, 14, 36, 36, '#fbbf24');
+      px(mctx, 22, 22, 20, 20, '#fef08a');
+    } else {
+      renderItemIconToCanvas(mini, {
+        slot: seg.slot,
+        weaponKind: seg.weaponKind,
+        setKey: seg.setKey,
+        rarity: seg.rarity
+      }, performance.now());
+    }
+    ctx.drawImage(mini, ix - 18, iy - 18, 36, 36);
+  });
+}
+
+// ============================================================================
+// INVENTAR, ZENTRIERTE ITEM-DETAILS, SCHMIEDE & KATALOG
+// ============================================================================
+
+function openInventoryModal(slotFilter = 'all') {
+  inventoryFilter = slotFilter;
+  const list = state.inventory.filter(it => slotFilter === 'all' || it.slot === slotFilter);
+  const filters = ['all', 'weapon', 'helm', 'chest', 'legs', 'boots', 'accessory'];
+  const filterHtml = filters.map(f =>
+    `<button class="btn btn-sm ${inventoryFilter === f ? 'btn-gold' : 'btn-ghost'}" onclick="openInventoryModal('${f}')">${f === 'all' ? 'Alle' : SLOT_LABELS[f]}</button>`
+  ).join('');
+
+  const gridHtml = list.length
+    ? `<div class="inv-grid">${list.map(it => {
+      const eq = state.equipped[it.slot]?.uid === it.uid;
+      const pal = RARITY_PALETTE[it.rarity] || RARITY_PALETTE[0];
+      return `
+        <div class="sq-item ${pal.css}" onclick="openItemDetailModal('${it.uid}')">
+          ${eq ? '<span class="sq-eq-tag">EQ</span>' : ''}
+          <canvas class="js-item-cv" data-item-uid="${it.uid}" width="64" height="64" style="width:52px;height:52px;"></canvas>
+          <span class="sq-type-tag">${SLOT_LABELS[it.slot] || it.slot}</span>
+        </div>`;
+    }).join('')}</div>`
+    : '<div style="color:var(--muted); text-align:center; padding:18px;">Keine Items in diesem Filter.</div>';
+
+  openModal('Inventar', `
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;">${filterHtml}</div>
+    ${gridHtml}
+  `, { replaceTop: modalStack.length > 0 });
+}
+
+function openItemDetailModal(uid) {
+  const it = state.inventory.find(x => x.uid === uid) || Object.values(state.equipped).find(x => x?.uid === uid);
+  if (!it) return;
+  const pal = RARITY_PALETTE[it.rarity] || RARITY_PALETTE[0];
+  const isEq = state.equipped[it.slot]?.uid === it.uid;
+  const setLabel = SET_DEFINITIONS[it.setKey]?.name || 'Ohne Set';
+
+  openModal('Item-Details', `
+    <div class="item-detail-center">
+      <div class="sq-item ${pal.css}" style="width:126px; height:126px; cursor:default;">
+        <canvas class="js-item-cv" data-item-uid="${it.uid}" width="96" height="96" style="width:104px;height:104px;"></canvas>
+      </div>
+      <div style="font-size:1.05rem; font-weight:900; margin-top:10px;" class="${pal.css}">${it.name}</div>
+      <div style="font-size:0.78rem; color:var(--muted);">${pal.name} • ${SLOT_LABELS[it.slot]} • ${setLabel}</div>
+    </div>
+    <div class="sys-box" style="margin-bottom:12px; font-size:0.82rem; display:flex; justify-content:space-around;">
+      <span>⚔️ +${it.atk || 0}</span>
+      <span>🛡️ +${it.def || 0}</span>
+      <span>💨 +${it.agi || 0}</span>
+      <span>🪙 ${it.value || 0}</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn ${isEq ? 'btn-ghost' : 'btn-green'}" style="flex:1;" onclick="${isEq ? `unequipItem('${it.slot}')` : `equipItem('${it.uid}')`}">${isEq ? 'Ablegen' : 'Ausrüsten'}</button>
+      ${!isEq ? `<button class="btn btn-red" onclick="sellItem('${it.uid}')">Verkaufen</button>` : ''}
+    </div>
+  `);
+}
+
+function equipItem(uid) {
+  const it = state.inventory.find(x => x.uid === uid);
+  if (!it) return;
+  state.equipped[it.slot] = it;
+  saveState();
+  handleCloseButton();
+}
+
+function unequipItem(slot) {
+  state.equipped[slot] = null;
+  saveState();
+  handleCloseButton();
+}
+
+function sellItem(uid) {
+  const idx = state.inventory.findIndex(x => x.uid === uid);
+  if (idx === -1) return;
+  const [removed] = state.inventory.splice(idx, 1);
+  state.coins += removed.value || 50;
+  saveState();
+  handleCloseButton();
+}
+
+function autoEquipBest() {
+  for (const slot of ['weapon', ...ARMOR_SLOTS]) {
+    const candidates = state.inventory.filter(x => x.slot === slot);
+    if (!candidates.length) continue;
+    candidates.sort((a, b) => ((b.atk || 0) + (b.def || 0) + (b.agi || 0)) - ((a.atk || 0) + (a.def || 0) + (a.agi || 0)));
+    state.equipped[slot] = candidates[0];
+  }
+  saveState();
+  renderAll();
+}
+
+function openForgeModal() {
+  const pairs = [];
+  for (let i = 0; i < state.inventory.length; i++) {
+    const a = state.inventory[i];
+    const bIdx = state.inventory.findIndex((x, j) => j > i && x.slot === a.slot && x.rarity === a.rarity && state.equipped[x.slot]?.uid !== x.uid);
+    if (bIdx !== -1 && state.equipped[a.slot]?.uid !== a.uid) {
+      pairs.push([a, state.inventory[bIdx]]);
+    }
+  }
+  const html = pairs.length
+    ? pairs.slice(0, 12).map(([a, b]) => `
+      <div class="habit-card">
+        <div class="habit-top-row">
+          <div class="habit-title">${a.name} + ${b.name}</div>
+          <button class="btn btn-gold btn-sm" onclick="fuseItems('${a.uid}','${b.uid}')">Verschmelzen</button>
+        </div>
+      </div>`).join('')
+    : '<div style="color:var(--muted); text-align:center; padding:16px;">Du brauchst 2 gleiche Seltenheiten im gleichen Slot (nicht ausgerüstet).</div>';
+  openModal('Schmiede (Fusion)', html);
+}
+
+function fuseItems(uidA, uidB) {
+  const a = state.inventory.find(x => x.uid === uidA);
+  const b = state.inventory.find(x => x.uid === uidB);
+  if (!a || !b) return;
+  state.inventory = state.inventory.filter(x => x.uid !== uidA && x.uid !== uidB);
+  const nextR = a.rarity === 'secret' ? 'secret' : Math.min(9, (Number(a.rarity) || 0) + 1);
+  const fused = generateItem({
+    slot: a.slot,
+    weaponKind: a.weaponKind,
+    setKey: a.setKey,
+    rarity: nextR,
+    floorScale: state.selectedFloor
+  });
+  addItemToInventoryGuaranteed(fused, { bypassAutoSell: true });
+  openForgeModal();
+}
+
+function openCatalogModal(filter = 'all') {
+  const sets = Object.values(SET_DEFINITIONS);
+  const rows = sets.map(s => `
+    <div class="habit-card">
+      <div class="habit-top-row">
+        <div class="habit-left">
+          <canvas class="js-item-cv" data-item-json='${escapeAttr(JSON.stringify({ slot: 'chest', setKey: s.key, rarity: 5 }))}' width="64" height="64" style="width:48px;height:48px;"></canvas>
+          <div>
+            <div class="habit-title">${s.name}</div>
+            <div style="font-size:0.74rem; color:var(--muted);">${s.pieceBonusText}</div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+  openModal('Set-Katalog', rows);
+}
+
+// ============================================================================
+// ALTES BUCH / GEGNER-KATALOG IM DUNGEON-MENÜ
+// ============================================================================
+
+function openEnemyGrimoireModal() {
+  const entries = ENEMY_GRIMOIRE.map(e => `
+    <div class="grimoire-entry">
+      <canvas class="js-enemy-cv" data-arch="${e.archetype}" data-boss="${e.archetype === 'frost_monarch' ? '1' : '0'}" width="96" height="96" style="width:68px;height:68px;flex-shrink:0;"></canvas>
+      <div>
+        <div style="font-weight:900; font-size:0.95rem;">${e.name}</div>
+        <div style="font-size:0.72rem; font-weight:700; color:#7c2d12;">${e.zone} • ${e.element} • Bedrohung: ${e.threat}</div>
+        <div style="font-size:0.78rem; margin-top:4px; line-height:1.35;">${e.lore}</div>
+      </div>
+    </div>`).join('');
+
+  openModal('Codex Bestiarium (Altes Buch)', `
+    <div class="grimoire-book">
+      <div class="grimoire-page">
+        <div style="font-weight:900; text-align:center; border-bottom:2px solid #854d0e; padding-bottom:6px; margin-bottom:8px; letter-spacing:1px;">
+          ✦ CHRONIK DER GEGNER ✦
+        </div>
+        ${entries}
+      </div>
+    </div>
+  `);
+}
+
+// ============================================================================
+// DUNGEON 1–120 & WELLEN-KAMPF (OHNE UNSICHTBARE GEGNER)
+// ============================================================================
+
+function buildFloorWave(floor) {
+  const isBoss = floor % 10 === 0;
+  const count = isBoss ? 1 : (floor >= 5 ? 2 : 1);
+  const enemies = [];
+  for (let i = 0; i < count; i++) {
+    const arch = isBoss
+      ? (floor >= 50 ? 'frost_monarch' : 'knight')
+      : (i === 0 ? 'archer' : 'mage');
+    const name = isBoss
+      ? (floor >= 50 ? `Frostmonarch Sillad (Ebene ${floor})` : `Grabwächter-Boss (Ebene ${floor})`)
+      : `${arch === 'archer' ? 'Bogenschützen-Skelett' : 'Kleines Magier-Skelett'} #${i + 1}`;
+    const maxHp = Math.round((120 + floor * 58) * (isBoss ? 2.4 : 1));
+    const atk = Math.round((18 + floor * 11) * (isBoss ? 1.55 : 1));
+    enemies.push({
+      id: `${floor}_${i}`,
+      name,
+      archetype: arch,
+      isBoss,
+      hp: maxHp,
+      maxHp,
+      atk,
+      coins: Math.round(25 + floor * 4.5),
+      xp: Math.round(40 + floor * 18)
+    });
+  }
+  return { floor, isBoss, enemies, activeIndex: 0 };
+}
+
+function selectFloor(floor) {
+  if (floor > state.highestUnlockedFloor) return;
+  state.selectedFloor = floor;
+  saveState();
+  renderDungeonTab();
+}
+
+function openBattleWindow() {
+  const floor = state.selectedFloor || 1;
+  const wave = buildFloorWave(floor);
+  const stats = computeStats();
+  battleState = {
+    floor,
+    isBoss: wave.isBoss,
+    enemies: wave.enemies,
+    activeIndex: 0,
+    playerHp: stats.hp,
+    playerMaxHp: stats.hp,
+    logs: [`⚔️ Eintritt in Ebene ${floor} (${wave.enemies.length} Gegner).`],
+    finished: false
+  };
+
+  openModal(`Ebene ${floor} • Kampf`, `
+    <div class="battle-stage-box">
+      <div class="boss-intro-banner" id="boss-intro-banner">
+        <div style="font-size:0.72rem; letter-spacing:2px; color:#fde047; font-weight:900;">MONARCH-WARNUNG</div>
+        <div style="font-size:1.15rem; font-weight:900; color:#fff;">${wave.enemies[0].name}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted);">
+        <span id="wave-counter-txt">1 / ${wave.enemies.length}</span>
+        <span>⚔️ ${stats.str} | 🛡️ ${stats.dmgReductionPct}% | 💨 ${stats.dodgePct}%</span>
+      </div>
+      <div class="fighters-stage">
+        <div class="fighter-unit">
+          <div class="sprite-frame"><canvas id="battle-enemy-cv" width="96" height="96" style="width:96px;height:96px;"></canvas></div>
+          <div style="font-weight:800; font-size:0.82rem;" id="battle-enemy-name"></div>
+          <div class="hp-bar-stack"><div class="hp-trail" id="enemy-hp-trail"></div><div class="hp-current enemy" id="enemy-hp-bar"></div></div>
+          <div class="hp-text" id="battle-enemy-hp"></div>
+        </div>
+        <div style="font-weight:900; color:var(--gold); font-size:1rem;">VS</div>
+        <div class="fighter-unit">
+          <div class="sprite-frame"><canvas id="battle-hero-cv" width="128" height="144" style="width:96px;height:108px;"></canvas></div>
+          <div style="font-weight:800; font-size:0.82rem;">Du (Lv.${state.level})</div>
+          <div class="hp-bar-stack"><div class="hp-trail" id="hero-hp-trail"></div><div class="hp-current" id="hero-hp-bar"></div></div>
+          <div class="hp-text" id="battle-hero-hp"></div>
+        </div>
+      </div>
+      <button class="btn btn-red" style="width:100%;" id="btn-strike" onclick="executeBattleTurn()">⚔️ Schlagabtausch ausführen</button>
+      <div class="battle-log" id="battle-log"></div>
+    </div>
+  `);
+
+  if (wave.isBoss) {
+    requestAnimationFrame(() => {
+      const banner = document.getElementById('boss-intro-banner');
+      if (banner) {
+        banner.classList.add('show');
+        setTimeout(() => banner.classList.remove('show'), 1450);
+      }
+    });
+  }
+  syncBattleUI();
+}
+
+function syncBattleUI() {
+  if (!battleState) return;
+  const enemy = battleState.enemies[battleState.activeIndex];
+  const eCv = document.getElementById('battle-enemy-cv');
+  const hCv = document.getElementById('battle-hero-cv');
+  if (eCv && enemy) {
+    // Explizit Sichtbarkeit & Opacity bei jedem Wellenwechsel zurücksetzen
+    eCv.style.opacity = '1';
+    eCv.style.visibility = 'visible';
+    eCv.classList.remove('dodge-ghost', 'hit-flash-white');
+    drawEnemyPixelArt(eCv.getContext('2d'), enemy.archetype, enemy.isBoss, performance.now());
+  }
+  if (hCv) {
+    hCv.style.opacity = '1';
+    drawHeroPixelArt(hCv.getContext('2d'), state.equipped, performance.now());
+  }
+
+  const eName = document.getElementById('battle-enemy-name');
+  const eHpTxt = document.getElementById('battle-enemy-hp');
+  const eBar = document.getElementById('enemy-hp-bar');
+  const eTrail = document.getElementById('enemy-hp-trail');
+  const wTxt = document.getElementById('wave-counter-txt');
+  if (enemy) {
+    const pct = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
+    if (eName) eName.textContent = enemy.name;
+    if (eHpTxt) eHpTxt.textContent = `${Math.max(0, enemy.hp)} / ${enemy.maxHp} HP`;
+    if (eBar) eBar.style.width = `${pct}%`;
+    if (eTrail) setTimeout(() => { if (eTrail) eTrail.style.width = `${pct}%`; }, 180);
+    if (wTxt) wTxt.textContent = `${Math.min(battleState.activeIndex + 1, battleState.enemies.length)} / ${battleState.enemies.length}`;
+  }
+
+  const hPct = Math.max(0, (battleState.playerHp / battleState.playerMaxHp) * 100);
+  const hBar = document.getElementById('hero-hp-bar');
+  const hTrail = document.getElementById('hero-hp-trail');
+  const hTxt = document.getElementById('battle-hero-hp');
+  if (hBar) hBar.style.width = `${hPct}%`;
+  if (hTrail) setTimeout(() => { if (hTrail) hTrail.style.width = `${hPct}%`; }, 180);
+  if (hTxt) hTxt.textContent = `${Math.max(0, battleState.playerHp)} / ${battleState.playerMaxHp} HP`;
+
+  const logEl = document.getElementById('battle-log');
+  if (logEl) {
+    logEl.innerHTML = battleState.logs.slice(-18).map(l => `<div>${l}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+}
+
+function executeBattleTurn() {
+  if (!battleState || battleState.finished) return;
+  const enemy = battleState.enemies[battleState.activeIndex];
+  if (!enemy) return;
+
+  const stats = computeStats();
+  const dmg = Math.max(10, Math.round(stats.str * (0.9 + Math.random() * 0.25)));
+  const bonusDmg = stats.bonusHitPct > 0 ? Math.round(dmg * stats.bonusHitPct) : 0;
+  enemy.hp -= (dmg + bonusDmg);
+  battleState.logs.push(`⚔️ Du → ${dmg} DMG${bonusDmg ? ` (+${bonusDmg} Set-Echo)` : ''}.`);
+
+  if (enemy.hp <= 0) {
+    state.coins += enemy.coins;
+    grantXp(enemy.xp);
+    battleState.logs.push(`🏆 ${enemy.name} besiegt! +${enemy.coins} 🪙, +${enemy.xp} XP`);
+
+    // Nächsten Gegner in der Welle aktivieren (immer sichtbar)
+    if (battleState.activeIndex + 1 < battleState.enemies.length) {
+      battleState.activeIndex += 1;
+      const nextE = battleState.enemies[battleState.activeIndex];
+      battleState.logs.push(`➡️ Nächster Gegner: ${nextE.name}`);
+      saveState();
+      syncBattleUI();
+      return;
+    }
+
+    battleState.finished = true;
+    if (state.highestUnlockedFloor < MAX_FLOOR && battleState.floor >= state.highestUnlockedFloor) {
+      state.highestUnlockedFloor = Math.min(MAX_FLOOR, battleState.floor + 1);
+    }
+
+    // Garantierte Boss-Drops (inkl. Ebene 50+ Frostmonarch Sillad)
+    const droppedItems = [];
+    let droppedChest = null;
+    if (battleState.isBoss) {
+      droppedChest = addChestToInventoryGuaranteed('epic');
+      const setKey = battleState.floor >= 50 ? 'frost' : 'shadow';
+      const bossPiece = generateItem({
+        slot: 'chest',
+        setKey,
+        rarity: battleState.floor >= 50 ? 9 : 6,
+        customName: `Brustplatte des Frostmonarch Sillad`,
+        floorScale: battleState.floor
+      });
+      const stored = addItemToInventoryGuaranteed(bossPiece, { bypassAutoSell: true });
+      droppedItems.push(stored.item);
+    }
+    saveState();
+
+    const btn = document.getElementById('btn-strike');
+    if (btn) btn.disabled = true;
+
+    const lootSummary = battleState.isBoss
+      ? `
+        <div class="sys-box" style="margin-top:10px; border-color:var(--gold);">
+          <div style="font-weight:900; color:var(--gold);">BOSS-BEUTE GESICHERT</div>
+          ${droppedChest ? `<div style="font-size:0.8rem;">📦 ${droppedChest.name} (im Truhen-Inventar)</div>` : ''}
+          ${droppedItems.map(it => `<div style="font-size:0.8rem;">🛡️ ${it.name} (im Inventar gespeichert)</div>`).join('')}
+        </div>`
+      : '';
+    const logEl = document.getElementById('battle-log');
+    if (logEl && lootSummary) logEl.insertAdjacentHTML('afterend', lootSummary);
+    syncBattleUI();
+    return;
+  }
+
+  // Gegner-Gegenangriff
+  const dodged = Math.random() * 100 < stats.dodgePct;
+  if (dodged) {
+    battleState.logs.push(`💨 Ausgewichen! ${enemy.name} verfehlt.`);
+  } else {
+    const taken = Math.max(4, Math.round(enemy.atk * (1 - stats.dmgReductionPct / 100)));
+    battleState.playerHp = Math.max(0, battleState.playerHp - taken);
+    battleState.logs.push(`💥 ${enemy.name} → ${taken} DMG.`);
+    if (battleState.playerHp <= 0) {
+      battleState.finished = true;
+      battleState.logs.push(`💀 Besiegt! Heile dich mit besserer Ausrüstung oder Streak.`);
+      const btn = document.getElementById('btn-strike');
+      if (btn) btn.disabled = true;
+    }
+  }
+  saveState();
+  syncBattleUI();
+}
+
+// ============================================================================
+// EINSTELLUNGEN & AUSSEHEN
+// ============================================================================
+
+function openSettingsModal() {
+  openModal('Einstellungen', `
+    <label>Auto-Verkauf bis Seltenheit (Boss-/Monarch-Drops geschützt)</label>
+    <select id="auto-sell-sel" onchange="updateAutoSell(this.value)">
+      <option value="-1" ${state.autoSellMaxRarity === -1 ? 'selected' : ''}>Aus</option>
+      <option value="0" ${state.autoSellMaxRarity === 0 ? 'selected' : ''}>Gewöhnlich</option>
+      <option value="1" ${state.autoSellMaxRarity === 1 ? 'selected' : ''}>Bis Ungewöhnlich</option>
+      <option value="2" ${state.autoSellMaxRarity === 2 ? 'selected' : ''}>Bis Selten</option>
+    </select>
+    <button class="btn btn-red" style="width:100%;" onclick="resetAllSave()">Spielstand zurücksetzen</button>
+  `);
+}
+
+function updateAutoSell(v) {
+  state.autoSellMaxRarity = Number(v);
+  saveState();
+}
+
+function resetAllSave() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = createDefaultState();
+  saveState();
+  modalStack = [];
+  syncModal();
+  renderAll();
+}
+
+function openAppearanceModal() {
+  openModal('Aussehen & Seltenheiten', `
+    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Aktive Seltenheiten-Skala:</div>
+    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">
+      ${Object.values(RARITY_PALETTE).map(p => `<div class="stat-card ${p.css}"><span>${p.name}</span><span>●</span></div>`).join('')}
+    </div>
+  `);
+}
+
+// ============================================================================
+// RENDERING & ANIMATIONSLOOP
+// ============================================================================
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/'/g, '&#39;');
+}
+
+function hydrateCanvasesInside(root, time = performance.now()) {
+  if (!root) return;
+  root.querySelectorAll('.js-chest-cv').forEach(cv => {
+    drawChestPixelArt(cv.getContext('2d'), cv.dataset.chest, time);
+  });
+  root.querySelectorAll('.js-enemy-cv').forEach(cv => {
+    drawEnemyPixelArt(cv.getContext('2d'), cv.dataset.arch, cv.dataset.boss === '1', time);
+  });
+  root.querySelectorAll('.js-item-cv').forEach(cv => {
+    let item = null;
+    if (cv.dataset.itemUid) {
+      item = state.inventory.find(x => x.uid === cv.dataset.itemUid) || Object.values(state.equipped).find(x => x?.uid === cv.dataset.itemUid);
+    } else if (cv.dataset.itemJson) {
+      try { item = JSON.parse(cv.dataset.itemJson); } catch {}
+    }
+    if (item) renderItemIconToCanvas(cv, item, time);
+  });
+  root.querySelectorAll('.js-wheel-seg-cv').forEach(cv => {
+    const seg = WHEEL_SEGMENTS[Number(cv.dataset.segIdx)];
+    if (!seg) return;
+    if (seg.kind === 'chest') drawChestPixelArt(cv.getContext('2d'), seg.chestKey, time);
+    else if (seg.kind === 'coins') {
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, 64, 64);
+      px(ctx, 14, 14, 36, 36, '#fbbf24');
+      px(ctx, 22, 22, 20, 20, '#fef08a');
+    } else {
+      renderItemIconToCanvas(cv, seg, time);
+    }
+  });
+  if (document.getElementById('wheel-preview-cv')) drawWheelCanvas();
+}
+
+function renderCharTab() {
+  const stats = computeStats();
+  document.getElementById('char-lvl').textContent = state.level;
+  const need = xpNeededForLevel(state.level);
+  document.getElementById('xp-text').textContent = `${state.xp} / ${need} XP`;
+  document.getElementById('xp-bar').style.width = `${Math.min(100, (state.xp / need) * 100)}%`;
+
+  const streakPct = Math.min(50, state.streak * 2);
+  document.getElementById('streak-count').textContent = state.streak;
+  document.getElementById('streak-bonus-txt').textContent = `+${streakPct}% All Stats`;
+  document.getElementById('char-streak-val').textContent = state.streak;
+  document.getElementById('char-streak-boost').textContent = `+${streakPct}% All Stats`;
+
+  const setBox = document.getElementById('active-set-bonus-box');
+  if (stats.active.length) {
+    setBox.style.display = 'block';
+    setBox.textContent = `✨ 4er-Set aktiv: ${stats.active.map(s => `${s.name} (${s.pieceBonusText})`).join(' • ')}`;
+  } else {
+    setBox.style.display = 'none';
+  }
+
+  for (const slot of Object.keys(state.equipped)) {
+    const it = state.equipped[slot];
+    const el = document.getElementById(`slot-${slot}`);
+    const cv = document.getElementById(`slot-ico-${slot}`);
+    if (el) {
+      el.querySelector('.slot-val').textContent = it ? it.name : 'Leer';
+      el.className = `equip-slot ${it ? (RARITY_PALETTE[it.rarity]?.css || '') : ''}`;
+    }
+    if (cv) renderItemIconToCanvas(cv, it, performance.now());
+  }
+
+  document.getElementById('stat-hp').textContent = stats.hp;
+  document.getElementById('stat-def').textContent = stats.def;
+  document.getElementById('stat-str').textContent = stats.str;
+  document.getElementById('stat-agi').textContent = stats.agi;
+  document.getElementById('stat-res-label').textContent = `${stats.dmgReductionPct}% Resistenz`;
+  document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}% Ausweichen`;
+  document.getElementById('inv-count').textContent = state.inventory.length;
+  document.getElementById('chest-inv-count').textContent = state.chests.length;
+}
+
+function renderHabitsTab() {
+  const now = Date.now();
+  const rem = Math.max(0, DAILY_CHEST_COOLDOWN_MS - (now - (state.lastDailyChestAt || 0)));
+  const btn = document.getElementById('btn-daily-chest');
+  const desc = document.getElementById('daily-chest-desc');
+  if (rem <= 0) {
+    btn.disabled = false;
+    btn.textContent = '🎁 Truhe abholen';
+    desc.textContent = 'Bereit! Sichere dir deine tägliche Beschlagene Holzkiste.';
+  } else {
+    btn.disabled = true;
+    const h = Math.floor(rem / 3600000);
+    const m = Math.floor((rem % 3600000) / 60000);
+    btn.textContent = `⏳ ${h}h ${m}m`;
+    desc.textContent = 'Nächste tägliche Truhe nach Ablauf des Cooldowns.';
+  }
+
+  const days = ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.'];
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  document.getElementById('habit-list').innerHTML = state.habits.map(h => {
+    const hRem = Math.max(0, HABIT_COOLDOWN_MS - (now - (h.lastDoneAt || 0)));
+    const onCd = hRem > 0;
+    const safeCoins = clampHabitCoins(h.coins);
+    const weekCells = days.map((d, i) => {
+      const done = i === todayIdx && onCd;
+      return `<div class="day-cell ${i === todayIdx ? 'is-today' : ''}"><span class="day-lbl">${d}</span><div class="day-box">${done ? '✓' : ''}</div></div>`;
+    }).join('');
+    return `
+      <div class="habit-card ${onCd ? 'cooldown-active' : ''}">
+        <div class="habit-top-row">
+          <div class="habit-left ${onCd ? '' : 'clickable'}" onclick="${onCd ? '' : `completeHabit('${h.id}')`}">
+            <span class="habit-emoji">${h.emoji}</span>
+            <div>
+              <div class="habit-title">${escapeHtml(h.title)}</div>
+              <div class="habit-reward">+${safeCoins} 🪙 • +${h.xp} XP</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${onCd ? `<span class="habit-cd-badge">${Math.floor(hRem / 3600000)}h ${Math.floor((hRem % 3600000) / 60000)}m</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabit('${h.id}')">✓</button>`}
+            <button class="btn btn-ghost btn-sm" onclick="openHabitModal('${h.id}')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteHabit('${h.id}')">🗑️</button>
+          </div>
+        </div>
+        <div class="week-grid-table">${weekCells}</div>
+      </div>`;
+  }).join('');
+
+  const rq = state.randomQuest;
+  document.getElementById('random-quest-area').innerHTML = rq ? `
+    <div class="habit-card">
+      <div class="habit-top-row">
+        <div>
+          <div class="habit-title">${escapeHtml(rq.title)}</div>
+          <div class="habit-reward">+${clampHabitCoins(rq.rewardCoins)} 🪙 • +${rq.rewardXp} XP</div>
+        </div>
+        <button class="btn btn-gold btn-sm" ${rq.claimed ? 'disabled' : ''} onclick="claimRandomQuest()">${rq.claimed ? 'Erledigt' : 'Abschließen'}</button>
+      </div>
+    </div>` : '';
+}
+
+function renderDungeonTab() {
+  document.getElementById('dungeon-progress-txt').textContent = `Frei: ${state.highestUnlockedFloor}/${MAX_FLOOR}`;
+  const pathEl = document.getElementById('dungeon-path');
+  const start = Math.max(1, (state.selectedFloor || 1) - 4);
+  const end = Math.min(MAX_FLOOR, start + 14);
+  const nodes = [];
+  for (let f = start; f <= end; f++) {
+    const isBoss = f % 10 === 0;
+    const unlocked = f <= state.highestUnlockedFloor;
+    const cleared = f < state.highestUnlockedFloor;
+    const current = f === state.selectedFloor;
+    nodes.push(`
+      <div class="path-node-row">
+        <div class="path-node ${isBoss ? 'boss-node' : ''} ${unlocked ? 'unlocked' : 'locked'} ${cleared ? 'cleared' : ''} ${current ? 'current' : ''}" onclick="selectFloor(${f})">
+          <canvas class="js-enemy-cv" data-arch="${isBoss ? 'frost_monarch' : 'archer'}" data-boss="${isBoss ? '1' : '0'}" width="96" height="96" style="width:42px;height:42px;"></canvas>
+          <div>
+            <div style="font-weight:800; font-size:0.82rem;">Ebene ${f} ${isBoss ? '👑' : ''}</div>
+            <div style="font-size:0.68rem; color:var(--muted);">${isBoss ? 'Boss-Welle' : 'Patrouille'}</div>
+          </div>
+        </div>
+      </div>`);
+  }
+  pathEl.innerHTML = nodes.join('');
+
+  const sel = state.selectedFloor || 1;
+  const wave = buildFloorWave(sel);
+  document.getElementById('sel-floor-title').textContent = `Ebene ${sel} • ${wave.isBoss ? 'Monarch-Thron' : 'Die Grabstätte'}`;
+  document.getElementById('sel-floor-count').textContent = `Gegner: ${wave.enemies.length}`;
+  document.getElementById('sel-floor-info').textContent = wave.isBoss
+    ? 'Garantierter Boss-Loot (Truhe + Rüstungsteil direkt ins Inventar).'
+    : 'Besiege alle Wellengegner, um die nächste Ebene freizuschalten.';
+}
+
+function renderAll() {
+  document.getElementById('coin-count').textContent = state.coins;
+  renderCharTab();
+  renderHabitsTab();
+  renderDungeonTab();
+  const time = performance.now();
+  drawHeroPixelArt(document.getElementById('hero-canvas')?.getContext('2d'), state.equipped, time);
+  drawChestPixelArt(document.getElementById('daily-chest-cv')?.getContext('2d'), 'wooden', time);
+  hydrateCanvasesInside(document.getElementById('tab-dungeons'), time);
+  hydrateCanvasesInside(document.getElementById('modal-card'), time);
+}
+
+renderAll();
+setInterval(() => {
+  const t = performance.now();
+  drawHeroPixelArt(document.getElementById('hero-canvas')?.getContext('2d'), state.equipped, t);
+  drawChestPixelArt(document.getElementById('daily-chest-cv')?.getContext('2d'), 'wooden', t);
+  if (document.getElementById('modal-backdrop')?.classList.contains('open')) {
+    hydrateCanvasesInside(document.getElementById('modal-card'), t);
+  }
+}, 240);
+</script>
+</body>
+</html>
+<script>
+// ============================================================================
+// SCHRITT 4: ERWEITERTE GEGNER-, WAFFEN- & SET-VARIANTEN (PIXEL-ART)
+// ============================================================================
+
+(function extendLifeUpPixelArtAndWaves() {
+  const baseDrawWeapon = window.drawWeaponPixelArt;
+  const baseDrawEnemy = window.drawEnemyPixelArt;
+  const baseBuildFloorWave = window.buildFloorWave;
+
+  const EXTRA_ENEMY_LORE = [
+    {
+      id: 'goblin_raider',
+      archetype: 'goblin',
+      name: 'Goblin-Plünderer',
+      zone: 'Untere Tunnel & Vorhöfe',
+      element: 'Rost / Hinterhalt',
+      threat: 'Niedrig',
+      lore: 'Flinke Plünderer mit überdimensionalen Ohren und gezackten Eisenmessern, die Truhenschlösser fürchten.'
+    },
+    {
+      id: 'orc_butcher',
+      archetype: 'orc',
+      name: 'Ork-Schlächter',
+      zone: 'Blutige Arena',
+      element: 'Rohe Gewalt',
+      threat: 'Hoch',
+      lore: 'Massive Kriegskolosse mit vernarbter Haut und Doppeläxten, deren Hiebe den Steinboden spalten.'
+    },
+    {
+      id: 'lava_wyrm',
+      archetype: 'lava_wyrm',
+      name: 'Lava-Wyrm Ignis',
+      zone: 'Ebene 30 & 70 • Glutkessel',
+      element: 'Magma / Glut',
+      threat: 'Boss',
+      lore: 'Ein geschuppter Drachenleib aus erkalteter Schlacke und flüssigem Kern, der Funkenwirbel hinterlässt.'
+    },
+    {
+      id: 'shadow_stalker',
+      archetype: 'shadow_stalker',
+      name: 'Schatten-Assassine',
+      zone: 'Dunkle Galerien',
+      element: 'Leere / Klinge',
+      threat: 'Sehr Hoch',
+      lore: 'Gestalten aus verdichtetem Rauch, deren Augen wie gebrochenes Glas im Dunkeln aufblitzen.'
+    },
+    {
+      id: 'void_monarch',
+      archetype: 'void_monarch',
+      name: 'Leerenmonarch Malakor',
+      zone: 'Ebene 100+ • Abgrund',
+      element: 'Astrale Leere',
+      threat: 'Apex-Boss',
+      lore: 'Ein Souverän jenseits der Ebenen, gekrönt von einem Sternenring aus weißer und schwarzer Energie.'
+    }
+  ];
+
+  if (Array.isArray(window.ENEMY_GRIMOIRE)) {
+    for (const entry of EXTRA_ENEMY_LORE) {
+      if (!window.ENEMY_GRIMOIRE.some(e => e.id === entry.id)) {
+        window.ENEMY_GRIMOIRE.push(entry);
+      }
+    }
+  }
+
+  window.drawWeaponPixelArt = function extendedDrawWeaponPixelArt(ctx, kind, palette, scale = 1) {
+    const s = (x, y, w, h, c) => px(ctx, x * scale, y * scale, w * scale, h * scale, c);
+    const { blade, edge, dark, hilt, gem } = palette;
+
+    if (kind === 'greatsword') {
+      s(13, 54, 6, 4, gem);
+      s(14, 45, 4, 9, dark);
+      s(4, 42, 24, 4, gem);
+      s(4, 42, 24, 1, '#ffffff');
+      s(12, 8, 8, 34, blade);
+      s(15, 5, 2, 37, edge);
+      s(13, 18, 6, 2, dark);
+      s(13, 28, 6, 2, dark);
+      return;
+    }
+
+    if (kind === 'scythe') {
+      s(15, 16, 3, 42, hilt);
+      s(14, 54, 5, 4, dark);
+      s(6, 8, 22, 5, blade);
+      s(4, 10, 6, 10, edge);
+      s(14, 13, 14, 3, '#ffffff');
+      s(14, 16, 5, 4, gem);
+      return;
+    }
+
+    if (kind === 'mace') {
+      s(14, 24, 4, 34, hilt);
+      s(13, 54, 6, 4, dark);
+      s(10, 10, 12, 14, blade);
+      s(8, 14, 16, 6, edge);
+      s(14, 14, 4, 6, gem);
+      return;
+    }
+
+    if (typeof baseDrawWeapon === 'function') {
+      baseDrawWeapon(ctx, kind, palette, scale);
+    }
+  };
+
+  window.drawEnemyPixelArt = function extendedDrawEnemyPixelArt(ctx, archetype, isBoss = false, time = 0) {
+    const knownExtended = ['goblin', 'orc', 'lava_wyrm', 'shadow_stalker', 'void_monarch'];
+    if (!knownExtended.includes(archetype)) {
+      if (typeof baseDrawEnemy === 'function') {
+        baseDrawEnemy(ctx, archetype, isBoss, time);
+      }
+      return;
+    }
+
+    ctx.clearRect(0, 0, 96, 96);
+    const bob = Math.sin(time * 0.0055) * 2.2;
+
+    const aura = ctx.createRadialGradient(48, 50, 6, 48, 50, 45);
+    if (archetype === 'lava_wyrm') {
+      aura.addColorStop(0, 'rgba(249,115,22,0.52)');
+    } else if (archetype === 'void_monarch') {
+      aura.addColorStop(0, 'rgba(255,255,255,0.55)');
+    } else if (archetype === 'shadow_stalker') {
+      aura.addColorStop(0, 'rgba(168,85,247,0.45)');
+    } else {
+      aura.addColorStop(0, 'rgba(34,197,94,0.32)');
+    }
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, 96, 96);
+
+    ctx.save();
+    ctx.translate(0, bob);
+
+    if (archetype === 'goblin') {
+      px(ctx, 14, 28, 14, 6, '#4ade80');
+      px(ctx, 68, 28, 14, 6, '#4ade80');
+      px(ctx, 32, 22, 32, 22, '#22c55e');
+      px(ctx, 34, 46, 28, 28, '#78350f');
+      px(ctx, 38, 30, 5, 5, '#fef08a');
+      px(ctx, 53, 30, 5, 5, '#fef08a');
+      px(ctx, 66, 46, 16, 5, '#cbd5e1');
+    } else if (archetype === 'orc') {
+      px(ctx, 22, 38, 52, 42, '#166534');
+      px(ctx, 16, 36, 14, 20, '#334155');
+      px(ctx, 66, 36, 14, 20, '#334155');
+      px(ctx, 30, 16, 36, 26, '#4ade80');
+      px(ctx, 34, 36, 5, 6, '#f8fafc');
+      px(ctx, 57, 36, 5, 6, '#f8fafc');
+      px(ctx, 37, 25, 5, 4, '#ef4444');
+      px(ctx, 54, 25, 5, 4, '#ef4444');
+    } else if (archetype === 'lava_wyrm') {
+      px(ctx, 24, 48, 48, 34, '#450a0a');
+      px(ctx, 28, 52, 40, 26, '#ea580c');
+      px(ctx, 34, 20, 28, 32, '#991b1b');
+      px(ctx, 24, 12, 10, 14, '#fde047');
+      px(ctx, 62, 12, 10, 14, '#fde047');
+      px(ctx, 39, 30, 6, 5, '#fef08a');
+      px(ctx, 51, 30, 6, 5, '#fef08a');
+      px(ctx, 36, 42, 24, 6, '#fb923c');
+    } else if (archetype === 'shadow_stalker') {
+      px(ctx, 28, 34, 40, 46, '#090d16');
+      px(ctx, 22, 48, 12, 26, '#3b0764');
+      px(ctx, 62, 48, 12, 26, '#3b0764');
+      px(ctx, 32, 16, 32, 24, '#1e1b4b');
+      px(ctx, 36, 26, 7, 3, '#e879f9');
+      px(ctx, 53, 26, 7, 3, '#e879f9');
+      px(ctx, 74, 22, 5, 56, '#c084fc');
+    } else if (archetype === 'void_monarch') {
+      px(ctx, 22, 40, 52, 42, '#09090b');
+      px(ctx, 28, 44, 40, 34, '#1e293b');
+      px(ctx, 30, 14, 36, 28, '#f8fafc');
+      px(ctx, 35, 24, 7, 6, '#09090b');
+      px(ctx, 54, 24, 7, 6, '#09090b');
+      px(ctx, 20, 8, 56, 7, '#ffffff');
+      px(ctx, 44, 4, 8, 8, '#38bdf8');
+    }
+
+    ctx.restore();
+  };
+
+  window.buildFloorWave = function extendedBuildFloorWave(floor) {
+    const base = typeof baseBuildFloorWave === 'function' ? baseBuildFloorWave(floor) : { floor, isBoss: floor % 10 === 0, enemies: [], activeIndex: 0 };
+    if (!base.isBoss) {
+      if (floor >= 15 && floor < 30 && base.enemies[0]) {
+        base.enemies[0].archetype = 'goblin';
+        base.enemies[0].name = `Goblin-Plünderer #1`;
+      } else if (floor >= 30 && floor < 60 && base.enemies[1]) {
+        base.enemies[1].archetype = 'orc';
+        base.enemies[1].name = `Ork-Schlächter #2`;
+      } else if (floor >= 60 && base.enemies[1]) {
+        base.enemies[1].archetype = 'shadow_stalker';
+        base.enemies[1].name = `Schatten-Assassine #2`;
+      }
+      return base;
+    }
+
+    if (floor >= 100) {
+      base.enemies[0].archetype = 'void_monarch';
+      base.enemies[0].name = `Leerenmonarch Malakor (Ebene ${floor})`;
+    } else if (floor === 30 || floor === 70) {
+      base.enemies[0].archetype = 'lava_wyrm';
+      base.enemies[0].name = `Lava-Wyrm Ignis (Ebene ${floor})`;
+    }
+    return base;
+  };
+})();
+</script>
+<script>
+// ============================================================================
+// SCHRITT 5: INTEGRATIONSTEST- & DIAGNOSE-SUITE (OHNE SPIELSTAND-VERLUST)
+// ============================================================================
+
+const LifeUpDiagnostics = (() => {
+  const EXPECTED_RARITIES = [
+    [0, 'Gewöhnlich'],
+    [1, 'Ungewöhnlich'],
+    [2, 'Selten'],
+    [3, 'Episch'],
+    [4, 'Mythisch'],
+    [5, 'Legendär'],
+    [6, 'Transzendent'],
+    [7, 'Ätherisch'],
+    [8, 'Astral'],
+    [9, 'Monarch'],
+    ['secret', 'Geheimnis']
+  ];
+
+  function runAllChecks() {
+    const results = [];
+    const pass = (name, detail) => results.push({ ok: true, name, detail });
+    const fail = (name, detail) => results.push({ ok: false, name, detail });
+
+    // 1. Seltenheitsnamen & Palette
+    const rarityMismatch = EXPECTED_RARITIES.filter(([k, label]) => window.RARITY_PALETTE?.[k]?.name !== label);
+    if (rarityMismatch.length === 0) {
+      pass('Seltenheitsnamen (0–9 + Geheimnis)', 'Alle 11 Bezeichnungen stimmen exakt.');
+    } else {
+      fail('Seltenheitsnamen', 'Abweichung bei: ' + rarityMismatch.map(x => x[0]).join(', '));
+    }
+
+    // 2. Truhenfarben (Holzkiste braun, Episch lila, Monarch weiß)
+    const chestOk =
+      window.CHEST_THEME?.wooden?.primary?.toLowerCase().includes('8b5a2b') &&
+      window.CHEST_THEME?.epic?.primary?.toLowerCase().includes('9333ea') &&
+      window.CHEST_THEME?.monarch?.primary?.toLowerCase().includes('f8fafc');
+    if (chestOk) {
+      pass('Truhen-Farboverrides', 'Holzkiste (Braun), Episch (Lila), Monarch (Weiß) aktiv.');
+    } else {
+      fail('Truhen-Farboverrides', 'Mindestens eine Kistenfarbe weicht ab.');
+    }
+
+    // 3. Coin-Limit Gewohnheiten (max. 2500)
+    if (window.MAX_HABIT_COINS === 2500 && window.clampHabitCoins(999999999) === 2500) {
+      pass('Gewohnheiten-Coin-Limit', 'Deckelung auf exakt 2.500 Coins verifiziert.');
+    } else {
+      fail('Gewohnheiten-Coin-Limit', 'Limit greift nicht sauber bei 2.500.');
+    }
+
+    // 4. Wellenübergang Ebene 5 (Mehrfachgegner sichtbar)
+    const wave5 = window.buildFloorWave(5);
+    if (wave5 && wave5.enemies.length >= 2 && wave5.enemies.every(e => e.hp > 0 && e.archetype)) {
+      pass('Wellen-Generierung (Ebene 5)', `${wave5.enemies.length} Gegner mit gültigen Archetypen.`);
+    } else {
+      fail('Wellen-Generierung (Ebene 5)', 'Welle enthält zu wenige oder ungültige Gegner.');
+    }
+
+    // 5. Boss-Drop Inventar-Garantie (Snapshot-gesichert)
+    const snapInvLen = state.inventory.length;
+    const snapCoins = state.coins;
+    const testBossItem = window.generateItem({
+      slot: 'chest',
+      setKey: 'frost',
+      rarity: 9,
+      customName: 'Test-Brustplatte des Frostmonarch Sillad',
+      floorScale: 50
+    });
+    const booked = window.addItemToInventoryGuaranteed(testBossItem, { bypassAutoSell: true });
+    const foundUid = state.inventory.some(x => x.uid === booked.item.uid);
+    // Test-Item wieder entfernen, um den echten Spielstand sauber zu halten
+    state.inventory = state.inventory.filter(x => x.uid !== booked.item.uid);
+    state.coins = snapCoins;
+    saveState();
+
+    if (foundUid && state.inventory.length === snapInvLen) {
+      pass('Boss-Drop-Buchung (Ebene 50+)', 'Item wird mit eindeutiger UID im Inventar gespeichert.');
+    } else {
+      fail('Boss-Drop-Buchung (Ebene 50+)', 'UID-Registrierung fehlgeschlagen.');
+    }
+
+    // 6. Glücksrad-Previews & Zentrierte Item-Details
+    const hasWheelPreviews = Array.isArray(window.WHEEL_SEGMENTS) && window.WHEEL_SEGMENTS.length >= 8;
+    const hasCenteredDetailCss = Boolean(document.querySelector('style')?.textContent?.includes('.item-detail-center'));
+    if (hasWheelPreviews && hasCenteredDetailCss) {
+      pass('Glücksrad & Zentrierung', '8 Segmente mit Previews + .item-detail-center aktiv.');
+    } else {
+      fail('Glücksrad & Zentrierung', 'Wheel-Segmente oder Zentrier-CSS fehlen.');
+    }
+
+    return results;
+  }
+
+  function openReportModal() {
+    const list = runAllChecks();
+    const html = list.map(r => `
+      <div class="habit-card" style="border-color:${r.ok ? 'rgba(34,197,94,0.65)' : 'rgba(239,68,68,0.75)'};">
+        <div style="font-weight:800; color:${r.ok ? '#4ade80' : '#f87171'};">${r.ok ? '✅' : '❌'} ${r.name}</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">${r.detail}</div>
+      </div>
+    `).join('');
+    openModal('System-Diagnose (Selbsttest)', html);
+  }
+
+  return { runAllChecks, openReportModal };
+})();
+
+(function hookDiagnosticsIntoSettings() {
+  const origOpenSettings = window.openSettingsModal;
+  if (typeof origOpenSettings !== 'function') return;
+  window.openSettingsModal = function hookedOpenSettingsModal() {
+    origOpenSettings();
+    const body = document.getElementById('modal-body');
+    if (body && !document.getElementById('btn-run-diag')) {
+      const btn = document.createElement('button');
+      btn.id = 'btn-run-diag';
+      btn.className = 'btn btn-ghost';
+      btn.style.width = '100%';
+      btn.style.marginTop = '8px';
+      btn.textContent = '🧪 Diagnose-Check ausführen';
+      btn.onclick = () => LifeUpDiagnostics.openReportModal();
+      body.appendChild(btn);
+    }
+  };
+})();
+</script>
+</body>
+</html>
+<script>
+// ============================================================================
+// SCHRITT 7: 3 SPIELSTAND-SLOTS & JSON-BACKUP (EXPORT / IMPORT)
+// ============================================================================
+
+const LifeUpSaveManager = (() => {
+  const SLOT_COUNT = 3;
+  const ACTIVE_SLOT_KEY = 'lifeup_system_active_slot_v2026';
+  const SLOT_PREFIX = 'lifeup_system_save_slot_';
+  const LEGACY_KEY = typeof STORAGE_KEY === 'string' ? STORAGE_KEY : 'lifeup_system_save_v2026_full';
+
+  let lastSlotMessage = '';
+
+  function slotKey(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    return `${SLOT_PREFIX}${n}`;
+  }
+
+  function normalizeSlotNumber(slotNum) {
+    const n = Number(slotNum);
+    if (n === 1 || n === 2 || n === 3) return n;
+    return 1;
+  }
+
+  function getActiveSlot() {
+    const raw = localStorage.getItem(ACTIVE_SLOT_KEY);
+    return normalizeSlotNumber(raw || 1);
+  }
+
+  function setActiveSlot(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    localStorage.setItem(ACTIVE_SLOT_KEY, String(n));
+    return n;
+  }
+
+  function sanitizeStatePayload(rawState) {
+    const base = typeof createDefaultState === 'function' ? createDefaultState() : {};
+    const src = rawState && typeof rawState === 'object' ? rawState : {};
+    const maxLvl = typeof MAX_LEVEL === 'number' ? MAX_LEVEL : 120;
+    const maxFlr = typeof MAX_FLOOR === 'number' ? MAX_FLOOR : 120;
+    const clampCoins = typeof clampHabitCoins === 'function'
+      ? clampHabitCoins
+      : (v) => Math.max(0, Math.min(2500, Math.round(Number(v) || 0)));
+
+    const normalized = {
+      ...base,
+      ...src,
+      coins: Math.max(0, Math.round(Number(src.coins ?? base.coins ?? 0) || 0)),
+      level: Math.max(1, Math.min(maxLvl, Math.round(Number(src.level ?? base.level ?? 1) || 1))),
+      xp: Math.max(0, Math.round(Number(src.xp ?? base.xp ?? 0) || 0)),
+      streak: Math.max(0, Math.round(Number(src.streak ?? base.streak ?? 0) || 0)),
+      lastDailyChestAt: Math.max(0, Number(src.lastDailyChestAt ?? 0) || 0),
+      highestUnlockedFloor: Math.max(1, Math.min(maxFlr, Math.round(Number(src.highestUnlockedFloor ?? 1) || 1))),
+      selectedFloor: Math.max(1, Math.min(maxFlr, Math.round(Number(src.selectedFloor ?? 1) || 1))),
+      autoSellMaxRarity: Number.isFinite(Number(src.autoSellMaxRarity)) ? Number(src.autoSellMaxRarity) : -1,
+      pity: src.pity && typeof src.pity === 'object' ? { ...src.pity } : {},
+      equipped: {
+        helm: src.equipped?.helm || null,
+        chest: src.equipped?.chest || null,
+        legs: src.equipped?.legs || null,
+        boots: src.equipped?.boots || null,
+        accessory: src.equipped?.accessory || null,
+        weapon: src.equipped?.weapon || null
+      },
+      inventory: Array.isArray(src.inventory) ? src.inventory.slice() : (base.inventory || []),
+      chests: Array.isArray(src.chests) ? src.chests.slice() : (base.chests || []),
+      habits: (Array.isArray(src.habits) ? src.habits : (base.habits || [])).map((h, idx) => ({
+        id: h?.id || `h_imp_${idx}`,
+        title: String(h?.title || 'Gewohnheit'),
+        emoji: String(h?.emoji || '⚡'),
+        coins: clampCoins(h?.coins ?? 100),
+        xp: Math.max(5, Math.min(2000, Math.round(Number(h?.xp) || 40))),
+        lastDoneAt: Math.max(0, Number(h?.lastDoneAt) || 0),
+        weekMarks: h?.weekMarks && typeof h.weekMarks === 'object' ? { ...h.weekMarks } : {}
+      })),
+      randomQuest: src.randomQuest && typeof src.randomQuest === 'object'
+        ? {
+            title: String(src.randomQuest.title || 'Tagesquest'),
+            rewardCoins: clampCoins(src.randomQuest.rewardCoins ?? 150),
+            rewardXp: Math.max(5, Math.min(2000, Math.round(Number(src.randomQuest.rewardXp) || 50))),
+            claimed: Boolean(src.randomQuest.claimed)
+          }
+        : base.randomQuest
+    };
+
+    return normalized;
+  }
+
+  function readSlotRaw(slotNum) {
+    const key = slotKey(slotNum);
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.app === 'LifeUp // SYSTEM' && parsed.state) {
+        return {
+          savedAt: parsed.savedAt || null,
+          state: sanitizeStatePayload(parsed.state)
+        };
+      }
+      return {
+        savedAt: null,
+        state: sanitizeStatePayload(parsed)
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeSlot(slotNum, targetState) {
+    const n = normalizeSlotNumber(slotNum);
+    const payload = {
+      app: 'LifeUp // SYSTEM',
+      version: 7,
+      slot: n,
+      savedAt: new Date().toISOString(),
+      state: sanitizeStatePayload(targetState)
+    };
+    localStorage.setItem(slotKey(n), JSON.stringify(payload));
+    if (n === getActiveSlot()) {
+      localStorage.setItem(LEGACY_KEY, JSON.stringify(payload.state));
+    }
+    return payload;
+  }
+
+  function migrateLegacySaveIfNeeded() {
+    const slot1Exists = Boolean(localStorage.getItem(slotKey(1)));
+    const legacyRaw = localStorage.getItem(LEGACY_KEY);
+    if (!slot1Exists && legacyRaw) {
+      try {
+        const legacyState = sanitizeStatePayload(JSON.parse(legacyRaw));
+        writeSlot(1, legacyState);
+      } catch {
+        // Ignoriere defekten Legacy-Eintrag
+      }
+    }
+  }
+
+  function getSlotSummaries() {
+    const active = getActiveSlot();
+    const list = [];
+    for (let i = 1; i <= SLOT_COUNT; i++) {
+      const entry = readSlotRaw(i);
+      list.push({
+        slot: i,
+        isActive: i === active,
+        exists: Boolean(entry),
+        savedAt: entry?.savedAt || null,
+        level: entry?.state?.level ?? 1,
+        coins: entry?.state?.coins ?? 0,
+        streak: entry?.state?.streak ?? 0,
+        highestUnlockedFloor: entry?.state?.highestUnlockedFloor ?? 1,
+        inventoryCount: entry?.state?.inventory?.length ?? 0
+      });
+    }
+    return list;
+  }
+
+  function saveCurrentToSlot(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    writeSlot(n, state);
+    lastSlotMessage = `✅ Spielstand in Slot ${n} gespeichert.`;
+    refreshSettingsIfOpen();
+  }
+
+  function switchSaveSlot(slotNum) {
+    const target = normalizeSlotNumber(slotNum);
+    const current = getActiveSlot();
+    if (target === current) {
+      saveCurrentToSlot(target);
+      return;
+    }
+
+    // Aktuellen Slot vor dem Wechsel sichern
+    writeSlot(current, state);
+    setActiveSlot(target);
+
+    const existing = readSlotRaw(target);
+    state = existing
+      ? sanitizeStatePayload(existing.state)
+      : writeSlot(target, createDefaultState()).state;
+
+    if (typeof battleState !== 'undefined') {
+      battleState = null;
+    }
+    lastSlotMessage = `🔄 Gewechselt zu Slot ${target}.`;
+    if (typeof renderAll === 'function') renderAll();
+    refreshSettingsIfOpen();
+  }
+
+  function clearSaveSlot(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    const fresh = createDefaultState();
+    writeSlot(n, fresh);
+    if (n === getActiveSlot()) {
+      state = sanitizeStatePayload(fresh);
+      if (typeof renderAll === 'function') renderAll();
+    }
+    lastSlotMessage = `🗑️ Slot ${n} wurde auf einen neuen Spielstand zurückgesetzt.`;
+    refreshSettingsIfOpen();
+  }
+
+  function buildExportString(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    const active = getActiveSlot();
+    const sourceState = n === active
+      ? sanitizeStatePayload(state)
+      : (readSlotRaw(n)?.state || sanitizeStatePayload(createDefaultState()));
+
+    const envelope = {
+      app: 'LifeUp // SYSTEM',
+      schema: 'lifeup-backup-v1',
+      slot: n,
+      exportedAt: new Date().toISOString(),
+      state: sourceState
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  function exportSlotJson(slotNum) {
+    const n = normalizeSlotNumber(slotNum);
+    const jsonStr = buildExportString(n);
+    const stamp = new Date().toISOString().slice(0, 10);
+    const filename = `lifeup-slot-${n}-${stamp}.json`;
+
+    try {
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      lastSlotMessage = `📤 Exportiert: ${filename}`;
+    } catch {
+      lastSlotMessage = `📋 Download blockiert – nutze das JSON-Feld unten zum Kopieren.`;
+    }
+
+    refreshSettingsIfOpen();
+    const box = document.getElementById('save-json-textarea');
+    if (box) box.value = jsonStr;
+  }
+
+  function copyJsonBox() {
+    const box = document.getElementById('save-json-textarea');
+    if (!box) return;
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).catch(() => {});
+    }
+    lastSlotMessage = '📋 JSON in Zwischenablage kopiert.';
+    refreshSettingsIfOpen();
+  }
+
+  function applyImportedJsonString(rawText, targetSlotNum) {
+    const n = normalizeSlotNumber(targetSlotNum);
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) {
+      lastSlotMessage = '⚠️ Kein JSON-Text zum Importieren gefunden.';
+      refreshSettingsIfOpen();
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      lastSlotMessage = '❌ Ungültiges JSON-Format. Import abgebrochen.';
+      refreshSettingsIfOpen();
+      return;
+    }
+
+    const candidateState = parsed && typeof parsed === 'object' && parsed.state
+      ? parsed.state
+      : parsed;
+
+    const cleanState = sanitizeStatePayload(candidateState);
+    writeSlot(n, cleanState);
+    setActiveSlot(n);
+    state = sanitizeStatePayload(cleanState);
+
+    lastSlotMessage = `📥 Backup erfolgreich in Slot ${n} importiert & aktiviert.`;
+    if (typeof renderAll === 'function') renderAll();
+    refreshSettingsIfOpen();
+  }
+
+  function handleJsonFileInput(event, targetSlotNum) {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      applyImportedJsonString(String(reader.result || ''), targetSlotNum);
+    };
+    reader.onerror = () => {
+      lastSlotMessage = '❌ Datei konnte nicht gelesen werden.';
+      refreshSettingsIfOpen();
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function renderManagerHtml() {
+    const active = getActiveSlot();
+    const summaries = getSlotSummaries();
+    const slotCards = summaries.map(s => {
+      const dateStr = s.savedAt
+        ? new Date(s.savedAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+        : 'Standard / Neu';
+      return `
+        <div class="habit-card" style="border-color:${s.isActive ? 'var(--cyan)' : 'var(--border)'};">
+          <div class="habit-top-row">
+            <div>
+              <div class="habit-title">
+                Slot ${s.slot} ${s.isActive ? '<span style="color:var(--cyan);font-size:0.72rem;">(AKTIV)</span>' : ''}
+              </div>
+              <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">
+                Lv.${s.level} • 🪙 ${s.coins} • 🔥 ${s.streak} • Ebene ${s.highestUnlockedFloor} • 🎒 ${s.inventoryCount}
+              </div>
+              <div style="font-size:0.66rem;color:var(--muted);">Stand: ${dateStr}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <button class="btn btn-sm ${s.isActive ? 'btn-green' : 'btn-gold'}" onclick="LifeUpSaveManager.switchSaveSlot(${s.slot})">
+                ${s.isActive ? 'Speichern' : 'Laden'}
+              </button>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-ghost btn-sm" onclick="LifeUpSaveManager.exportSlotJson(${s.slot})" title="Export JSON">📤</button>
+                <button class="btn btn-ghost btn-sm" onclick="LifeUpSaveManager.clearSaveSlot(${s.slot})" title="Slot leeren">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="sys-box" id="save-slots-manager" style="margin-top:12px;">
+        <div class="sys-box-title">
+          <span>💾 Spielstand-Slots (1–3) & Backup</span>
+          <span style="color:var(--gold);font-size:0.7rem;">Aktiv: Slot ${active}</span>
+        </div>
+        ${lastSlotMessage ? `<div style="font-size:0.78rem;color:#fde047;margin-bottom:8px;">${escapeHtml(lastSlotMessage)}</div>` : ''}
+        ${slotCards}
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" style="flex:1;" onclick="LifeUpSaveManager.exportSlotJson(${active})">📤 Aktiven Slot als JSON exportieren</button>
+          <button class="btn btn-ghost btn-sm" onclick="LifeUpSaveManager.copyJsonBox()">📋 JSON kopieren</button>
+        </div>
+        <label style="margin-top:10px;">JSON-Datei importieren (in aktiven Slot ${active})</label>
+        <input type="file" accept=".json,application/json" onchange="LifeUpSaveManager.handleJsonFileInput(event, ${active})" />
+        <label>Oder JSON direkt einfügen / bearbeiten</label>
+        <textarea id="save-json-textarea" rows="5" style="width:100%;background:#060b14;border:1px solid var(--border);color:#e2e8f0;border-radius:10px;padding:8px;font-size:0.74rem;font-family:monospace;">${escapeHtml(buildExportString(active))}</textarea>
+        <button class="btn btn-green btn-sm" style="width:100%;margin-top:6px;" onclick="LifeUpSaveManager.applyImportedJsonString(document.getElementById('save-json-textarea').value, ${active})">
+          📥 JSON in Slot ${active} importieren
+        </button>
+      </div>
+    `;
+  }
+
+  function refreshSettingsIfOpen() {
+    const backdrop = document.getElementById('modal-backdrop');
+    const titleEl = document.getElementById('modal-title');
+    if (backdrop?.classList.contains('open') && titleEl?.textContent === 'Einstellungen') {
+      if (typeof openSettingsModal === 'function') openSettingsModal();
+    }
+  }
+
+  function installHooks() {
+    migrateLegacySaveIfNeeded();
+
+    const activeSlot = getActiveSlot();
+    const slotData = readSlotRaw(activeSlot);
+    if (slotData?.state) {
+      state = sanitizeStatePayload(slotData.state);
+    }
+
+    const origSaveState = window.saveState;
+    window.saveState = function hookedSaveState() {
+      if (typeof origSaveState === 'function') {
+        origSaveState();
+      }
+      writeSlot(getActiveSlot(), state);
+    };
+
+    const origResetAllSave = window.resetAllSave;
+    window.resetAllSave = function hookedResetAllSave() {
+      if (typeof origResetAllSave === 'function') {
+        origResetAllSave();
+      }
+      writeSlot(getActiveSlot(), state);
+      lastSlotMessage = `♻️ Aktiver Slot ${getActiveSlot()} zurückgesetzt.`;
+    };
+
+    const origOpenSettings = window.openSettingsModal;
+    if (typeof origOpenSettings === 'function') {
+      window.openSettingsModal = function hookedOpenSettingsModalWithSlots() {
+        origOpenSettings();
+        const body = document.getElementById('modal-body');
+        if (body && !document.getElementById('save-slots-manager')) {
+          const diagBtn = document.getElementById('btn-run-diag');
+          if (diagBtn) {
+            diagBtn.insertAdjacentHTML('beforebegin', renderManagerHtml());
+          } else {
+            body.insertAdjacentHTML('beforeend', renderManagerHtml());
+          }
+        }
+      };
+    }
+
+    if (typeof renderAll === 'function') {
+      renderAll();
+    }
+  }
+
+  return {
+    installHooks,
+    getActiveSlot,
+    getSlotSummaries,
+    saveCurrentToSlot,
+    switchSaveSlot,
+    clearSaveSlot,
+    exportSlotJson,
+    copyJsonBox,
+    applyImportedJsonString,
+    handleJsonFileInput
+  };
+})();
+
+LifeUpSaveManager.installHooks();
+</script>
+</body>
+</html>
+<script>
+// ============================================================================
+// SCHRITT 8 (1/4): VOLLSTÄNDIGE 4ER-SET-DROP-ROTATION FÜR BOSSE
+// ============================================================================
+
+const LifeUpSetDropRotation = (() => {
+  const FOUR_PIECE_SLOTS = ['helm', 'chest', 'legs', 'boots'];
+
+  const SLOT_TITLES = {
+    helm: 'Helm',
+    chest: 'Brustpanzer',
+    legs: 'Beinschutz',
+    boots: 'Stiefel'
+  };
+
+  const BOSS_SET_TITLES = {
+    lava: 'Lavamonarchen',
+    frost: 'Frostmonarch Sillad',
+    poison: 'Seuchenfürsten',
+    shadow: 'Schattenmonarchen'
+  };
+
+  function ensureRotationStore() {
+    if (!state.bossSetRotation || typeof state.bossSetRotation !== 'object') {
+      state.bossSetRotation = {
+        lava: 0,
+        frost: 0,
+        poison: 0,
+        shadow: 0
+      };
+    }
+    for (const key of Object.keys(SET_DEFINITIONS || {})) {
+      if (typeof state.bossSetRotation[key] !== 'number') {
+        state.bossSetRotation[key] = 0;
+      }
+    }
+    return state.bossSetRotation;
+  }
+
+  function resolveBossSetKey(floor) {
+    if (floor >= 100) return 'shadow';
+    if (floor === 30 || floor === 70) return 'lava';
+    if (floor >= 50) return 'frost';
+    if (floor >= 20) return 'poison';
+    return 'shadow';
+  }
+
+  function resolveBossRarity(floor) {
+    if (floor >= 100) return 9;
+    if (floor >= 50) return 9;
+    if (floor >= 30) return 7;
+    return 6;
+  }
+
+  function getEquippedSetCount(setKey) {
+    let count = 0;
+    for (const slot of FOUR_PIECE_SLOTS) {
+      if (state.equipped?.[slot]?.setKey === setKey) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function getOwnedSetSlots(setKey) {
+    const owned = new Set();
+    const allItems = [
+      ...Object.values(state.equipped || {}).filter(Boolean),
+      ...(state.inventory || [])
+    ];
+    for (const item of allItems) {
+      if (item && item.setKey === setKey && FOUR_PIECE_SLOTS.includes(item.slot)) {
+        owned.add(item.slot);
+      }
+    }
+    return owned;
+  }
+
+  function pickNextSetSlot(setKey) {
+    const store = ensureRotationStore();
+    const owned = getOwnedSetSlots(setKey);
+
+    // Zuerst gezielt fehlende Teile des 4er-Sets bevorzugen
+    const missingSlots = FOUR_PIECE_SLOTS.filter(slot => !owned.has(slot));
+    if (missingSlots.length > 0) {
+      const idx = store[setKey] % missingSlots.length;
+      store[setKey] = (store[setKey] + 1) % FOUR_PIECE_SLOTS.length;
+      return missingSlots[idx];
+    }
+
+    // Wenn bereits alle 4 Teile vorhanden sind: strikte Rotation durch alle 4 Slots
+    const slot = FOUR_PIECE_SLOTS[store[setKey] % FOUR_PIECE_SLOTS.length];
+    store[setKey] = (store[setKey] + 1) % FOUR_PIECE_SLOTS.length;
+    return slot;
+  }
+
+  function buildRotatedBossDrop(floor) {
+    const setKey = resolveBossSetKey(floor);
+    const rarity = resolveBossRarity(floor);
+    const slot = pickNextSetSlot(setKey);
+    const bossTitle = BOSS_SET_TITLES[setKey] || 'Monarchen';
+    const slotTitle = SLOT_TITLES[slot] || 'Rüstungsteil';
+
+    const item = generateItem({
+      slot,
+      setKey,
+      rarity,
+      customName: `${slotTitle} des ${bossTitle}`,
+      floorScale: floor
+    });
+    item.isBossDrop = true;
+    return item;
+  }
+
+  function replaceLastHardcodedBossChestplate(floor) {
+    const setKey = resolveBossSetKey(floor);
+    const bossTitle = BOSS_SET_TITLES[setKey] || 'Frostmonarch Sillad';
+    const legacyName = `Brustplatte des ${bossTitle}`;
+    const fallbackLegacy = 'Brustplatte des Frostmonarch Sillad';
+
+    const matchIndex = state.inventory.findIndex(
+      it => it && it.isBossDrop && (it.name === legacyName || it.name === fallbackLegacy) && it.slot === 'chest'
+    );
+
+    const rotatedItem = buildRotatedBossDrop(floor);
+
+    if (matchIndex !== -1) {
+      // Falls die Rotation zufällig wieder 'chest' wählt, behalten wir den Drop sauber; sonst ersetzen wir ihn
+      if (rotatedItem.slot !== 'chest') {
+        state.inventory.splice(matchIndex, 1);
+        const stored = addItemToInventoryGuaranteed(rotatedItem, { bypassAutoSell: true });
+        return stored.item;
+      }
+      state.inventory[matchIndex] = rotatedItem;
+      return rotatedItem;
+    }
+
+    const stored = addItemToInventoryGuaranteed(rotatedItem, { bypassAutoSell: true });
+    return stored.item;
+  }
+
+  function updateLootBoxInModal(item, setKey) {
+    const modalBody = document.getElementById('modal-body');
+    if (!modalBody || !item) return;
+
+    const boxes = Array.from(modalBody.querySelectorAll('.sys-box'));
+    const lootBox = boxes.find(el => el.textContent && el.textContent.includes('BOSS-BEUTE GESICHERT'));
+    if (!lootBox) return;
+
+    const ownedCount = getOwnedSetSlots(setKey).size;
+    const equippedCount = getEquippedSetCount(setKey);
+    const setDef = SET_DEFINITIONS?.[setKey];
+    const setName = setDef?.name || 'Set';
+
+    const lines = Array.from(lootBox.querySelectorAll('div'));
+    const itemLine = lines.find(d => d.textContent && d.textContent.includes('im Inventar gespeichert'));
+    if (itemLine) {
+      itemLine.textContent = `🛡️ ${item.name} (${SLOT_TITLES[item.slot] || item.slot} • im Inventar gespeichert)`;
+    }
+
+    let progressLine = lootBox.querySelector('.js-set-rotation-progress');
+    if (!progressLine) {
+      progressLine = document.createElement('div');
+      progressLine.className = 'js-set-rotation-progress';
+      progressLine.style.fontSize = '0.74rem';
+      progressLine.style.color = '#c084fc';
+      progressLine.style.marginTop = '4px';
+      lootBox.appendChild(progressLine);
+    }
+    progressLine.textContent = `✨ ${setName}-Fortschritt: ${ownedCount}/4 Teile im Besitz (${equippedCount}/4 angelegt)`;
+  }
+
+  function installHook() {
+    ensureRotationStore();
+
+    const origExecuteBattleTurn = window.executeBattleTurn;
+    if (typeof origExecuteBattleTurn !== 'function') return;
+
+    window.executeBattleTurn = function hookedExecuteBattleTurnForSetRotation() {
+      const hadBattle = Boolean(battleState);
+      const wasBoss = Boolean(battleState?.isBoss);
+      const floor = battleState?.floor || state.selectedFloor || 1;
+      const wasAlreadyFinished = Boolean(battleState?.finished);
+
+      origExecuteBattleTurn.apply(this, arguments);
+
+      if (hadBattle && wasBoss && !wasAlreadyFinished && battleState?.finished) {
+        const setKey = resolveBossSetKey(floor);
+        const rotatedItem = replaceLastHardcodedBossChestplate(floor);
+        saveState();
+        updateLootBoxInModal(rotatedItem, setKey);
+        if (typeof renderCharTab === 'function') renderCharTab();
+      }
+    };
+  }
+
+  return {
+    installHook,
+    resolveBossSetKey,
+    pickNextSetSlot,
+    getOwnedSetSlots,
+    getEquippedSetCount
+  };
+})();
+
+LifeUpSetDropRotation.installHook();
+</script>
+<script>
+// ============================================================================
+// SCHRITT 8 (2/4): KAMPF-FEEDBACK (FUNKEN, FLOATING-DAMAGE & STATUS-GLOWS)
+// ============================================================================
+
+const LifeUpBattleFeedback = (() => {
+  const STATUS_CLASSES = ['status-burn', 'status-freeze', 'status-poison', 'status-fear'];
+  let isHooked = false;
+
+  function clearStatusClasses(el) {
+    if (!el) return;
+    STATUS_CLASSES.forEach(cls => el.classList.remove(cls));
+  }
+
+  function resolveEnemyStatusClass() {
+    const stats = typeof computeStats === 'function' ? computeStats() : null;
+    if (stats?.statusEffect) {
+      return `status-${stats.statusEffect}`;
+    }
+    const enemy = battleState?.enemies?.[battleState.activeIndex];
+    if (!enemy) return null;
+    if (enemy.archetype === 'frost_monarch') return 'status-freeze';
+    if (enemy.archetype === 'lava_wyrm') return 'status-burn';
+    if (enemy.archetype === 'shadow_stalker') return 'status-fear';
+    return null;
+  }
+
+  function getFighterUnit(side) {
+    const cv = document.getElementById(side === 'enemy' ? 'battle-enemy-cv' : 'battle-hero-cv');
+    return cv ? cv.closest('.fighter-unit') : null;
+  }
+
+  function spawnFloatingText(side, text, variantClass = 'dmg-normal', customColor = null) {
+    const unit = getFighterUnit(side);
+    if (!unit) return;
+
+    const el = document.createElement('div');
+    el.className = `floating-dmg ${variantClass}`;
+    el.textContent = text;
+    if (customColor) {
+      el.style.color = customColor;
+    }
+    unit.appendChild(el);
+
+    setTimeout(() => {
+      el.remove();
+    }, 680);
+  }
+
+  function spawnSparks(side, color = '#fde047', count = 10) {
+    const cv = document.getElementById(side === 'enemy' ? 'battle-enemy-cv' : 'battle-hero-cv');
+    const frame = cv ? cv.closest('.sprite-frame') : null;
+    if (!frame) return;
+
+    const rect = frame.getBoundingClientRect();
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    for (let i = 0; i < count; i++) {
+      const spark = document.createElement('span');
+      spark.className = 'spark-dot';
+      const size = 4 + Math.floor(Math.random() * 5);
+      spark.style.width = `${size}px`;
+      spark.style.height = `${size}px`;
+      spark.style.background = i % 3 === 0 ? '#ffffff' : color;
+      spark.style.boxShadow = `0 0 8px ${color}`;
+      spark.style.left = `${centerX}px`;
+      spark.style.top = `${centerY}px`;
+      spark.style.opacity = '1';
+      spark.style.transform = 'translate(-50%, -50%) scale(1)';
+
+      frame.appendChild(spark);
+
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const dist = 24 + Math.random() * 34;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 8;
+
+      requestAnimationFrame(() => {
+        spark.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(0.25)`;
+        spark.style.opacity = '0';
+      });
+
+      setTimeout(() => spark.remove(), 320);
+    }
+  }
+
+  function flashTarget(side, durationMs = 150) {
+    const cv = document.getElementById(side === 'enemy' ? 'battle-enemy-cv' : 'battle-hero-cv');
+    if (!cv) return;
+    cv.classList.remove('hit-flash-white');
+    void cv.offsetWidth;
+    cv.classList.add('hit-flash-white');
+    setTimeout(() => cv.classList.remove('hit-flash-white'), durationMs);
+  }
+
+  function triggerDodgeGhost() {
+    const cv = document.getElementById('battle-hero-cv');
+    if (!cv) return;
+    cv.classList.remove('dodge-ghost');
+    void cv.offsetWidth;
+    cv.classList.add('dodge-ghost');
+    setTimeout(() => cv.classList.remove('dodge-ghost'), 420);
+  }
+
+  function applyStatusGlows() {
+    const enemyUnit = getFighterUnit('enemy');
+    const heroUnit = getFighterUnit('hero');
+    clearStatusClasses(enemyUnit);
+    clearStatusClasses(heroUnit);
+
+    const enemyStatus = resolveEnemyStatusClass();
+    if (enemyUnit && enemyStatus && battleState && !battleState.finished) {
+      enemyUnit.classList.add(enemyStatus);
+    }
+
+    const stats = typeof computeStats === 'function' ? computeStats() : null;
+    if (heroUnit && stats?.statusEffect && battleState && !battleState.finished) {
+      heroUnit.classList.add(`status-${stats.statusEffect}`);
+    }
+  }
+
+  function parseNewBattleLogs(newLogs) {
+    if (!Array.isArray(newLogs) || newLogs.length === 0) return;
+
+    const statusClass = resolveEnemyStatusClass();
+    const sparkColor = statusClass === 'status-burn'
+      ? '#fb923c'
+      : statusClass === 'status-freeze'
+        ? '#38bdf8'
+        : statusClass === 'status-poison'
+          ? '#4ade80'
+          : statusClass === 'status-fear'
+            ? '#c084fc'
+            : '#fde047';
+
+    for (const line of newLogs) {
+      const playerHitMatch = line.match(/Du\s*→\s*(\d+)\s*DMG(?:\s*\(\+(\d+)\s*Set-Echo\))?/i);
+      if (playerHitMatch) {
+        const baseDmg = Number(playerHitMatch[1]) || 0;
+        const echoDmg = Number(playerHitMatch[2]) || 0;
+        const total = baseDmg + echoDmg;
+        const isStrong = echoDmg > 0 || total >= 160;
+
+        flashTarget('enemy', 145);
+        spawnSparks('enemy', sparkColor, isStrong ? 14 : 9);
+        spawnFloatingText('enemy', `-${total}`, isStrong ? 'dmg-strong' : 'dmg-normal');
+
+        if (echoDmg > 0) {
+          setTimeout(() => {
+            spawnFloatingText('enemy', `+${echoDmg} ECHO`, 'dmg-elem', '#c084fc');
+          }, 110);
+        }
+        continue;
+      }
+
+      if (/Ausgewichen!/i.test(line)) {
+        triggerDodgeGhost();
+        spawnFloatingText('hero', 'AUSWEICHEN!', 'dmg-dodge');
+        continue;
+      }
+
+      const enemyHitMatch = line.match(/→\s*(\d+)\s*DMG\./i);
+      if (enemyHitMatch) {
+        const taken = Number(enemyHitMatch[1]) || 0;
+        flashTarget('hero', 150);
+        spawnSparks('hero', '#ef4444', 9);
+        spawnFloatingText('hero', `-${taken}`, taken >= 90 ? 'dmg-strong' : 'dmg-normal', '#fca5a5');
+      }
+    }
+  }
+
+  function installHooks() {
+    if (isHooked) return;
+    const origExecute = window.executeBattleTurn;
+    const origSync = window.syncBattleUI;
+    if (typeof origExecute !== 'function') return;
+
+    isHooked = true;
+
+    window.executeBattleTurn = function hookedExecuteBattleTurnWithFeedback() {
+      const prevLen = Array.isArray(battleState?.logs) ? battleState.logs.length : 0;
+      const prevActiveIdx = battleState?.activeIndex ?? 0;
+
+      origExecute.apply(this, arguments);
+
+      if (!battleState) return;
+      const newLogs = battleState.logs.slice(prevLen);
+      parseNewBattleLogs(newLogs);
+
+      if (battleState.activeIndex !== prevActiveIdx) {
+        spawnSparks('enemy', '#38bdf8', 12);
+        spawnFloatingText('enemy', 'NEUE WELLE', 'dmg-elem', '#7dd3fc');
+      }
+
+      applyStatusGlows();
+    };
+
+    if (typeof origSync === 'function') {
+      window.syncBattleUI = function hookedSyncBattleUIWithFeedback() {
+        origSync.apply(this, arguments);
+        applyStatusGlows();
+      };
+    }
+  }
+
+  return {
+    installHooks,
+    spawnFloatingText,
+    spawnSparks,
+    flashTarget,
+    triggerDodgeGhost,
+    applyStatusGlows
+  };
+})();
+
+LifeUpBattleFeedback.installHooks();
+</script>
+<script>
+// ============================================================================
+// SCHRITT 8 (3/4): SCHNELLER EBENEN-SPRUNG IM DUNGEON-PFAD
+// ============================================================================
+
+const LifeUpDungeonJump = (() => {
+  const MILESTONE_FLOORS = [1, 10, 30, 50, 70, 100, 120];
+  let isRenderingHook = false;
+  let lastJumpFeedback = '';
+
+  function clampFloor(val) {
+    const maxF = typeof MAX_FLOOR === 'number' ? MAX_FLOOR : 120;
+    const num = Math.round(Number(val));
+    if (!Number.isFinite(num)) return 1;
+    return Math.max(1, Math.min(maxF, num));
+  }
+
+  function jumpToFloor(targetFloor) {
+    const floor = clampFloor(targetFloor);
+    const maxUnlocked = Math.max(1, Number(state.highestUnlockedFloor) || 1);
+
+    if (floor > maxUnlocked) {
+      lastJumpFeedback = `🔒 Ebene ${floor} ist noch gesperrt (frei bis Ebene ${maxUnlocked}).`;
+      updateFeedbackOnly();
+      return;
+    }
+
+    state.selectedFloor = floor;
+    if (typeof saveState === 'function') saveState();
+    lastJumpFeedback = floor % 10 === 0
+      ? `👑 Boss-Ebene ${floor} ausgewählt.`
+      : `📍 Zu Ebene ${floor} gesprungen.`;
+
+    if (typeof renderDungeonTab === 'function') {
+      renderDungeonTab();
+    }
+    centerSelectedNode(true);
+  }
+
+  function jumpToHighestUnlocked() {
+    const maxUnlocked = Math.max(1, Number(state.highestUnlockedFloor) || 1);
+    jumpToFloor(maxUnlocked);
+  }
+
+  function submitCustomFloorJump() {
+    const input = document.getElementById('dungeon-jump-input');
+    if (!input) return;
+    jumpToFloor(input.value);
+  }
+
+  function updateFeedbackOnly() {
+    const fb = document.getElementById('dungeon-jump-feedback');
+    if (fb) fb.textContent = lastJumpFeedback;
+  }
+
+  function centerSelectedNode(smooth = false) {
+    const wrap = document.getElementById('dungeon-path');
+    if (!wrap) return;
+    const currentNode = wrap.querySelector('.path-node.current');
+    if (!currentNode) return;
+
+    requestAnimationFrame(() => {
+      try {
+        currentNode.scrollIntoView({
+          block: 'center',
+          inline: 'nearest',
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      } catch {
+        currentNode.scrollIntoView(false);
+      }
+    });
+  }
+
+  function buildJumpBarHtml() {
+    const maxUnlocked = Math.max(1, Number(state.highestUnlockedFloor) || 1);
+    const selected = clampFloor(state.selectedFloor || 1);
+    const maxF = typeof MAX_FLOOR === 'number' ? MAX_FLOOR : 120;
+
+    const milestoneButtons = MILESTONE_FLOORS.map(f => {
+      const unlocked = f <= maxUnlocked;
+      const isSelected = f === selected;
+      const cls = isSelected ? 'btn-gold' : (unlocked ? 'btn-ghost' : 'btn-ghost');
+      const label = f === 1 ? 'E1' : (f % 10 === 0 ? `👑 E${f}` : `E${f}`);
+      return `
+        <button
+          type="button"
+          class="btn btn-sm ${cls}"
+          style="padding:5px 8px;font-size:0.7rem;"
+          ${unlocked ? '' : 'disabled'}
+          title="${unlocked ? `Zu Ebene ${f} springen` : `Noch gesperrt (bis Ebene ${maxUnlocked})`}"
+          onclick="LifeUpDungeonJump.jumpToFloor(${f})"
+        >${label}</button>
+      `;
+    }).join('');
+
+    return `
+      <div id="dungeon-jump-bar" style="background:#070d1a;border:1px solid var(--border);border-radius:11px;padding:8px 10px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span style="font-size:0.7rem;font-weight:800;color:var(--cyan);letter-spacing:0.6px;">⚡ SCHNELLSPRUNG</span>
+          <button
+            type="button"
+            class="btn btn-sm btn-green"
+            style="padding:4px 8px;font-size:0.69rem;"
+            onclick="LifeUpDungeonJump.jumpToHighestUnlocked()"
+          >Max Frei (E${maxUnlocked})</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;">
+          ${milestoneButtons}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input
+            id="dungeon-jump-input"
+            type="number"
+            min="1"
+            max="${maxF}"
+            value="${selected}"
+            placeholder="Ebene 1–${maxF}"
+            style="margin:0;padding:6px 9px;font-size:0.78rem;flex:1;"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();LifeUpDungeonJump.submitCustomFloorJump();}"
+          />
+          <button
+            type="button"
+            class="btn btn-sm"
+            style="padding:6px 11px;font-size:0.74rem;"
+            onclick="LifeUpDungeonJump.submitCustomFloorJump()"
+          >Gehe zu</button>
+        </div>
+        <div id="dungeon-jump-feedback" style="font-size:0.7rem;color:#fde047;margin-top:5px;min-height:1em;">${escapeHtml(lastJumpFeedback)}</div>
+      </div>
+    `;
+  }
+
+  function expandPathWindowAroundSelected() {
+    const pathEl = document.getElementById('dungeon-path');
+    if (!pathEl) return;
+
+    const maxF = typeof MAX_FLOOR === 'number' ? MAX_FLOOR : 120;
+    const selected = clampFloor(state.selectedFloor || 1);
+    const start = Math.max(1, selected - 5);
+    const end = Math.min(maxF, selected + 5);
+
+    const nodes = [];
+    for (let f = start; f <= end; f++) {
+      const isBoss = f % 10 === 0;
+      const unlocked = f <= state.highestUnlockedFloor;
+      const cleared = f < state.highestUnlockedFloor;
+      const current = f === selected;
+      const arch = isBoss ? (f >= 100 ? 'void_monarch' : (f === 30 || f === 70 ? 'lava_wyrm' : 'frost_monarch')) : 'archer';
+
+      nodes.push(`
+        <div class="path-node-row">
+          <div
+            class="path-node ${isBoss ? 'boss-node' : ''} ${unlocked ? 'unlocked' : 'locked'} ${cleared ? 'cleared' : ''} ${current ? 'current' : ''}"
+            onclick="${unlocked ? `selectFloor(${f})` : `LifeUpDungeonJump.jumpToFloor(${f})`}"
+          >
+            <canvas class="js-enemy-cv" data-arch="${arch}" data-boss="${isBoss ? '1' : '0'}" width="96" height="96" style="width:42px;height:42px;"></canvas>
+            <div>
+              <div style="font-weight:800;font-size:0.82rem;">Ebene ${f} ${isBoss ? '👑' : ''}</div>
+              <div style="font-size:0.68rem;color:var(--muted);">${unlocked ? (isBoss ? 'Boss-Welle' : 'Patrouille') : 'Gesperrt'}</div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    pathEl.innerHTML = nodes.join('');
+    if (typeof hydrateCanvasesInside === 'function') {
+      hydrateCanvasesInside(pathEl, performance.now());
+    }
+  }
+
+  function installHooks() {
+    const origRenderDungeon = window.renderDungeonTab;
+    if (typeof origRenderDungeon !== 'function') return;
+
+    window.renderDungeonTab = function hookedRenderDungeonTabWithJump() {
+      if (isRenderingHook) return;
+      isRenderingHook = true;
+      try {
+        origRenderDungeon.apply(this, arguments);
+
+        const pathEl = document.getElementById('dungeon-path');
+        if (pathEl) {
+          let bar = document.getElementById('dungeon-jump-bar');
+          if (!bar) {
+            pathEl.insertAdjacentHTML('beforebegin', buildJumpBarHtml());
+          } else {
+            bar.outerHTML = buildJumpBarHtml();
+          }
+          expandPathWindowAroundSelected();
+          centerSelectedNode(false);
+        }
+      } finally {
+        isRenderingHook = false;
+      }
+    };
+
+    if (currentTab === 'dungeons' && typeof window.renderDungeonTab === 'function') {
+      window.renderDungeonTab();
+    }
+  }
+
+  return {
+    installHooks,
+    jumpToFloor,
+    jumpToHighestUnlocked,
+    submitCustomFloorJump,
+    centerSelectedNode
+  };
+})();
+
+LifeUpDungeonJump.installHooks();
+</script>
+<script>
+// ============================================================================
+// SCHRITT 8 (4/4): KATALOG-FILTER, SLOT-POLISH, BEFOREUNLOAD & TOUCH-LOCK
+// ============================================================================
+
+const LifeUpFinalPolish = (() => {
+  const actionLocks = new Map();
+  let installed = false;
+
+  function runWithLock(actionKey, lockMs, fn) {
+    if (typeof fn !== 'function') return undefined;
+    const now = Date.now();
+    const until = actionLocks.get(actionKey) || 0;
+    if (now < until) {
+      return undefined;
+    }
+    actionLocks.set(actionKey, now + lockMs);
+    try {
+      return fn();
+    } finally {
+      setTimeout(() => {
+        if ((actionLocks.get(actionKey) || 0) <= Date.now()) {
+          actionLocks.delete(actionKey);
+        }
+      }, lockMs + 40);
+    }
+  }
+
+  function resetModalStackCleanly() {
+    if (Array.isArray(window.modalStack)) {
+      window.modalStack.length = 0;
+    }
+    if (typeof window.syncModal === 'function') {
+      window.syncModal();
+    }
+    if (typeof window.renderAll === 'function') {
+      window.renderAll();
+    }
+  }
+
+  function installCatalogFilterHook() {
+    const origOpenCatalog = window.openCatalogModal;
+    if (typeof origOpenCatalog !== 'function') return;
+
+    window.openCatalogModal = function hookedOpenCatalogModal(filter = 'all') {
+      const normalizedFilter = String(filter || 'all').toLowerCase();
+      const defs = typeof SET_DEFINITIONS === 'object' && SET_DEFINITIONS ? SET_DEFINITIONS : {};
+      const allSets = Object.values(defs);
+
+      if (!allSets.length) {
+        return origOpenCatalog.call(this, filter);
+      }
+
+      const filters = [
+        { key: 'all', label: 'Alle Sets' },
+        { key: 'lava', label: 'Lava' },
+        { key: 'frost', label: 'Eis' },
+        { key: 'poison', label: 'Gift' },
+        { key: 'shadow', label: 'Monarch' }
+      ];
+
+      const filterBar = filters.map(f => {
+        const active = normalizedFilter === f.key;
+        const cls = active ? 'btn-gold' : 'btn-ghost';
+        return `<button type="button" class="btn btn-sm ${cls}" onclick="openCatalogModal('${f.key}')">${f.label}</button>`;
+      }).join('');
+
+      const filteredSets = normalizedFilter === 'all'
+        ? allSets
+        : allSets.filter(s => String(s.key || '').toLowerCase() === normalizedFilter);
+
+      const setSlots = ['helm', 'chest', 'legs', 'boots'];
+      const slotLabels = typeof SLOT_LABELS === 'object' && SLOT_LABELS
+        ? SLOT_LABELS
+        : { helm: 'Helm', chest: 'Brustpanzer', legs: 'Hose', boots: 'Schuhe' };
+
+      const cards = filteredSets.map(s => {
+        const ownedSet = typeof LifeUpSetDropRotation?.getOwnedSetSlots === 'function'
+          ? LifeUpSetDropRotation.getOwnedSetSlots(s.key)
+          : new Set();
+        const eqCount = typeof LifeUpSetDropRotation?.getEquippedSetCount === 'function'
+          ? LifeUpSetDropRotation.getEquippedSetCount(s.key)
+          : 0;
+
+        const piecePreviews = setSlots.map(slot => {
+          const hasPiece = ownedSet.has(slot);
+          const sampleItem = {
+            slot,
+            setKey: s.key,
+            rarity: s.key === 'shadow' ? 9 : 6
+          };
+          return `
+            <div style="background:#070c18;border:1px solid ${hasPiece ? 'var(--cyan)' : 'var(--border)'};border-radius:8px;padding:5px;text-align:center;">
+              <canvas class="js-item-cv" data-item-json='${escapeAttr(JSON.stringify(sampleItem))}' width="64" height="64" style="width:38px;height:38px;margin:0 auto;display:block;"></canvas>
+              <div style="font-size:0.62rem;color:${hasPiece ? '#e2e8f0' : 'var(--muted)'};margin-top:2px;">${slotLabels[slot] || slot}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="habit-card">
+            <div class="habit-top-row" style="align-items:flex-start;">
+              <div class="habit-left">
+                <canvas class="js-item-cv" data-item-json='${escapeAttr(JSON.stringify({ slot: 'chest', setKey: s.key, rarity: 6 }))}' width="64" height="64" style="width:48px;height:48px;flex-shrink:0;"></canvas>
+                <div>
+                  <div class="habit-title">${escapeHtml(s.name || s.key)}</div>
+                  <div style="font-size:0.73rem;color:var(--muted);margin-top:2px;">${escapeHtml(s.pieceBonusText || '')}</div>
+                  <div style="font-size:0.69rem;color:#c084fc;margin-top:3px;">Besitz: ${ownedSet.size}/4 • Angelegt: ${eqCount}/4</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;">
+              ${piecePreviews}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const html = `
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">${filterBar}</div>
+        ${cards || '<div style="color:var(--muted);text-align:center;padding:16px;">Kein Set für diesen Filter gefunden.</div>'}
+      `;
+
+      if (typeof openModal === 'function') {
+        openModal('Set-Katalog', html, { replaceTop: Array.isArray(window.modalStack) && window.modalStack.length > 0 });
+      }
+    };
+  }
+
+  function installSaveManagerHooks() {
+    const mgr = window.LifeUpSaveManager;
+    if (!mgr) return;
+
+    const wrapMethod = (methodName, afterFn) => {
+      const orig = mgr[methodName];
+      if (typeof orig !== 'function') return;
+      mgr[methodName] = function hookedSaveMgrMethod() {
+        const res = orig.apply(this, arguments);
+        if (typeof afterFn === 'function') afterFn();
+        return res;
+      };
+    };
+
+    wrapMethod('switchSaveSlot', resetModalStackCleanly);
+    wrapMethod('clearSaveSlot', resetModalStackCleanly);
+    wrapMethod('applyImportedJsonString', resetModalStackCleanly);
+  }
+
+  function installTouchLocks() {
+    const guardedActions = [
+      ['buyChest', 320],
+      ['spinPixelWheel', 600],
+      ['completeHabit', 350],
+      ['startDailyChestTapFlow', 450],
+      ['executeBattleTurn', 190]
+    ];
+
+    for (const [fnName, lockMs] of guardedActions) {
+      const orig = window[fnName];
+      if (typeof orig !== 'function') continue;
+      window[fnName] = function guardedWrapper() {
+        const args = arguments;
+        const ctx = this;
+        return runWithLock(fnName, lockMs, () => orig.apply(ctx, args));
+      };
+    }
+  }
+
+  function installPersistenceGuards() {
+    const flushSave = () => {
+      try {
+        if (typeof window.saveState === 'function') {
+          window.saveState();
+        }
+      } catch {
+        // Ignoriere Fehler beim Entladen
+      }
+    };
+
+    window.addEventListener('beforeunload', flushSave);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushSave();
+      }
+    });
+  }
+
+  function installAll() {
+    if (installed) return;
+    installed = true;
+    installCatalogFilterHook();
+    installSaveManagerHooks();
+    installTouchLocks();
+    installPersistenceGuards();
+  }
+
+  return {
+    installAll,
+    runWithLock,
+    resetModalStackCleanly
+  };
+})();
+
+LifeUpFinalPolish.installAll();
+</script>
+</body>
+</html>
+
   
   
