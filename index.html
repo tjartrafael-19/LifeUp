@@ -20,48 +20,188 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
 
-      --r0: #9ca3af;
-      --r1: #22c55e;
-      --r2: #3b82f6;
-      --r3: #a855f7;
-      --r4: #ef4444;
-      --r5: #eab308;
-      --r6: #ec4899;
-      --r7: #06b6d4;
-      --r8: #f97316;
-      --r9: #ffffff;
-      --rSecret: #e879f9;
+      /* Alte Seltenheitsfarben */
+      --r0: #9ca3af;          /* Gewöhnlich - grau */
+      --r1: #22c55e;          /* Ungewöhnlich - grün */
+      --r2: #3b82f6;          /* Selten - blau */
+      --r3: #a855f7;          /* Episch - lila */
+      --r4: #ef4444;          /* Mythisch - rot */
+      --r5: #eab308;          /* Legendär - gold */
+      --r6: #ec4899;          /* Transzendent - pink */
+      --r7: #06b6d4;          /* Ätherisch - cyan */
+      --r8: #f97316;          /* Astral - orange */
+      --r9: #ffffff;          /* Monarch - weiß leuchtend */
+      --rSecret: #e2e8f0;     /* Geheimnis - schwarz/weiß Aura */
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: radial-gradient(circle at top, #0f1d38 0%, var(--bg) 68%); color: var(--text); padding-bottom: 92px; min-height: 100vh; }
-    canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    .sys-header { position: sticky; top: 0; z-index: 25; background: rgba(6, 10, 19, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sys-brand { font-weight: 900; letter-spacing: 1.2px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); font-size: 0.92rem; white-space: nowrap; }
-    .header-right { display: flex; align-items: center; gap: 6px; }
-    .icon-top-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 6px 9px; font-size: 0.85rem; cursor: pointer; }
-    .coin-pill { background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); color: var(--gold); padding: 5px 10px; border-radius: 999px; font-weight: 800; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #0f1d38 0%, var(--bg) 68%);
+      color: var(--text);
+      padding-bottom: 96px;
+      min-height: 100vh;
+    }
 
-    .container { max-width: 560px; margin: 0 auto; padding: 12px; }
-    .tab-view { display: none; animation: fadeIn 0.2s ease; }
-    .tab-view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
 
-    .sys-box { background: linear-gradient(180deg, rgba(18, 30, 54, 0.94), rgba(12, 20, 36, 0.98)); border: 1px solid var(--border); box-shadow: 0 0 18px rgba(14, 165, 233, 0.08), inset 0 0 12px rgba(56, 189, 248, 0.05); border-radius: 14px; padding: 14px; margin-bottom: 12px; overflow: hidden; }
-    .sys-box-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--cyan); font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sys-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(6, 10, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .streak-banner { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, rgba(249, 115, 22, 0.18), rgba(251, 191, 36, 0.12)); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 11px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.78rem; font-weight: 800; }
+    .sys-brand {
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan-glow);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
 
-    .set-bonus-pill { background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(192, 132, 252, 0.65); color: #f3e8ff; border-radius: 10px; padding: 8px 10px; font-size: 0.74rem; font-weight: 700; margin-bottom: 10px; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-    .btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; border: 1px solid var(--cyan); padding: 10px 13px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.84rem; transition: 0.14s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .icon-top-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .coin-pill {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sys-box {
+      background: linear-gradient(180deg, rgba(18, 30, 54, 0.94), rgba(12, 20, 36, 0.98));
+      border: 1px solid var(--border);
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.08), inset 0 0 12px rgba(56, 189, 248, 0.05);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .sys-box-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .streak-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(249, 115, 22, 0.18), rgba(251, 191, 36, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .set-bonus-pill {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      color: #f3e8ff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: 1px solid var(--cyan);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: 0.14s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.8); }
     .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); border-color: var(--gold); color: #fff; }
     .btn-red { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #f87171; color: #fff; }
     .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; color: #fff; }
     .btn-purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); border-color: #c084fc; color: #fff; }
+    .btn-tome {
+      background: linear-gradient(135deg, #451a03, #291206);
+      border: 1px solid #d97706;
+      color: #fde68a;
+      box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.2);
+    }
     .btn-ghost { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
 
@@ -73,12 +213,34 @@
 
     .char-stage { display: grid; grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); gap: 8px; align-items: center; width: 100%; }
     .equip-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-    .equip-slot { background: #070c18; border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; min-height: 56px; cursor: pointer; display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+    .equip-slot {
+      background: #070c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      min-height: 56px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+    }
     .slot-text { min-width: 0; flex: 1; }
     .slot-label { font-size: 0.62rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; display: block; }
     .slot-val { font-size: 0.76rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin-top: 2px; }
 
-    .avatar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 74%); border-radius: 12px; padding: 4px; min-width: 0; position: relative; }
+    .avatar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 74%);
+      border-radius: 12px;
+      padding: 4px;
+      min-width: 0;
+      position: relative;
+    }
 
     @keyframes charIdleBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
     .idle-bob { animation: charIdleBob 2.2s ease-in-out infinite; }
@@ -91,7 +253,6 @@
 
     .char-actions-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
 
-    /* 7-TAGE WOCHENTABELLE */
     .quest-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .chest-banner { background: linear-gradient(135deg, rgba(234, 179, 8, 0.14), rgba(56, 189, 248, 0.12)); border: 1px solid rgba(234, 179, 8, 0.5); border-radius: 12px; padding: 13px; text-align: center; margin-bottom: 12px; }
     .habit-card { background: #070c18; border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; margin-bottom: 9px; }
@@ -110,23 +271,54 @@
     .day-lbl { font-size: 0.62rem; font-weight: 800; color: var(--muted); display: block; }
     .day-box { width: 100%; height: 15px; border-radius: 4px; margin-top: 3px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(148, 163, 184, 0.25); display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 900; }
 
-    /* INVENTAR */
     .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
     .sq-item { aspect-ratio: 1 / 1; background: #070c18; border: 2px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: pointer; padding: 4px; }
     .sq-eq-tag { position: absolute; top: 4px; right: 4px; background: var(--cyan); color: #04101c; font-size: 0.56rem; font-weight: 900; padding: 1px 4px; border-radius: 4px; }
     .sq-type-tag { position: absolute; bottom: 3px; font-size: 0.55rem; color: var(--muted); font-weight: 700; max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .r-0 { color: var(--r0); border-color: rgba(156, 163, 175, 0.55); }
-    .r-1 { color: var(--r1); border-color: rgba(34, 197, 94, 0.6); }
-    .r-2 { color: var(--r2); border-color: rgba(59, 130, 246, 0.65); }
-    .r-3 { color: var(--r3); border-color: rgba(168, 85, 247, 0.7); }
-    .r-4 { color: var(--r4); border-color: rgba(239, 68, 68, 0.75); }
-    .r-5 { color: var(--r5); border-color: rgba(234, 179, 8, 0.8); }
-    .r-6 { color: var(--r6); border-color: rgba(236, 72, 153, 0.85); }
-    .r-7 { color: var(--r7); border-color: rgba(6, 182, 212, 0.9); }
-    .r-8 { color: var(--r8); border-color: rgba(249, 115, 22, 0.9); }
-    .r-9 { color: var(--r9); border-color: #ffffff; box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
-    .r-secret { color: var(--rSecret); border-color: #e879f9; box-shadow: 0 0 16px rgba(232, 121, 249, 0.55); }
+    .r-0 { color: var(--r0); border-color: rgba(156, 163, 175, 0.65); }
+    .r-1 { color: var(--r1); border-color: rgba(34, 197, 94, 0.7); }
+    .r-2 { color: var(--r2); border-color: rgba(59, 130, 246, 0.75); }
+    .r-3 { color: var(--r3); border-color: rgba(168, 85, 247, 0.8); }
+    .r-4 { color: var(--r4); border-color: rgba(239, 68, 68, 0.85); }
+    .r-5 { color: var(--r5); border-color: rgba(234, 179, 8, 0.9); }
+    .r-6 { color: var(--r6); border-color: rgba(236, 72, 153, 0.9); }
+    .r-7 { color: var(--r7); border-color: rgba(6, 182, 212, 0.95); }
+    .r-8 { color: var(--r8); border-color: rgba(249, 115, 22, 0.95); }
+    .r-9 { color: var(--r9); border-color: #ffffff; box-shadow: 0 0 16px rgba(255, 255, 255, 0.55); }
+    .r-secret {
+      color: #f8fafc;
+      border-color: #f8fafc;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(9,9,11,0.96));
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.65), inset 0 0 12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* ALTES BUCH / BESTIARIUM */
+    .grimoire-book {
+      background: linear-gradient(145deg, #2b170c, #180c06 55%, #241309);
+      border: 2px solid #b45309;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75), 0 0 20px rgba(180, 83, 9, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .grimoire-page {
+      background: linear-gradient(180deg, #e7d5b1, #d8c298 65%, #c7ad7e);
+      color: #29180c;
+      border: 1px solid #854d0e;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: inset 0 0 18px rgba(120, 53, 15, 0.28);
+    }
+
+    .grimoire-entry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-bottom: 1px dashed rgba(120, 53, 15, 0.45);
+    }
+    .grimoire-entry:last-child { border-bottom: none; }
 
     /* DUNGEON PFAD */
     .dungeon-path-wrap { max-height: 440px; overflow-y: auto; background: #050912; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; display: flex; flex-direction: column-reverse; gap: 10px; }
@@ -140,7 +332,7 @@
     .path-node.locked { opacity: 0.45; cursor: not-allowed; }
     .path-node.boss-node { border-style: dashed; }
 
-    /* KAMPFFENSTER & BOSS INTRO BANNER */
+    /* KAMPFFENSTER & BOSS INTRO */
     .battle-stage-box { position: relative; background: radial-gradient(circle at center, #111f3a 0%, #050912 80%); border: 1px solid var(--border); border-radius: 14px; padding: 12px; overflow: hidden; }
     .boss-intro-banner { position: absolute; inset: 28% 0 auto 0; z-index: 40; background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.94), rgba(15, 23, 42, 0.98), rgba(220, 38, 38, 0.94), transparent); border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); padding: 12px 10px; text-align: center; transform: scaleX(0.1); opacity: 0; transition: transform 0.28s ease-out, opacity 0.25s ease-out; pointer-events: none; }
     .boss-intro-banner.show { transform: scaleX(1); opacity: 1; }
@@ -159,11 +351,15 @@
     .floating-dmg { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-weight: 900; pointer-events: none; z-index: 20; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95); animation: dmgFloatFade 0.65s ease-out forwards; white-space: nowrap; }
     .dmg-normal { color: #ffffff; font-size: 1rem; }
     .dmg-strong { color: #fde047; font-size: 1.32rem; text-shadow: 0 0 10px rgba(250, 204, 21, 0.85); }
-    .dmg-weak { color: #9ca3af; font-size: 0.85rem; }
-    .dmg-dodge { color: #38bdf8; font-size: 0.92rem; text-shadow: 0 0 8px rgba(56, 189, 248, 0.85); }
+    .dmg-dodge { color: #38bdf8; font-size: 0.92rem; }
     .dmg-elem { font-size: 0.88rem; }
 
-    @keyframes dmgFloatFade { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 35% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); } }
+    @keyframes dmgFloatFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      35% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
+    }
+
     .spark-dot { position: absolute; pointer-events: none; z-index: 25; transition: transform 0.28s ease-out, opacity 0.28s ease-out; }
 
     .hp-bar-stack { position: relative; background: #1e293b; height: 10px; border-radius: 99px; overflow: hidden; margin: 5px 0 2px; border: 1px solid #334155; }
@@ -174,7 +370,7 @@
 
     .battle-log { background: #070d1a; border: 1px solid var(--border); border-radius: 10px; padding: 9px; height: 120px; overflow-y: auto; font-size: 0.78rem; line-height: 1.45; color: #cbd5e1; margin-top: 10px; }
 
-    /* CS2 UNBOXING + JUBEL-ANIMATION */
+    /* CS2 UNBOXING + JUBEL */
     .cs2-roller-viewport { position: relative; width: 100%; height: 106px; overflow: hidden; background: #050912; border: 2px solid var(--gold); border-radius: 12px; margin: 10px 0; }
     .cs2-marker-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%); background: #facc15; box-shadow: 0 0 12px #facc15; z-index: 15; pointer-events: none; }
     .cs2-strip { display: flex; align-items: center; height: 100%; gap: 8px; padding: 0 8px; will-change: transform; }
@@ -186,9 +382,6 @@
       70% { transform: translateY(-3px) scale(1.03); }
     }
     .loot-celebrate { animation: lootBounceGlow 0.9s ease-in-out infinite; }
-
-    .pool-preview-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 6px; }
-    .pool-chip { flex: 0 0 auto; background: #070c18; border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(6, 10, 19, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1.15fr 1fr; padding: 7px 10px 18px; }
     .nav-btn { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; font-weight: 800; cursor: pointer; padding: 5px; }
@@ -203,11 +396,35 @@
     .close-x { background: none; border: none; color: var(--muted); font-size: 1.35rem; cursor: pointer; }
     input, select { width: 100%; background: #060b14; border: 1px solid var(--border); color: #fff; padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 10px; }
     label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .info-btn { width: 24px; height: 24px; border-radius: 50%; background: rgba(56, 189, 248, 0.16); border: 1px solid var(--cyan); color: var(--cyan); font-weight: 900; font-style: italic; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; }
+
+    .info-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-weight: 900;
+      font-style: italic;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .item-detail-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
-
   <header class="sys-header">
     <div class="sys-brand">[SYSTEM] <span id="hdr-sub" style="color:#fff; font-weight:500; font-size:0.72rem;">LIFEUP</span></div>
     <div class="header-right">
@@ -218,44 +435,34 @@
   </header>
 
   <main class="container">
-
-    <!-- ==================== 1. QUESTS / HABITS ==================== -->
     <section id="tab-habits" class="tab-view">
       <div class="quest-top-bar">
-        <span style="font-weight:800; color:var(--cyan); font-size:0.84rem;" id="lbl-quest-hub">QUEST ZENTRALE</span>
-        <button class="btn btn-gold btn-sm" onclick="openShopModal()">🏪 <span id="lbl-shop-btn">Shop & Glücksrad</span></button>
+        <span style="font-weight:800; color:var(--cyan); font-size:0.84rem;">QUEST ZENTRALE</span>
+        <button class="btn btn-gold btn-sm" onclick="openShopModal()">🏪 Shop & Glücksrad</button>
       </div>
-
-      <div class="streak-banner" id="streak-banner">
-        <span>🔥 <span id="lbl-streak-txt">Tägliche Streak</span>: <b id="streak-count">0</b></span>
+      <div class="streak-banner">
+        <span>🔥 Tägliche Streak: <b id="streak-count">0</b></span>
         <span style="color:#fde047;" id="streak-bonus-txt">+0% All Stats</span>
       </div>
-
       <div class="chest-banner">
         <canvas id="daily-chest-cv" width="64" height="64" class="idle-bob" style="width:54px; height:54px; margin:0 auto 4px; display:block;"></canvas>
-        <div style="font-weight:800; margin:3px 0;" id="lbl-daily-chest">TÄGLICHE TRUHE (5h COOLDOWN)</div>
+        <div style="font-weight:800; margin:3px 0;">TÄGLICHE TRUHE (5h COOLDOWN)</div>
         <div id="daily-chest-desc" style="font-size:0.75rem; color:var(--muted); margin-bottom:9px;"></div>
         <button id="btn-daily-chest" class="btn btn-gold btn-sm" onclick="startDailyChestTapFlow()" disabled></button>
       </div>
-
       <div class="sys-box">
         <div class="sys-box-title">
-          <span id="lbl-habits-title">📋 Tägliche Gewohnheiten</span>
-          <button class="btn btn-sm" onclick="openHabitModal()">✏️ <span id="lbl-new-habit">Neu</span></button>
+          <span>📋 Tägliche Gewohnheiten (max. 2500 🪙)</span>
+          <button class="btn btn-sm" onclick="openHabitModal()">✏️ Neu</button>
         </div>
         <div id="habit-list"></div>
       </div>
-
       <div class="sys-box">
-        <div class="sys-box-title">
-          <span id="lbl-rand-quest-title">🎲 Zufalls-Quest</span>
-          <span style="font-size:0.68rem; color:var(--gold);" id="lbl-rand-quest-sub">1 Item (Ungewöhnlich–Legendär)</span>
-        </div>
+        <div class="sys-box-title"><span>🎲 Zufalls-Quest</span></div>
         <div id="random-quest-area"></div>
       </div>
     </section>
 
-    <!-- ==================== 2. CHARAKTER ==================== -->
     <section id="tab-char" class="tab-view active">
       <div class="sys-box">
         <div class="lvl-row">
@@ -263,78 +470,54 @@
           <div style="font-size:0.76rem; color:var(--cyan); font-weight:700;" id="xp-text">0 / 100 XP</div>
         </div>
         <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar"></div></div>
-
         <div class="streak-banner" style="margin-bottom:8px;">
           <span>🔥 Streak: <b id="char-streak-val">0</b></span>
           <span style="color:#fde047;" id="char-streak-boost">+0% All Stats</span>
         </div>
-
         <div id="active-set-bonus-box" class="set-bonus-pill" style="display:none;"></div>
-
         <div class="char-stage">
           <div class="equip-col">
-            <div class="equip-slot" id="slot-helm" onclick="openInventoryModal('helm')">
-              <canvas id="slot-ico-helm" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-helm">Helm</span><span class="slot-val">Leer</span></div>
-            </div>
-            <div class="equip-slot" id="slot-chest" onclick="openInventoryModal('chest')">
-              <canvas id="slot-ico-chest" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-chest">Brustpanzer</span><span class="slot-val">Leer</span></div>
-            </div>
-            <div class="equip-slot" id="slot-legs" onclick="openInventoryModal('legs')">
-              <canvas id="slot-ico-legs" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-legs">Hose</span><span class="slot-val">Leer</span></div>
-            </div>
+            <div class="equip-slot" id="slot-helm" onclick="openInventoryModal('helm')"><canvas id="slot-ico-helm" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Helm</span><span class="slot-val">Leer</span></div></div>
+            <div class="equip-slot" id="slot-chest" onclick="openInventoryModal('chest')"><canvas id="slot-ico-chest" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Brustpanzer</span><span class="slot-val">Leer</span></div></div>
+            <div class="equip-slot" id="slot-legs" onclick="openInventoryModal('legs')"><canvas id="slot-ico-legs" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Hose</span><span class="slot-val">Leer</span></div></div>
           </div>
-
           <div class="avatar-box">
-            <canvas id="hero-canvas" width="112" height="128" class="idle-bob" style="width:112px; height:128px;"></canvas>
+            <canvas id="hero-canvas" width="128" height="144" class="idle-bob" style="width:116px; height:132px;"></canvas>
             <span style="font-size:0.64rem; color:var(--cyan); margin-top:3px; font-weight:800;">HUNTER</span>
           </div>
-
           <div class="equip-col">
-            <div class="equip-slot" id="slot-weapon" onclick="openInventoryModal('weapon')">
-              <canvas id="slot-ico-weapon" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-weapon">Waffe</span><span class="slot-val">Leer</span></div>
-            </div>
-            <div class="equip-slot" id="slot-accessory" onclick="openInventoryModal('accessory')">
-              <canvas id="slot-ico-accessory" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-accessory">Zweite Hand</span><span class="slot-val">Leer</span></div>
-            </div>
-            <div class="equip-slot" id="slot-boots" onclick="openInventoryModal('boots')">
-              <canvas id="slot-ico-boots" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
-              <div class="slot-text"><span class="slot-label" id="lbl-slot-boots">Schuhe</span><span class="slot-val">Leer</span></div>
-            </div>
+            <div class="equip-slot" id="slot-weapon" onclick="openInventoryModal('weapon')"><canvas id="slot-ico-weapon" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Waffe</span><span class="slot-val">Leer</span></div></div>
+            <div class="equip-slot" id="slot-accessory" onclick="openInventoryModal('accessory')"><canvas id="slot-ico-accessory" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Zweite Hand</span><span class="slot-val">Leer</span></div></div>
+            <div class="equip-slot" id="slot-boots" onclick="openInventoryModal('boots')"><canvas id="slot-ico-boots" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas><div class="slot-text"><span class="slot-label">Schuhe</span><span class="slot-val">Leer</span></div></div>
           </div>
         </div>
-
         <div class="stats-grid">
-          <div class="stat-card"><div><div class="stat-name">❤️ Health</div><span class="stat-sub" id="sub-hp">Level + Streak</span></div><div class="stat-val" id="stat-hp">100</div></div>
-          <div class="stat-card"><div><div class="stat-name">🛡️ Defense</div><span class="stat-sub" id="stat-res-label">0% Resistenz</span></div><div class="stat-val" id="stat-def">8</div></div>
-          <div class="stat-card"><div><div class="stat-name">⚔️ Strength</div><span class="stat-sub" id="sub-str">Schaden (Damage)</span></div><div class="stat-val" id="stat-str">14</div></div>
+          <div class="stat-card"><div><div class="stat-name">❤️ Health</div><span class="stat-sub">Level + Streak</span></div><div class="stat-val" id="stat-hp">100</div></div>
+          <div class="stat-card"><div><div class="stat-name">🛡️ Defense</div><span class="stat-sub" id="stat-res-label">0% Resistenz</span></div><div class="stat-val" id="stat-def">10</div></div>
+          <div class="stat-card"><div><div class="stat-name">⚔️ Strength</div><span class="stat-sub">Schaden (Damage)</span></div><div class="stat-val" id="stat-str">16</div></div>
           <div class="stat-card"><div><div class="stat-name">💨 Agility</div><span class="stat-sub" id="stat-dodge-label">0% Ausweichen</span></div><div class="stat-val" id="stat-agi">10</div></div>
         </div>
-
         <div class="char-actions-3">
-          <button class="btn" onclick="openInventoryModal('all')">🎒 <span id="lbl-inv-btn">Inventar</span> (<span id="inv-count">0</span>)</button>
-          <button class="btn btn-gold" onclick="openChestInventoryModal()">📦 <span id="lbl-chest-inv-btn">Truhen</span> (<span id="chest-inv-count">0</span>)</button>
-          <button class="btn btn-green" onclick="autoEquipBest()">⚡ <span id="lbl-auto-equip">Auto-Equip</span></button>
-          <button class="btn btn-purple" onclick="openCatalogModal('all')">📖 <span id="lbl-catalog-btn">Katalog</span></button>
-          <button class="btn btn-gold" style="grid-column: span 2;" onclick="openForgeModal()">🔨 <span id="lbl-forge-btn">Schmiede (Fusion)</span></button>
+          <button class="btn" onclick="openInventoryModal('all')">🎒 Inventar (<span id="inv-count">0</span>)</button>
+          <button class="btn btn-gold" onclick="openChestInventoryModal()">📦 Truhen (<span id="chest-inv-count">0</span>)</button>
+          <button class="btn btn-green" onclick="autoEquipBest()">⚡ Auto-Equip</button>
+          <button class="btn btn-purple" onclick="openCatalogModal('all')">📖 Katalog</button>
+          <button class="btn btn-gold" style="grid-column: span 2;" onclick="openForgeModal()">🔨 Schmiede (Fusion)</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 3. DUNGEONS PFAD ==================== -->
     <section id="tab-dungeons" class="tab-view">
       <div class="sys-box">
         <div class="sys-box-title">
-          <span id="lbl-dungeon-path-title">🗺️ Dungeon-Pfad (Ebene 1–120)</span>
-          <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/120</span>
+          <span>🗺️ Dungeon-Pfad (Ebene 1–120)</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/120</span>
+            <button class="btn btn-tome btn-sm" onclick="openEnemyGrimoireModal()">📜 Gegner-Buch</button>
+          </div>
         </div>
         <div class="dungeon-path-wrap" id="dungeon-path"></div>
       </div>
-
       <div class="sys-box" id="selected-floor-card">
         <div class="sys-box-title">
           <span id="sel-floor-title">Ebene 1 • Die Grabstätte</span>
@@ -342,18 +525,15 @@
         </div>
         <div id="sel-floor-info" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;"></div>
         <div id="post-battle-choice" style="display:none; margin-bottom:10px;"></div>
-        <button class="btn btn-red" style="width:100%;" id="btn-open-battle" onclick="openBattleWindow()">
-          ⚔️ <span id="lbl-enter-floor">Kampf starten</span>
-        </button>
+        <button class="btn btn-red" style="width:100%;" id="btn-open-battle" onclick="openBattleWindow()">⚔️ Kampf starten</button>
       </div>
     </section>
-
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn" id="nav-habits" onclick="switchTab('habits')"><span class="ico">📜</span><span id="nav-lbl-quests">Quests</span></button>
-    <button class="nav-btn active" id="nav-char" onclick="switchTab('char')"><span class="ico">🧙‍♂️</span><span id="nav-lbl-char">Charakter</span></button>
-    <button class="nav-btn" id="nav-dungeons" onclick="switchTab('dungeons')"><span class="ico">🏰</span><span id="nav-lbl-dungeons">Dungeons</span></button>
+    <button class="nav-btn" id="nav-habits" onclick="switchTab('habits')"><span class="ico">📜</span><span>Quests</span></button>
+    <button class="nav-btn active" id="nav-char" onclick="switchTab('char')"><span class="ico">🧙‍♂️</span><span>Charakter</span></button>
+    <button class="nav-btn" id="nav-dungeons" onclick="switchTab('dungeons')"><span class="ico">🏰</span><span>Dungeons</span></button>
   </nav>
 
   <div class="modal-backdrop" id="modal-backdrop" onclick="onBackdropClick(event)">
@@ -365,1067 +545,342 @@
       <div id="modal-body"></div>
     </div>
   </div>
-
   <script>
-    const I18N = {
-      de: {
-        sub: 'LIFEUP SYSTEM', quests: 'Quests', char: 'Charakter', dungeons: 'Dungeons',
-        shopBtn: 'Shop & Glücksrad', dailyChest: 'TÄGLICHE TRUHE (5h COOLDOWN)',
-        habitsTitle: '📋 Tägliche Gewohnheiten', newHabit: 'Neu', randQuestTitle: '🎲 Zufalls-Quest',
-        randQuestSub: '1 Item (Ungewöhnlich–Prunkvoll)', genQuest: '🎲 Zufällige Quest generieren',
-        invBtn: 'Inventar', chestInvBtn: 'Truhen', autoEquip: 'Auto-Equip', catalogBtn: 'Katalog',
-        forgeBtn: 'Schmiede', levelGrowth: 'Level + Streak', dmgStat: 'Schaden (Damage)',
-        resistSuffix: '% Resistenz', dodgeSuffix: '% Ausweichen', slotHelm: 'Helm', slotChest: 'Brustpanzer',
-        slotLegs: 'Hose', slotBoots: 'Schuhe', slotWeapon: 'Waffe', slotAcc: 'Zweite Hand',
-        pathTitle: '🗺️ Dungeon-Pfad (Ebene 1–120)', enterFloor: 'Kampf starten', you: 'Du',
-        appearanceTitle: '🎨 Charakter-Aussehen', settingsTitle: '⚙️ Einstellungen', langLabel: 'Sprache / Language',
-        resetTitle: 'Fortschritt zurücksetzen', resetDesc: 'Setzt Level, XP, Coins, Streak, Items, Truhen & Dungeons zurück. Deine Aufgaben bleiben erhalten.',
-        resetBtn: '⚠️ Kompletten Fortschritt zurücksetzen', spinCost: '650 🪙 Drehen',
-        luckySpinTitle: '🎡 Pixel-Glücksrad', chestsTitle: '📦 Truhen im Shop', streakLbl: 'Tägliche Streak'
-      },
-      en: {
-        sub: 'LIFEUP SYSTEM', quests: 'Quests', char: 'Character', dungeons: 'Dungeons',
-        shopBtn: 'Shop & Lucky Spin', dailyChest: 'DAILY CHEST (5h COOLDOWN)',
-        habitsTitle: '📋 Daily Habits', newHabit: 'New', randQuestTitle: '🎲 Random Quest',
-        randQuestSub: '1 Item (Uncommon–Grand)', genQuest: '🎲 Generate Random Quest',
-        invBtn: 'Inventory', chestInvBtn: 'Chests', autoEquip: 'Auto-Equip', catalogBtn: 'Catalog',
-        forgeBtn: 'Blacksmith', levelGrowth: 'Level + Streak', dmgStat: 'Damage Output',
-        resistSuffix: '% Resistance', dodgeSuffix: '% Dodge', slotHelm: 'Helmet', slotChest: 'Chestplate',
-        slotLegs: 'Greaves', slotBoots: 'Boots', slotWeapon: 'Weapon', slotAcc: 'Off-Hand',
-        pathTitle: '🗺️ Dungeon Path (Floor 1–120)', enterFloor: 'Start Battle', you: 'You',
-        appearanceTitle: '🎨 Character Appearance', settingsTitle: '⚙️ Settings', langLabel: 'Language / Sprache',
-        resetTitle: 'Reset Progress', resetDesc: 'Resets Level, XP, Coins, Streak, Items, Chests & Dungeons. Your habits stay saved.',
-        resetBtn: '⚠️ Reset All Progress', spinCost: '650 🪙 Spin',
-        luckySpinTitle: '🎡 Pixel Lucky Wheel', chestsTitle: '📦 Shop Chests', streakLbl: 'Daily Streak'
-      }
-    };
+// ============================================================================
+// PIXEL-ART ENGINE (HOCHDETAILLIERT: WAFFEN, RÜSTUNGEN, SETS, TRUHEN, GEGNER)
+// ============================================================================
 
-    const WEEKDAY_LABELS = { de: ['Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.', 'So.'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
-    const WEEK_PALETTE = [
-      { bg: '#2563eb', border: '#60a5fa', text: '#ffffff', name: 'Blau' },
-      { bg: '#16a34a', border: '#4ade80', text: '#ffffff', name: 'Grün' },
-      { bg: '#db2777', border: '#f472b6', text: '#ffffff', name: 'Pink' },
-      { bg: '#d97706', border: '#fbbf24', text: '#ffffff', name: 'Gold' },
-      { bg: '#0891b2', border: '#22d3ee', text: '#ffffff', name: 'Cyan' },
-      { bg: '#7c3aed', border: '#c084fc', text: '#ffffff', name: 'Violett' }
-    ];
+const RARITY_PALETTE = {
+  0: { name: 'Gewöhnlich',  css: 'r-0',      hex: '#9ca3af', glow: 'rgba(156,163,175,0.35)' },
+  1: { name: 'Ungewöhnlich',css: 'r-1',      hex: '#22c55e', glow: 'rgba(34,197,94,0.45)' },
+  2: { name: 'Selten',      css: 'r-2',      hex: '#3b82f6', glow: 'rgba(59,130,246,0.55)' },
+  3: { name: 'Episch',      css: 'r-3',      hex: '#a855f7', glow: 'rgba(168,85,247,0.65)' },
+  4: { name: 'Mythisch',    css: 'r-4',      hex: '#ef4444', glow: 'rgba(239,68,68,0.72)' },
+  5: { name: 'Legendär',    css: 'r-5',      hex: '#eab308', glow: 'rgba(234,179,8,0.78)' },
+  6: { name: 'Transzendent',css: 'r-6',      hex: '#ec4899', glow: 'rgba(236,72,153,0.82)' },
+  7: { name: 'Ätherisch',   css: 'r-7',      hex: '#06b6d4', glow: 'rgba(6,182,212,0.85)' },
+  8: { name: 'Astral',      css: 'r-8',      hex: '#f97316', glow: 'rgba(249,115,22,0.88)' },
+  9: { name: 'Monarch',     css: 'r-9',      hex: '#ffffff', glow: 'rgba(255,255,255,0.95)' },
+  secret: { name: 'Geheimnis', css: 'r-secret', hex: '#f8fafc', glow: 'rgba(255,255,255,0.9)' }
+};
 
-    // Ansprechendere Seltenheitsgrade & Verkaufswerte
-    const RARITIES = [
-      { id: 0, de: 'Schlicht',      en: 'Plain',        mult: 1.0,  sell: 25,    cls: 'r-0', hex: '#9ca3af' },
-      { id: 1, de: 'Bewährt',       en: 'Proven',       mult: 1.4,  sell: 65,    cls: 'r-1', hex: '#22c55e' },
-      { id: 2, de: 'Gehärtet',      en: 'Tempered',     mult: 1.9,  sell: 140,   cls: 'r-2', hex: '#3b82f6' },
-      { id: 3, de: 'Meisterhaft',   en: 'Masterwork',   mult: 2.6,  sell: 320,   cls: 'r-3', hex: '#a855f7' },
-      { id: 4, de: 'Blutgeboren',   en: 'Bloodforged',  mult: 3.5,  sell: 720,   cls: 'r-4', hex: '#ef4444' },
-      { id: 5, de: 'Prunkvoll',     en: 'Sovereign',    mult: 4.8,  sell: 1500,  cls: 'r-5', hex: '#eab308' },
-      { id: 6, de: 'Transzendent',  en: 'Transcendent', mult: 6.4,  sell: 3100,  cls: 'r-6', hex: '#ec4899' },
-      { id: 7, de: 'Ätherisch',     en: 'Ethereal',     mult: 8.3,  sell: 6200,  cls: 'r-7', hex: '#06b6d4' },
-      { id: 8, de: 'Astral',        en: 'Astral',       mult: 10.6, sell: 11500, cls: 'r-8', hex: '#f97316' },
-      { id: 9, de: 'Monarch',       en: 'Monarch',      mult: 13.8, sell: 22000, cls: 'r-9', hex: '#ffffff' }
-    ];
+const CHEST_THEME = {
+  wooden:    { primary: '#8b5a2b', dark: '#4a2c11', trim: '#c89d66', gem: '#a16207', glow: 'rgba(139,90,43,0.45)' },
+  supply:    { primary: '#7c5832', dark: '#3e2712', trim: '#d97706', gem: '#22c55e', glow: 'rgba(217,119,6,0.45)' },
+  rare:      { primary: '#2563eb', dark: '#1e3a8a', trim: '#93c5fd', gem: '#38bdf8', glow: 'rgba(59,130,246,0.6)' },
+  epic:      { primary: '#9333ea', dark: '#4c1d95', trim: '#e9d5ff', gem: '#c084fc', glow: 'rgba(168,85,247,0.75)' },
+  legendary: { primary: '#d97706', dark: '#78350f', trim: '#fef08a', gem: '#f59e0b', glow: 'rgba(251,191,36,0.8)' },
+  aether:    { primary: '#0891b2', dark: '#164e63', trim: '#a5f3fc', gem: '#22d3ee', glow: 'rgba(6,182,212,0.85)' },
+  monarch:   { primary: '#f8fafc', dark: '#cbd5e1', trim: '#ffffff', gem: '#38bdf8', glow: 'rgba(255,255,255,0.98)' }
+};
 
-    const SECRET_RARITY = { id: 99, isSecret: true, de: 'Geheimnis', en: 'Secret', mult: 19.0, sell: 45000, cls: 'r-secret', hex: '#e879f9' };
-    const getRarityMeta = (rId) => (rId === 99 ? SECRET_RARITY : (RARITIES[rId] || RARITIES[0]));
+const SET_THEME = {
+  lava:   { main: '#ef4444', edge: '#fde047', dark: '#7f1d1d', accent: '#f97316' },
+  frost:  { main: '#38bdf8', edge: '#f0f9ff', dark: '#0c4a6e', accent: '#818cf8' },
+  poison: { main: '#22c55e', edge: '#bbf7d0', dark: '#14532d', accent: '#84cc16' },
+  shadow: { main: '#6d28d9', edge: '#f8fafc', dark: '#1e1b4b', accent: '#c084fc' },
+  none:   { main: '#64748b', edge: '#cbd5e1', dark: '#1e293b', accent: '#94a3b8' }
+};
 
-    // 7 neue Truhen – Geheimnis auf 0.1% (10 von 10000)
-    const SHOP_CHESTS = [
-      { id: 'c_wood_iron', chestArt: 'wood',    de: 'Beschlagene Holzkiste', en: 'Iron-Bound Crate',    price: 50,   softPity: 10, hardPity: 18, pityMinRarity: 2, weights10k: [5490, 2900, 1200, 320, 50, 10, 0, 0, 0, 0, 10] },
-      { id: 'c_proviant',  chestArt: 'steel',   de: 'Proviantkiste',         en: 'Provision Crate',     price: 150,  softPity: 9,  hardPity: 16, pityMinRarity: 3, weights10k: [2200, 3990, 2300, 1100, 320, 70, 10, 0, 0, 0, 10] },
-      { id: 'c_cassette',  chestArt: 'diamond', de: 'Seltene Kassette',      en: 'Rare Cassette',       price: 300,  softPity: 8,  hardPity: 15, pityMinRarity: 4, weights10k: [600, 2490, 3600, 2100, 900, 240, 50, 10, 0, 0, 10] },
-      { id: 'c_plunder',   chestArt: 'vault',   de: 'Epischer Plündergut',   en: 'Epic Plunder Box',    price: 500,  softPity: 8,  hardPity: 14, pityMinRarity: 5, weights10k: [0, 1200, 2890, 3100, 1750, 760, 220, 60, 10, 0, 10] },
-      { id: 'c_regal',     chestArt: 'vault',   de: 'Legendäre Prunktruhe',  en: 'Regal Vault',         price: 750,  softPity: 7,  hardPity: 13, pityMinRarity: 6, weights10k: [0, 0, 1390, 2900, 2700, 1750, 880, 280, 80, 10, 10] },
-      { id: 'c_aether',    chestArt: 'monarch', de: 'Ätherischer Tresor',    en: 'Ethereal Vault',      price: 1000, softPity: 6,  hardPity: 12, pityMinRarity: 7, weights10k: [0, 0, 0, 1590, 2600, 2500, 1750, 1050, 380, 70, 10] },
-      { id: 'c_monarch',   chestArt: 'monarch', de: 'Schatz des Monarch',    en: "Monarch's Treasury",  price: 2000, softPity: 5,  hardPity: 10, pityMinRarity: 8, weights10k: [0, 0, 0, 0, 1490, 2400, 2300, 1950, 1250, 600, 10] }
-    ];
+function px(ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
 
-    const ITEM_TEMPLATES = [
-      { id: 'h_light', slot: 'helm', type: 'Light', de: 'Kapuze der Schatten', en: 'Shadow Hood', art: 'hood', str: 3, agi: 9 },
-      { id: 'h_med', slot: 'helm', type: 'Medium', de: 'Kettenhaube', en: 'Chain Coif', art: 'helm', str: 6, agi: 3 },
-      { id: 'h_heavy', slot: 'helm', type: 'Heavy', de: 'Eisen-Vollhelm', en: 'Iron Greathelm', art: 'helm', str: 12, agi: -4 },
-      { id: 'c_light', slot: 'chest', type: 'Light', de: 'Lederwams', en: 'Leather Tunic', art: 'armor', str: 4, agi: 10 },
-      { id: 'c_med', slot: 'chest', type: 'Medium', de: 'Kettenhemd', en: 'Mail Hauberk', art: 'armor', str: 8, agi: 3 },
-      { id: 'c_heavy', slot: 'chest', type: 'Heavy', de: 'Plattenpanzer', en: 'Plate Cuirass', art: 'armor', str: 17, agi: -6 },
-      { id: 'l_light', slot: 'legs', type: 'Light', de: 'Späherhose', en: 'Scout Breeches', art: 'pants', str: 2, agi: 9 },
-      { id: 'l_med', slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz', en: 'Mail Leggings', art: 'pants', str: 6, agi: 2 },
-      { id: 'l_heavy', slot: 'legs', type: 'Heavy', de: 'Beinpanzer', en: 'Heavy Greaves', art: 'pants', str: 13, agi: -5 },
-      { id: 'b_light', slot: 'boots', type: 'Light', de: 'Leichtstiefel', en: 'Light Boots', art: 'boots', str: 2, agi: 12 },
-      { id: 'b_med', slot: 'boots', type: 'Medium', de: 'Reiterstiefel', en: 'Rider Boots', art: 'boots', str: 5, agi: 5 },
-      { id: 'b_heavy', slot: 'boots', type: 'Heavy', de: 'Eisenstiefel', en: 'Iron Sabatons', art: 'boots', str: 10, agi: -4 },
+function drawRarityAura(ctx, size, rarity, time = 0) {
+  const pal = RARITY_PALETTE[rarity] || RARITY_PALETTE[0];
+  ctx.save();
+  if (rarity === 'secret') {
+    const pulse = 0.55 + 0.35 * Math.sin(time * 0.006);
+    const g = ctx.createRadialGradient(size/2, size/2, 4, size/2, size/2, size * 0.48);
+    g.addColorStop(0, `rgba(255,255,255,${pulse})`);
+    g.addColorStop(0.55, 'rgba(15,23,42,0.75)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  } else if (rarity >= 9) {
+    const pulse = 0.72 + 0.25 * Math.sin(time * 0.007);
+    const g = ctx.createRadialGradient(size/2, size/2, 3, size/2, size/2, size * 0.48);
+    g.addColorStop(0, `rgba(255,255,255,${pulse})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  } else if (rarity >= 3) {
+    const g = ctx.createRadialGradient(size/2, size/2, 4, size/2, size/2, size * 0.46);
+    g.addColorStop(0, pal.glow);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  ctx.restore();
+}
 
-      { id: 'w_dagger', slot: 'weapon', type: 'Dolch', de: 'Giftdolch', en: 'Dagger', art: 'dagger', str: 10, agi: 16 },
-      { id: 'w_sword', slot: 'weapon', type: 'Schwert', de: 'Ritterschwert', en: 'Sword', art: 'sword', str: 18, agi: 6 },
-      { id: 'w_gsword', slot: 'weapon', type: 'Großschwert', de: 'Großschwert', en: 'Greatsword', art: 'gsword', str: 31, agi: -8 },
-      { id: 'w_hammer', slot: 'weapon', type: 'Hammer', de: 'Kriegshammer', en: 'Warhammer', art: 'hammer', str: 35, agi: -11 },
-      { id: 'w_mace', slot: 'weapon', type: 'Morgenstern', de: 'Morgenstern', en: 'Morningstar', art: 'morningstar', str: 27, agi: -5 },
-      { id: 'w_bow', slot: 'weapon', type: 'Bogen', de: 'Langbogen', en: 'Bow', art: 'bow', str: 17, agi: 11 },
-      { id: 'w_xbow', slot: 'weapon', type: 'Armbrust', de: 'Schwere Armbrust', en: 'Crossbow', art: 'crossbow', str: 24, agi: -4 },
-      { id: 'w_spear', slot: 'weapon', type: 'Speer', de: 'Sturmspeer', en: 'Spear', art: 'spear', str: 20, agi: 8 },
-      { id: 'w_axe', slot: 'weapon', type: 'Streitaxt', de: 'Streitaxt', en: 'Battleaxe', art: 'axe', str: 29, agi: -7 },
-      { id: 'w_blade', slot: 'weapon', type: 'Klinge', de: 'Schattenklinge', en: 'Blade', art: 'blade', str: 16, agi: 12 },
+function drawWeaponPixelArt(ctx, kind, palette, scale = 1) {
+  const s = (x, y, w, h, c) => px(ctx, x * scale, y * scale, w * scale, h * scale, c);
+  const { blade, edge, dark, hilt, gem } = palette;
 
-      { id: 'a_ring', slot: 'accessory', type: 'Ring', de: 'Siegelring', en: 'Signet Ring', art: 'ring', str: 9, agi: 8 },
-      { id: 'a_rune', slot: 'accessory', type: 'Rune', de: 'Runenstein', en: 'Rune Stone', art: 'rune', str: 11, agi: 10 },
-      { id: 'a_shield', slot: 'accessory', type: 'Schild', de: 'Wächterschild', en: 'Guard Shield', art: 'shield', str: 10, agi: -4 },
-      { id: 'a_potion', slot: 'accessory', type: 'Trank', de: 'Krafttrank', en: 'Strength Vial', art: 'potion', str: 15, agi: 3 },
-      { id: 'a_amulet', slot: 'accessory', type: 'Amulett', de: 'Seelenamulett', en: 'Soul Amulet', art: 'amulet', str: 13, agi: 9 },
-      { id: 'a_tome', slot: 'accessory', type: 'Foliant', de: 'Kampffoliant', en: 'War Tome', art: 'tome', str: 16, agi: 6 },
-      { id: 'a_lantern', slot: 'accessory', type: 'Laterne', de: 'Irrlicht-Laterne', en: 'Wisp Lantern', art: 'lantern', str: 8, agi: 14 },
-      { id: 'a_fang', slot: 'accessory', type: 'Relikt', de: 'Bestienfangzahn', en: 'Beast Fang', art: 'fang', str: 18, agi: 7 }
-    ];
+  if (kind === 'sword') {
+    // Griff & Knauf
+    s(12, 52, 8, 4, hilt); s(14, 44, 4, 8, dark);
+    // Parierstange
+    s(6, 41, 20, 4, gem); s(6, 41, 20, 1, edge);
+    // Klinge mit Mittelgrat
+    s(13, 10, 6, 31, blade); s(15, 8, 2, 33, edge); s(13, 10, 1, 31, dark);
+    // Spitze
+    s(14, 6, 4, 4, edge); s(15, 4, 2, 2, '#ffffff');
+  } else if (kind === 'dagger') {
+    s(14, 48, 4, 8, dark); s(13, 54, 6, 3, gem);
+    s(9, 45, 14, 3, hilt);
+    s(13, 18, 6, 27, blade); s(15, 15, 2, 30, edge); s(14, 12, 4, 4, edge);
+  } else if (kind === 'axe') {
+    // Schaft
+    s(14, 12, 4, 46, hilt); s(14, 12, 1, 46, dark);
+    // Doppel-/Kampfaxtblatt
+    s(18, 12, 14, 18, blade); s(20, 14, 10, 14, edge); s(30, 11, 3, 20, '#ffffff');
+    s(11, 16, 4, 8, gem);
+  } else if (kind === 'hammer') {
+    s(14, 20, 4, 38, hilt); s(13, 54, 6, 4, dark);
+    s(5, 10, 22, 14, blade); s(5, 10, 22, 3, edge); s(5, 21, 22, 3, dark);
+    s(14, 13, 4, 8, gem);
+  } else if (kind === 'spear') {
+    s(15, 22, 2, 36, hilt); s(14, 38, 4, 4, gem);
+    s(13, 10, 6, 13, blade); s(15, 5, 2, 18, edge); s(12, 20, 8, 3, dark);
+  } else if (kind === 'staff') {
+    s(15, 18, 2, 40, hilt); s(14, 34, 4, 3, dark);
+    s(11, 9, 10, 10, blade); s(13, 11, 6, 6, gem); s(14, 12, 2, 2, '#ffffff');
+    s(9, 13, 2, 6, edge); s(21, 13, 2, 6, edge);
+  } else {
+    // Bogen
+    s(8, 10, 3, 44, hilt); s(11, 8, 5, 4, blade); s(11, 52, 5, 4, blade);
+    s(16, 12, 3, 40, edge); s(23, 10, 1, 44, gem); s(14, 32, 16, 2, '#ffffff');
+  }
+}
 
-    // Boss-Rüstungssets (4 Teile: helm, chest, legs, boots – KEINE Waffen, KEINE Zweite-Hand!)
-    const BOSS_SETS = {
-      10:  { id: 'set_fear',    elem: 'fear',    elemDe: 'Furcht',   color: '#a855f7', rarity: 3, sell: 2200,  str: 28,  agi: 10,  bonusDe: '+25% Schaden & Furcht-Schock (12% Extra-DMG)' },
-      20:  { id: 'set_plague',  elem: 'poison',  elemDe: 'Gift',     color: '#22c55e', rarity: 4, sell: 4200,  str: 40,  agi: 16,  bonusDe: 'Gift-Second-Hit (+8% erteilter Schaden + Grüne Partikel)' },
-      30:  { id: 'set_venom',   elem: 'poison',  elemDe: 'Gift',     color: '#4ade80', rarity: 4, sell: 6400,  str: 52,  agi: 22,  bonusDe: 'Schattengift (+10% Second-Hit & Verlangsamung)' },
-      40:  { id: 'set_lava',    elem: 'fire',    elemDe: 'Lava',     color: '#f97316', rarity: 5, sell: 9800,  str: 70,  agi: 18,  bonusDe: 'Verbrennung (14% Feuer-Schaden über Zeit)' },
-      50:  { id: 'set_frost',   elem: 'ice',     elemDe: 'Eis',      color: '#38bdf8', rarity: 5, sell: 14500, str: 88,  agi: 22,  bonusDe: 'Frostbiss (15% Eis-Schaden & Gegner-Schwächung)' },
-      60:  { id: 'set_chitin',  elem: 'poison',  elemDe: 'Schwarm',  color: '#c084fc', rarity: 6, sell: 21000, str: 112, agi: 26,  bonusDe: 'Schwarm-Stich (+12% Second-Hit & +15% Def)' },
-      70:  { id: 'set_demon',   elem: 'fire',    elemDe: 'Höllen',   color: '#ef4444', rarity: 6, sell: 29500, str: 138, agi: 28,  bonusDe: 'Höllenfeuer (18% Brand-Schaden)' },
-      80:  { id: 'set_ruin',    elem: 'shock',   elemDe: 'Blitz',    color: '#facc15', rarity: 7, sell: 42000, str: 168, agi: 34,  bonusDe: 'Kettenblitz (16% Schock-Schaden)' },
-      90:  { id: 'set_void',    elem: 'fear',    elemDe: 'Leere',    color: '#f472b6', rarity: 7, sell: 58000, str: 205, agi: 38,  bonusDe: 'Leerenriss (18% Extra-Schaden)' },
-      100: { id: 'set_dragon',  elem: 'fire',    elemDe: 'Drache',   color: '#fbbf24', rarity: 8, sell: 85000, str: 255, agi: 44,  bonusDe: 'Kaiser-Inferno (22% Feuer-Schaden)' },
-      110: { id: 'set_abyss',   elem: 'ice',     elemDe: 'Abyss',    color: '#06b6d4', rarity: 9, sell: 130000,str: 320, agi: 52,  bonusDe: 'Abyss-Frost (24% Eis-Schaden)' },
-      120: { id: 'set_monarch', elem: 'monarch', elemDe: 'Monarch',  color: '#ffffff', rarity: 99,sell: 220000,str: 410, agi: 65,  bonusDe: 'Monarchen-Dekret (+30% Alle Effekte & Schaden)' }
-    };
+function drawArmorPixelArt(ctx, slot, setKey, rarity, time = 0) {
+  const st = SET_THEME[setKey] || SET_THEME.none;
+  const pal = RARITY_PALETTE[rarity] || RARITY_PALETTE[0];
+  const base = setKey === 'none' ? pal.hex : st.main;
+  const hi = setKey === 'none' ? '#ffffff' : st.edge;
+  const sh = st.dark;
 
-    const SET_PIECES_META = [
-      { slot: 'helm',  art: 'bonehelm', dePrefix: 'Helm des',         enPrefix: 'Helm of' },
-      { slot: 'chest', art: 'armor',    dePrefix: 'Brustplatte des',  enPrefix: 'Plate of' },
-      { slot: 'legs',  art: 'pants',    dePrefix: 'Beinschutz des',   enPrefix: 'Greaves of' },
-      { slot: 'boots', art: 'boots',    dePrefix: 'Stiefel des',      enPrefix: 'Boots of' }
-    ];
+  drawRarityAura(ctx, 64, rarity, time);
 
-    const FUSION_RECIPES = [
-      { id: 'f_dual', aArt: 'dagger', bArt: 'sword', slot: 'weapon', type: 'Doppelschwert', art: 'dualsword', de: 'Doppelschwert-Klingen', en: 'Twinblade Set', agiBonus: 14 },
-      { id: 'f_daggerbow', aArt: 'bow', bArt: 'dagger', slot: 'weapon', type: 'Dolch-Bogen', art: 'daggerbow', de: 'Dolch-Schleuderbogen', en: 'Dagger-Shot Bow', agiBonus: 16 },
-      { id: 'f_chainhammer', aArt: 'hammer', bArt: 'morningstar', slot: 'weapon', type: 'Kettenhammer', art: 'chainhammer', de: 'Ketten-Kriegshammer', en: 'Chained Warhammer', agiBonus: -6 },
-      { id: 'f_spearbow', aArt: 'spear', bArt: 'bow', slot: 'weapon', type: 'Wurfspeer-Bogen', art: 'spearbow', de: 'Sturm-Speerbogen', en: 'Storm Lancebow', agiBonus: 11 },
-      { id: 'f_twinaxe', aArt: 'axe', bArt: 'gsword', slot: 'weapon', type: 'Henkersklinge', art: 'twinaxe', de: 'Henkers-Doppelaxt', en: 'Executioner Greataxe', agiBonus: -5 }
-    ];
+  if (slot === 'helm') {
+    // Visierhelm mit Wangenschutz & Kamm
+    px(ctx, 18, 14, 28, 28, base);
+    px(ctx, 22, 8, 20, 8, hi);
+    px(ctx, 14, 22, 6, 22, sh);
+    px(ctx, 44, 22, 6, 22, sh);
+    px(ctx, 22, 26, 20, 6, '#090d16');
+    px(ctx, 25, 28, 4, 2, st.accent);
+    px(ctx, 35, 28, 4, 2, st.accent);
+    px(ctx, 30, 34, 4, 12, hi);
+  } else if (slot === 'chest') {
+    // Brustpanzer mit Schulterplatten & Brust-Emblem
+    px(ctx, 16, 16, 32, 34, base);
+    px(ctx, 8, 14, 10, 16, hi);
+    px(ctx, 46, 14, 10, 16, hi);
+    px(ctx, 20, 20, 24, 5, hi);
+    px(ctx, 28, 26, 8, 12, sh);
+    px(ctx, 30, 28, 4, 6, st.accent);
+    px(ctx, 16, 44, 32, 6, sh);
+  } else if (slot === 'legs') {
+    // Beinschienen mit Knieschonern
+    px(ctx, 18, 12, 11, 40, base);
+    px(ctx, 35, 12, 11, 40, base);
+    px(ctx, 18, 12, 28, 6, hi);
+    px(ctx, 19, 28, 9, 6, sh);
+    px(ctx, 36, 28, 9, 6, sh);
+    px(ctx, 21, 30, 5, 2, st.accent);
+    px(ctx, 38, 30, 5, 2, st.accent);
+  } else if (slot === 'boots') {
+    // Gepanzerte Stiefel
+    px(ctx, 14, 16, 14, 24, base);
+    px(ctx, 36, 16, 14, 24, base);
+    px(ctx, 10, 36, 18, 12, hi);
+    px(ctx, 36, 36, 18, 12, hi);
+    px(ctx, 14, 24, 14, 4, sh);
+    px(ctx, 36, 24, 14, 4, sh);
+  } else if (slot === 'accessory') {
+    // Siegelring / Relikt-Stein
+    px(ctx, 18, 22, 28, 28, base);
+    px(ctx, 22, 26, 20, 20, '#090d16');
+    px(ctx, 24, 10, 16, 14, hi);
+    px(ctx, 27, 13, 10, 8, st.accent);
+    px(ctx, 30, 15, 4, 4, '#ffffff');
+  } else if (slot === 'weapon') {
+    const kindMap = { lava: 'axe', frost: 'spear', poison: 'dagger', shadow: 'sword', none: 'hammer' };
+    drawWeaponPixelArt(ctx, kindMap[setKey] || 'sword', {
+      blade: base,
+      edge: hi,
+      dark: sh,
+      hilt: '#5c3a21',
+      gem: st.accent
+    }, 2);
+  }
+}
 
-    const SPIN_REWARDS = [
-      { id: 's1', de: '+250 Coins', en: '+250 Coins', type: 'coins', amount: 250, rarity: 1, weight: 30 },
-      { id: 's2', de: 'Schlicht', en: 'Plain Item', type: 'item', rarity: 0, weight: 22 },
-      { id: 's3', de: 'Bewährt', en: 'Proven Item', type: 'item', rarity: 1, weight: 19 },
-      { id: 's4', de: '+750 Coins', en: '+750 Coins', type: 'coins', amount: 750, rarity: 2, weight: 11 },
-      { id: 's5', de: 'Gehärtet', en: 'Tempered Item', type: 'item', rarity: 2, weight: 8 },
-      { id: 's6', de: 'Meisterhaft', en: 'Masterwork Item', type: 'item', rarity: 3, weight: 5 },
-      { id: 's7', de: 'Blutgeboren+', en: 'Bloodforged+', type: 'item', rarity: 4, weight: 3 },
-      { id: 's8', de: 'Prunkvoll/Monarch', en: 'Sovereign/Monarch', type: 'item', rarity: 5, weight: 2 }
-    ];
+function drawChestPixelArt(ctx, chestKey, time = 0) {
+  const t = CHEST_THEME[chestKey] || CHEST_THEME.wooden;
+  ctx.clearRect(0, 0, 64, 64);
+  if (chestKey === 'monarch') {
+    drawRarityAura(ctx, 64, 9, time);
+  } else {
+    const g = ctx.createRadialGradient(32, 34, 4, 32, 34, 30);
+    g.addColorStop(0, t.glow);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  // Deckel
+  px(ctx, 8, 16, 48, 16, t.primary);
+  px(ctx, 10, 18, 44, 4, t.trim);
+  // Unterteil
+  px(ctx, 10, 32, 44, 20, t.dark);
+  px(ctx, 12, 34, 40, 16, t.primary);
+  // Beschläge
+  px(ctx, 14, 16, 6, 36, t.trim);
+  px(ctx, 44, 16, 6, 36, t.trim);
+  // Schloss
+  px(ctx, 27, 26, 10, 14, t.trim);
+  px(ctx, 30, 30, 4, 6, t.gem);
+}
 
-    const DUNGEON_WORLDS = [
-      { min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1', mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
-      { min: 11, max: 20, de: 'Die Apokalypse', en: 'The Apocalypse', color: '#4ade80', mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
-      { min: 21, max: 30, de: 'Verfluchter Wald', en: 'Cursed Forest', color: '#a3e635', mobs: [{ de: 'Schatten-Spinne', en: 'Shadow Spider', kind: 'spider' }, { de: 'Wilder Kamm-Vogel', en: 'Crested Wyvern-Hen', kind: 'wyvern' }, { de: 'Wald-Bestie', en: 'Forest Brute', kind: 'mutant' }], boss: { de: 'Wächter des Waldes', en: 'Forest Sovereign', kind: 'boss' } },
-      { min: 31, max: 40, de: 'Vulkaninsel', en: 'Magma Core', color: '#fb923c', mobs: [{ de: 'Glut-Bestie', en: 'Ember Brute', kind: 'mutant' }, { de: 'Magma-Schlange', en: 'Magma Serpent', kind: 'serpent' }, { de: 'Kessel-Konstrukt', en: 'Furnace Construct', kind: 'construct' }], boss: { de: 'Blutroter Ritter Igris', en: 'Blood-Red Knight Igris', kind: 'boss' } },
-      { min: 41, max: 50, de: 'Ewiges Eis', en: 'Eternal Frost', color: '#38bdf8', mobs: [{ de: 'Frost-Spinne', en: 'Frost Spider', kind: 'spider' }, { de: 'Eis-Gargoyle', en: 'Frost Gargoyle', kind: 'gargoyle' }, { de: 'Kristall-Schleim', en: 'Crystal Slime', kind: 'slime' }], boss: { de: 'Frostmonarch Sillad', en: 'Frost Monarch Sillad', kind: 'boss' } },
-      { min: 51, max: 60, de: 'Ameisen-Nest', en: 'Ant Nest', color: '#c084fc', mobs: [{ de: 'Panzer-Spinne', en: 'Armored Spider', kind: 'spider' }, { de: 'Schwärmer-Bestie', en: 'Swarm Maw', kind: 'maw' }, { de: 'Stalker-Drohne', en: 'Stalker Lurker', kind: 'stalker' }], boss: { de: 'Ameisenkönig Beru', en: 'Ant King Beru', kind: 'boss' } },
-      { min: 61, max: 70, de: 'Dämonenturm', en: 'Demon Spire', color: '#f87171', mobs: [{ de: 'Höllen-Gargoyle', en: 'Hell Gargoyle', kind: 'gargoyle' }, { de: 'Abgrund-Schlund', en: 'Abyss Maw', kind: 'maw' }, { de: 'Fluch-Schleim', en: 'Hex Slime', kind: 'slime' }], boss: { de: 'Dämonenfürst Baran', en: 'Demon Lord Baran', kind: 'boss' } },
-      { min: 71, max: 80, de: 'Ruinen-Tempel', en: 'Ancient Ruins', color: '#facc15', mobs: [{ de: 'Wächter-Konstrukt', en: 'Sentinel Construct', kind: 'construct' }, { de: 'Ruinen-Schlange', en: 'Ruin Serpent', kind: 'serpent' }, { de: 'Wächter-Pirschläufer', en: 'Ruins Stalker', kind: 'stalker' }], boss: { de: 'System-Architekt', en: 'System Architect', kind: 'boss' } },
-      { min: 81, max: 90, de: 'Leeren-Riss', en: 'Void Rift', color: '#f472b6', mobs: [{ de: 'Leeren-Spinne', en: 'Void Spider', kind: 'spider' }, { de: 'Leeren-Schlund', en: 'Void Maw', kind: 'maw' }, { de: 'Riss-Konstrukt', en: 'Rift Construct', kind: 'construct' }], boss: { de: 'Fürst der Leere', en: 'Lord of the Void', kind: 'boss' } },
-      { min: 91, max: 100, de: 'Monarchen-Thron', en: 'Monarch Throne', color: '#ffffff', mobs: [{ de: 'Garde-Gargoyle', en: 'Royal Gargoyle', kind: 'gargoyle' }, { de: 'Thron-Bestie', en: 'Monarch Brute', kind: 'mutant' }, { de: 'Kaiser-Schlange', en: 'Dragon Serpent', kind: 'serpent' }], boss: { de: 'Drachenkaiser Antares', en: 'Dragon Emperor Antares', kind: 'boss' } },
-      { min: 101, max: 110, de: 'Abyssaler Abgrund', en: 'Abyssal Chasm', color: '#f97316', mobs: [{ de: 'Abyss-Wächter', en: 'Abyss Warden', kind: 'construct' }, { de: 'Abgrund-Bestie', en: 'Abyss Brute', kind: 'mutant' }, { de: 'Schatten-Schlund', en: 'Shadow Maw', kind: 'maw' }], boss: { de: 'Hüter des Abgrunds', en: 'Abyssal Warden Rex', kind: 'boss' } },
-      { min: 111, max: 120, de: 'Gott-Monarchen-Citadelle', en: 'Sovereign Citadel', color: '#e879f9', mobs: [{ de: 'Monarchen-Gargoyle', en: 'Sovereign Gargoyle', kind: 'gargoyle' }, { de: 'Astral-Schlange', en: 'Astral Serpent', kind: 'serpent' }, { de: 'Sternen-Pirschläufer', en: 'Astral Stalker', kind: 'stalker' }], boss: { de: 'Ewiger Monarch Ashborn', en: 'Eternal Monarch Ashborn', kind: 'boss' } }
-    ];
+function drawEnemyPixelArt(ctx, archetype, isBoss = false, time = 0) {
+  ctx.clearRect(0, 0, 96, 96);
+  const bob = Math.sin(time * 0.005) * 2;
+  if (isBoss) {
+    const g = ctx.createRadialGradient(48, 52, 6, 48, 52, 44);
+    g.addColorStop(0, 'rgba(239,68,68,0.42)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 96, 96);
+  }
+  ctx.save();
+  ctx.translate(0, bob);
 
-    const RANDOM_QUESTS = [
-      { emoji: '💧', de: 'Trinke jetzt ein großes Glas Wasser', en: 'Drink a full glass of water right now' },
-      { emoji: '🧘', de: '5 Minuten dehnen und tief durchatmen', en: 'Stretch and breathe deeply for 5 minutes' },
-      { emoji: '🧹', de: 'Räume 10 Dinge an ihren Platz', en: 'Tidy up 10 items around your space' },
-      { emoji: '💪', de: 'Mache 25 Kniebeugen oder Liegestütze', en: 'Do 25 squats or push-ups' },
-      { emoji: '📖', de: 'Lies 10 Seiten oder einen Artikel', en: 'Read 10 pages or a focused article' }
-    ];
-
-    const SAVE_KEY = 'lifeup_solo_v8_save';
-    const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
-    const TEN_HOURS_MS = 10 * 60 * 60 * 1000;
-    const MAX_LEVEL = 120;
-    const MAX_FLOOR = 120;
-
-    function getMondayWeekKey(dateObj = new Date()) {
-      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const dayIdx = (d.getDay() + 6) % 7;
-      d.setDate(d.getDate() - dayIdx);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (archetype === 'frost_monarch') {
+    // Frostmonarch Sillad (Boss)
+    px(ctx, 26, 42, 44, 38, '#0284c7');
+    px(ctx, 20, 38, 12, 24, '#e0f2fe');
+    px(ctx, 64, 38, 12, 24, '#e0f2fe');
+    px(ctx, 32, 16, 32, 28, '#0f172a');
+    px(ctx, 28, 8, 40, 10, '#ffffff');
+    px(ctx, 36, 26, 6, 5, '#38bdf8');
+    px(ctx, 54, 26, 6, 5, '#38bdf8');
+    px(ctx, 74, 18, 6, 64, '#bae6fd');
+  } else if (archetype === 'mage') {
+    px(ctx, 30, 44, 36, 34, '#6d28d9');
+    px(ctx, 26, 14, 44, 26, '#4c1d95');
+    px(ctx, 34, 28, 28, 12, '#090d16');
+    px(ctx, 39, 32, 4, 4, '#22d3ee');
+    px(ctx, 53, 32, 4, 4, '#22d3ee');
+    px(ctx, 72, 24, 5, 58, '#92400e');
+    px(ctx, 69, 14, 11, 11, '#c084fc');
+  } else if (archetype === 'archer') {
+    px(ctx, 32, 44, 32, 32, '#334155');
+    px(ctx, 34, 20, 28, 24, '#e2e8f0');
+    px(ctx, 39, 29, 5, 5, '#0f172a');
+    px(ctx, 52, 29, 5, 5, '#0f172a');
+    px(ctx, 68, 22, 6, 50, '#a16207');
+  } else {
+    // Skelett / Krieger / Boss-Variante
+    const body = isBoss ? '#7f1d1d' : '#475569';
+    const head = isBoss ? '#fecaca' : '#e2e8f0';
+    px(ctx, 30, 44, 36, 34, body);
+    px(ctx, 33, 20, 30, 24, head);
+    px(ctx, 38, 29, 5, 5, isBoss ? '#ef4444' : '#0f172a');
+    px(ctx, 53, 29, 5, 5, isBoss ? '#ef4444' : '#0f172a');
+    if (isBoss) {
+      px(ctx, 31, 12, 34, 8, '#eab308');
     }
-    const getTodayWeekdayIndex = (dateObj = new Date()) => (dateObj.getDay() + 6) % 7;
-    const getTodayDateKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-
-    function normalizeHabit(h) {
-      return {
-        id: h.id || Date.now(), emoji: h.emoji || '⭐', title: h.title || 'Gewohnheit', coins: h.coins || 30,
-        cooldownUntil: h.cooldownUntil || 0, weekKey: h.weekKey || getMondayWeekKey(),
-        weekDays: Array.isArray(h.weekDays) && h.weekDays.length === 7 ? h.weekDays : [false, false, false, false, false, false, false],
-        completedWeeks: typeof h.completedWeeks === 'number' ? h.completedWeeks : 0
-      };
-    }
-
-    function syncHabitWeekIfNeeded(h) {
-      const curWk = getMondayWeekKey();
-      if (h.weekKey !== curWk) {
-        if (Array.isArray(h.weekDays) && h.weekDays.every(Boolean)) h.completedWeeks = (h.completedWeeks || 0) + 1;
-        h.weekKey = curWk;
-        h.weekDays = [false, false, false, false, false, false, false];
-      }
-    }
-
-    function defaultState() {
-      const wk = getMondayWeekKey();
-      return {
-        lang: 'de', coins: 350, level: 1, xp: 0, streak: 0, streakAwardedTodayKey: '', chestPity: 0,
-        habits: [
-          { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false,false,false,false,false,false,false], completedWeeks: 0 },
-          { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false,false,false,false,false,false,false], completedWeeks: 0 },
-          { id: 3, emoji: '🧠', title: '15 Min. konzentriert lernen', coins: 45, cooldownUntil: 0, weekKey: wk, weekDays: [false,false,false,false,false,false,false], completedWeeks: 0 }
-        ],
-        lastDailyChestAt: 0, randomQuest: null, inventory: [], chestInventory: [],
-        discoveredArts: [], discoveredFusions: [], discoveredSecret: false,
-        equipped: { helm: null, chest: null, legs: null, boots: null, weapon: null, accessory: null },
-        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' },
-        maxDungeon: 1, selectedDungeon: 1, lastBattleOutcome: null
-      };
-    }
-
-    let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || defaultState();
-    state.habits = (state.habits || []).map(normalizeHabit);
-    state.habits.forEach(syncHabitWeekIfNeeded);
-
-    function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); renderAll(); }
-    const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.de[k] || k;
-    const rName = (rId) => getRarityMeta(rId)[state.lang];
-    const tplName = (tpl) => tpl[state.lang] || tpl.de;
-
-    let audioCtx = null;
-    function playHitSound(pitchFactor = 1.0) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(175 * pitchFactor, now);
-        osc.frequency.exponentialRampToValueAtTime(48 * pitchFactor, now + 0.13);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.14);
-      } catch (_) {}
-    }
-
-    let modalStack = [], activeBattleWindow = false, animationLocked = false;
-    function pushModal(title, bodyHTML, onAfterRender = null) { modalStack.push({ title, bodyHTML, onAfterRender }); renderTopModal(); }
-    function replaceTopModal(title, bodyHTML, onAfterRender = null) { if (!modalStack.length) modalStack.push({ title, bodyHTML, onAfterRender }); else modalStack[modalStack.length - 1] = { title, bodyHTML, onAfterRender }; renderTopModal(); }
-    function popModal() { if (animationLocked) return; modalStack.pop(); if (!modalStack.length) { activeBattleWindow = false; document.getElementById('modal-backdrop').classList.remove('open'); } else renderTopModal(); }
-    function handleCloseButton() { if (animationLocked || (activeBattleWindow && battleState.busy)) return; if (activeBattleWindow) { battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop').classList.remove('open'); renderAll(); return; } popModal(); }
-    function onBackdropClick(e) { if (e.target.id === 'modal-backdrop' && !activeBattleWindow && !animationLocked) popModal(); }
-    function renderTopModal() {
-      const top = modalStack[modalStack.length - 1]; if (!top) return;
-      document.getElementById('modal-title').textContent = top.title;
-      document.getElementById('modal-body').innerHTML = top.bodyHTML;
-      document.getElementById('modal-backdrop').classList.add('open');
-      if (typeof top.onAfterRender === 'function') requestAnimationFrame(() => top.onAfterRender());
-    }
-
-    const xpNeeded = (lvl) => Math.floor(100 * Math.pow(1.17, lvl - 1));
-    function grantXP(pts) {
-      if (state.level >= MAX_LEVEL) { state.level = MAX_LEVEL; state.xp = 0; return; }
-      state.xp += pts;
-      while (state.level < MAX_LEVEL && state.xp >= xpNeeded(state.level)) { state.xp -= xpNeeded(state.level); state.level++; }
-      if (state.level >= MAX_LEVEL) { state.level = MAX_LEVEL; state.xp = 0; }
-    }
-
-    function getActiveArmorSetBonus() {
-      const slots = ['helm', 'chest', 'legs', 'boots'];
-      const equippedSets = slots.map(sl => {
-        const it = state.inventory.find(i => i.uid === state.equipped[sl]);
-        return it ? it.setId : null;
-      });
-      if (equippedSets.some(x => !x)) return null;
-      const firstSet = equippedSets[0];
-      if (!equippedSets.every(x => x === firstSet)) return null;
-      const entry = Object.values(BOSS_SETS).find(s => s.id === firstSet);
-      return entry || null;
-    }
-
-    function computeStats() {
-      const streakMult = state.streak > 0 ? 1.10 : 1.0;
-      const baseHp = 100 + (state.level - 1) * 32;
-      let baseDef = 10 + (state.level - 1) * 5;
-      const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
-      if (eqWeapon && (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow')) baseDef += 5;
-      if (eqWeapon && eqWeapon.art === 'crossbow') baseDef += 8;
-
-      let baseStr = 16 + (state.level - 1) * 4;
-      let baseAgi = 10 + (state.level - 1) * 2;
-
-      Object.values(state.equipped).forEach(uid => {
-        if (!uid) return;
-        const item = state.inventory.find(i => i.uid === uid);
-        if (item) { baseStr += item.str; baseAgi += item.agi; }
-      });
-
-      const setBonus = getActiveArmorSetBonus();
-      if (setBonus) {
-        baseStr = Math.round(baseStr * 1.25);
-        baseDef = Math.round(baseDef * 1.25);
-      }
-
-      const hp = Math.max(20, Math.round(baseHp * streakMult));
-      const def = Math.max(0, Math.round(baseDef * streakMult));
-      const str = Math.max(2, Math.round(baseStr * streakMult));
-      const agi = Math.max(1, Math.round(baseAgi * streakMult));
-
-      const resistPct = Math.min(68, Math.round((def / (def + 135)) * 100));
-      const dodgePct = Math.min(24, Math.max(0, Math.round((Math.max(0, agi) / (Math.max(0, agi) + 195)) * 100)));
-      return { hp, def, resistPct, str, agi, dodgePct, streakBoostPct: state.streak > 0 ? 10 : 0, setBonus };
-    }
-
-    function rollChestRarityWithPity(chestDef) {
-      const w = [...(chestDef.weights10k || SHOP_CHESTS[0].weights10k)];
-      const hardPity = chestDef.hardPity || 16, softPity = chestDef.softPity || 8, minR = chestDef.pityMinRarity || 3;
-      if (state.chestPity + 1 >= hardPity) { for (let i = 0; i < minR; i++) w[i] = 0; }
-      else if (state.chestPity + 1 > softPity) {
-        const extra = (state.chestPity + 1 - softPity) * 650;
-        for (let i = 0; i < minR; i++) { const cut = Math.min(w[i], Math.round(extra / minR)); w[i] -= cut; w[minR] = (w[minR] || 0) + cut; }
-      }
-      const sum = w.reduce((a, b) => a + b, 0);
-      let r = Math.random() * sum, pickedIdx = 0;
-      for (let i = 0; i < w.length; i++) { if (r < w[i]) { pickedIdx = i; break; } r -= w[i]; }
-      const rarityId = pickedIdx === 10 ? 99 : pickedIdx;
-      state.chestPity = (rarityId === 99 || rarityId >= minR) ? 0 : state.chestPity + 1;
-      return rarityId;
-    }
-
-    function rollFromWeights(weights) {
-      const sum = weights.reduce((a, b) => a + b, 0);
-      let r = Math.random() * sum;
-      for (let i = 0; i < weights.length; i++) { if (r < weights[i]) return i; r -= weights[i]; }
-      return 0;
-    }
-
-    function markDiscovered(item) {
-      if (item.rarity === 99) state.discoveredSecret = true;
-      if (item.fusionId) { if (!state.discoveredFusions.includes(item.fusionId)) state.discoveredFusions.push(item.fusionId); }
-      else if (!state.discoveredArts.includes(item.art)) state.discoveredArts.push(item.art);
-    }
-
-    function generateItem(rarityId, slotsFilter = null) {
-      const rar = getRarityMeta(rarityId);
-      const pool = slotsFilter ? ITEM_TEMPLATES.filter(x => slotsFilter.includes(x.slot)) : ITEM_TEMPLATES;
-      const tpl = pool[Math.floor(Math.random() * pool.length)];
-      const scale = (v) => v === 0 ? 0 : (v > 0 ? Math.max(1, Math.round(v * rar.mult)) : Math.round(v * (1 + (rar.mult - 1) * 0.25)));
-      const item = {
-        uid: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-        slot: tpl.slot, type: tpl.type, art: tpl.art,
-        de: rar.isSecret ? `Geheimer ${tpl.de}` : tpl.de,
-        en: rar.isSecret ? `Secret ${tpl.en}` : tpl.en,
-        rarity: rar.id, str: scale(tpl.str), agi: scale(tpl.agi), sellPrice: rar.sell
-      };
-      markDiscovered(item);
-      return item;
-    }
-
-    function buildBossArmorPiece(floor, pieceMeta) {
-      const setCfg = BOSS_SETS[floor];
-      const world = getWorldForFloor(floor);
-      if (!setCfg || !world) return null;
-      const item = {
-        uid: 'bossSet_' + floor + '_' + pieceMeta.slot + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        slot: pieceMeta.slot,
-        type: `${setCfg.elemDe}-Set`,
-        art: pieceMeta.art,
-        setId: setCfg.id,
-        element: setCfg.elem,
-        de: `${pieceMeta.dePrefix} ${world.boss.de}`,
-        en: `${pieceMeta.enPrefix} ${world.boss.en}`,
-        rarity: setCfg.rarity,
-        str: setCfg.str,
-        agi: setCfg.agi,
-        sellPrice: setCfg.sell
-      };
-      markDiscovered(item);
-      return item;
-    }
-
-    function autoEquipBest() {
-      const slots = ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'];
-      const rRank = (rId) => (rId === 99 ? 10 : rId);
-      const score = (it) => (rRank(it.rarity) * 160) + it.str * 2 + it.agi + (it.setId ? 120 : 0);
-      slots.forEach(sl => {
-        const cand = state.inventory.filter(i => i.slot === sl);
-        if (!cand.length) return;
-        cand.sort((a, b) => score(b) - score(a));
-        state.equipped[sl] = cand[0].uid;
-      });
-      save();
-    }
-
-    function openCatalogModal(filter = 'all') {
-      const isFusionTab = filter === 'fusions';
-      const tabs = [
-        { k: 'all', label: state.lang === 'de' ? 'Alle' : 'All' },
-        { k: 'weapon', label: t('slotWeapon') },
-        { k: 'armor', label: state.lang === 'de' ? 'Rüstung' : 'Armor' },
-        { k: 'accessory', label: t('slotAcc') },
-        { k: 'fusions', label: state.lang === 'de' ? 'Fusionen' : 'Fusions' }
-      ];
-      const tabBar = `<div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px;">${tabs.map(tb => `<button class="btn btn-sm ${filter === tb.k ? '' : 'btn-ghost'}" onclick="openCatalogModal('${tb.k}')">${tb.label}</button>`).join('')}</div>`;
-      const canvasesToDraw = [];
-      let listHTML = '';
-      if (isFusionTab) {
-        listHTML = FUSION_RECIPES.map(rec => {
-          const found = state.discoveredFusions.includes(rec.id);
-          const cvId = 'cat-fus-' + rec.id;
-          canvasesToDraw.push({ id: cvId, art: rec.art, rarity: 5, type: rec.type, silhouette: !found });
-          return `<div class="habit-card" style="opacity:${found ? '1' : '0.8'};"><div class="habit-top-row"><div style="display:flex; align-items:center; gap:10px;"><canvas id="${cvId}" width="64" height="64" style="width:44px; height:44px; background:#0b1324; border-radius:8px;"></canvas><div><div class="habit-title">${found ? rec[state.lang] : '???'}</div><div style="font-size:0.7rem; color:var(--cyan);">${rec.aArt.toUpperCase()} + ${rec.bArt.toUpperCase()} → ${rec.type}</div></div></div><span>${found ? '✓' : '???'}</span></div></div>`;
-        }).join('');
-      } else {
-        const filtered = ITEM_TEMPLATES.filter(it => filter === 'all' ? true : (filter === 'armor' ? ['helm','chest','legs','boots'].includes(it.slot) : it.slot === filter));
-        listHTML = `<div class="inv-grid">` + filtered.map((tpl, i) => {
-          const found = state.discoveredArts.includes(tpl.art);
-          const cvId = `cat-art-${filter}-${i}`;
-          canvasesToDraw.push({ id: cvId, art: tpl.art, rarity: 2, type: tpl.type, silhouette: !found });
-          return `<div class="sq-item" style="border-color:${found ? 'var(--cyan)' : '#334155'};"><canvas id="${cvId}" width="64" height="64" style="width:42px; height:42px;"></canvas><span class="sq-type-tag" style="color:${found ? '#fff' : '#94a3b8'};">${found ? tplName(tpl) : '???'}</span></div>`;
-        }).join('') + `</div>`;
-      }
-      const drawFn = () => canvasesToDraw.forEach(c => drawItemPixelArt(c.id, c, c.silhouette));
-      if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('catalogBtn')) replaceTopModal(t('catalogBtn'), tabBar + listHTML, drawFn);
-      else pushModal(t('catalogBtn'), tabBar + listHTML, drawFn);
-    }
-
-    const findValidFusionRecipe = (w1, w2) => (!w1 || !w2 || w1.uid === w2.uid) ? null : FUSION_RECIPES.find(r => (r.aArt === w1.art && r.bArt === w2.art) || (r.aArt === w2.art && r.bArt === w1.art)) || null;
-    function openForgeModal() {
-      const weapons = state.inventory.filter(i => i.slot === 'weapon');
-      const opts = weapons.map(w => `<option value="${w.uid}">[${rName(w.rarity)}] ${tplName(w)} (${w.type}, ⚔️${w.str})</option>`).join('');
-      const html = `<label>Waffe 1</label><select id="forge-w1" onchange="refreshForgeValidation()">${opts || '<option value="">--</option>'}</select><label>Waffe 2</label><select id="forge-w2" onchange="refreshForgeValidation()">${opts || '<option value="">--</option>'}</select><div id="forge-status-msg" style="font-size:0.76rem; font-weight:700; margin-bottom:10px; color:#f87171;"></div><button class="btn btn-gold" style="width:100%;" id="btn-do-fusion" disabled onclick="executeWeaponFusion()">🔨 Verschmelzen</button>`;
-      pushModal(t('forgeBtn'), html, refreshForgeValidation);
-    }
-    function refreshForgeValidation() {
-      const u1 = document.getElementById('forge-w1')?.value, u2 = document.getElementById('forge-w2')?.value;
-      const msgEl = document.getElementById('forge-status-msg'), btn = document.getElementById('btn-do-fusion');
-      if (!msgEl || !btn) return;
-      const rec = findValidFusionRecipe(state.inventory.find(i => i.uid === u1), state.inventory.find(i => i.uid === u2));
-      msgEl.style.color = rec ? '#4ade80' : '#f87171';
-      msgEl.textContent = rec ? `✓ Ergibt: ${rec[state.lang]}` : '✕ Keine gültige Fusion.';
-      btn.disabled = !rec;
-    }
-    function executeWeaponFusion() {
-      const u1 = document.getElementById('forge-w1').value, u2 = document.getElementById('forge-w2').value;
-      const idx1 = state.inventory.findIndex(i => i.uid === u1), idx2 = state.inventory.findIndex(i => i.uid === u2);
-      if (idx1 === -1 || idx2 === -1 || idx1 === idx2) return;
-      const w1 = state.inventory[idx1], w2 = state.inventory[idx2], match = findValidFusionRecipe(w1, w2);
-      if (!match) return;
-      Object.keys(state.equipped).forEach(k => { if (state.equipped[k] === w1.uid || state.equipped[k] === w2.uid) state.equipped[k] = null; });
-      [idx1, idx2].sort((a, b) => b - a).forEach(i => state.inventory.splice(i, 1));
-      const r1 = w1.rarity === 99 ? 9 : w1.rarity, r2 = w2.rarity === 99 ? 9 : w2.rarity;
-      const outRarity = r1 === r2 ? Math.min(RARITIES.length - 1, r1 + (Math.random() < 0.1 ? 2 : 1)) : Math.min(RARITIES.length - 1, Math.round((r1 + r2) / 2));
-      const rar = getRarityMeta(outRarity);
-      const fused = { uid: 'u_' + Date.now(), slot: 'weapon', type: match.type, art: match.art, fusionId: match.id, de: match.de, en: match.en, rarity: outRarity, str: Math.max(w1.str, w2.str) + 18, agi: Math.round(match.agiBonus * rar.mult), sellPrice: rar.sell };
-      markDiscovered(fused); state.inventory.push(fused); save(); popModal(); showItemsRewardModal('🔨 Fusion!', [fused]);
-    }
-
-    function openAutoSellModal() {
-      const rankOf = (rId) => (rId === 99 ? 10 : rId);
-      const sellable = state.inventory.filter(it => !Object.values(state.equipped).includes(it.uid)).sort((a, b) => rankOf(a.rarity) - rankOf(b.rarity));
-      if (!sellable.length) { pushModal('Auto-Sell', '<div style="text-align:center; color:var(--muted); padding:16px;">Keine Items zum Verkaufen.</div>'); return; }
-      const rows = sellable.map(it => `<label style="display:flex; align-items:center; justify-content:space-between; background:#070c18; border:1px solid var(--border); border-radius:10px; padding:9px 11px; margin-bottom:7px;"><span style="display:flex; align-items:center; gap:8px;"><input type="checkbox" class="autosell-chk" data-uid="${it.uid}" data-price="${it.sellPrice}" checked onchange="updateAutoSellSum()" style="width:auto; margin:0;" /><strong style="color:${getRarityMeta(it.rarity).hex};">${tplName(it)}</strong></span><span style="color:var(--gold); font-weight:800;">+${it.sellPrice} 🪙</span></label>`).join('');
-      pushModal('Auto-Sell', `<div style="max-height:280px; overflow-y:auto;">${rows}</div><div style="display:flex; justify-content:space-between; margin-top:10px; font-weight:800;"><span>Gesamt:</span><span style="color:var(--gold);" id="autosell-total">0 🪙</span></div><button class="btn btn-gold" style="width:100%; margin-top:10px;" onclick="confirmAutoSell()">✅ Verkaufen</button>`, updateAutoSellSum);
-    }
-    function updateAutoSellSum() { let sum = 0; document.querySelectorAll('.autosell-chk:checked').forEach(ch => sum += Number(ch.dataset.price) || 0); const el = document.getElementById('autosell-total'); if (el) el.textContent = `${sum} 🪙`; }
-    function confirmAutoSell() { const uids = []; let gain = 0; document.querySelectorAll('.autosell-chk:checked').forEach(ch => { uids.push(ch.dataset.uid); gain += Number(ch.dataset.price) || 0; }); if (!uids.length) return; state.inventory = state.inventory.filter(it => !uids.includes(it.uid)); state.coins += gain; save(); popModal(); openInventoryModal('all'); }
-
-    /* QUESTS & STREAK-FIX */
-    const formatRemainingHM = (ms) => { const mins = Math.max(1, Math.ceil(ms / 60000)); return `${Math.floor(mins / 60)}h ${mins % 60}m`; };
-    function evaluateFullHabitsStreak(now) {
-      if (!state.habits.length) return;
-      const allDone = state.habits.every(h => (h.cooldownUntil || 0) > now);
-      const todayKey = getTodayDateKey();
-      if (allDone && state.streakAwardedTodayKey !== todayKey) { state.streak += 1; state.streakAwardedTodayKey = todayKey; }
-    }
-
-    function renderQuests() {
-      const now = Date.now();
-      state.habits.forEach(syncHabitWeekIfNeeded);
-      drawChestPixelArt('daily-chest-cv', 'gold');
-      document.getElementById('lbl-streak-txt').textContent = t('streakLbl');
-      document.getElementById('streak-count').textContent = state.streak;
-      document.getElementById('streak-bonus-txt').textContent = state.streak > 0 ? '+10% All Stats aktiv' : '+0% All Stats';
-
-      const remaining = FIVE_HOURS_MS - (now - (state.lastDailyChestAt || 0));
-      const btn = document.getElementById('btn-daily-chest'), desc = document.getElementById('daily-chest-desc');
-      btn.disabled = remaining > 0;
-      btn.textContent = remaining <= 0 ? '🎁 Truhe öffnen' : `⏳ ${formatRemainingHM(remaining)}`;
-      desc.textContent = remaining <= 0 ? 'Bereit! Danach 5h Cooldown.' : `Nächste Öffnung in ${formatRemainingHM(remaining)}.`;
-
-      const dayNames = WEEKDAY_LABELS[state.lang] || WEEKDAY_LABELS.de;
-      const todayIdx = getTodayWeekdayIndex();
-      document.getElementById('habit-list').innerHTML = state.habits.map(h => {
-        const cdLeft = (h.cooldownUntil || 0) - now, onCd = cdLeft > 0;
-        const pal = WEEK_PALETTE[(h.completedWeeks || 0) % WEEK_PALETTE.length];
-        const weekCells = dayNames.map((dLbl, idx) => {
-          const filled = Boolean(h.weekDays && h.weekDays[idx]);
-          return `<div class="day-cell ${idx === todayIdx ? 'is-today' : ''}"><span class="day-lbl" style="${idx === todayIdx ? 'color:#fde047;' : ''}">${dLbl}</span><div class="day-box" style="${filled ? `background:${pal.bg}; border-color:${pal.border}; color:${pal.text};` : ''}">${filled ? '✓' : ''}</div></div>`;
-        }).join('');
-        return `<div class="habit-card ${onCd ? 'cooldown-active' : ''}"><div class="habit-top-row"><div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}><span class="habit-emoji">${h.emoji}</span><div><div class="habit-title">${h.title}</div><div class="habit-reward">+${h.coins} 🪙 • W${(h.completedWeeks || 0) + 1} (${pal.name})</div></div></div><div style="display:flex; gap:5px; align-items:center;">${onCd ? `<span class="habit-cd-badge">⏳ ${formatRemainingHM(cdLeft)}</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabitWithCooldown(${h.id})">✓</button>`}<button class="btn btn-ghost btn-sm" onclick="openHabitModal(${h.id})">✏️</button><button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">🗑️</button></div></div><div class="week-grid-table">${weekCells}</div></div>`;
-      }).join('');
-
-      const rqArea = document.getElementById('random-quest-area');
-      rqArea.innerHTML = !state.randomQuest
-        ? `<button class="btn" style="width:100%;" onclick="createRandomQuest()">${t('genQuest')}</button>`
-        : `<div class="habit-card" style="margin-bottom:0;"><div class="habit-top-row"><div class="habit-left"><span class="habit-emoji">${state.randomQuest.emoji}</span><div><div class="habit-title">${state.randomQuest[state.lang]}</div></div></div><button class="btn btn-gold btn-sm" onclick="claimRandomQuest()">✅</button></div></div>`;
-    }
-
-    function completeHabitWithCooldown(id) {
-      const h = state.habits.find(x => x.id === id); if (!h) return;
-      syncHabitWeekIfNeeded(h);
-      const now = Date.now(); if ((h.cooldownUntil || 0) > now) return;
-      h.cooldownUntil = now + TEN_HOURS_MS;
-      h.weekDays[getTodayWeekdayIndex()] = true;
-      if (h.weekDays.every(Boolean)) { h.completedWeeks = (h.completedWeeks || 0) + 1; h.weekDays = [false,false,false,false,false,false,false]; }
-      state.coins += h.coins; grantXP(Math.max(15, Math.round(h.coins * 0.75)));
-      evaluateFullHabitsStreak(now);
-      save();
-    }
-
-    function openHabitModal(editId = null) {
-      const h = editId ? state.habits.find(x => x.id === editId) : null;
-      pushModal(h ? 'Aufgabe bearbeiten' : 'Neue Aufgabe', `<label>Emoji</label><input id="h-emoji" value="${h ? h.emoji : '⚡'}" /><label>Name</label><input id="h-title" value="${h ? h.title : ''}" /><label>Coins</label><input id="h-coins" type="number" value="${h ? h.coins : 30}" /><button class="btn" style="width:100%;" onclick="saveHabit(${editId || 'null'})">💾 Speichern</button>`);
-    }
-    function saveHabit(editId) {
-      const emoji = document.getElementById('h-emoji').value.trim() || '⭐', title = document.getElementById('h-title').value.trim(), coins = Math.max(5, Number(document.getElementById('h-coins').value) || 25);
-      if (!title) return;
-      if (editId) { const h = state.habits.find(x => x.id === editId); if (h) { h.emoji = emoji; h.title = title; h.coins = coins; } }
-      else state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, coins }));
-      popModal(); save();
-    }
-    function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); save(); }
-    function createRandomQuest() { state.randomQuest = { ...RANDOM_QUESTS[Math.floor(Math.random() * RANDOM_QUESTS.length)] }; save(); }
-    function claimRandomQuest() { if (!state.randomQuest) return; state.randomQuest = null; grantXP(25); const it = generateItem(1 + rollFromWeights([60, 25, 11, 3.5, 0.5])); state.inventory.push(it); save(); showItemsRewardModal('🎲 Quest-Belohnung', [it]); }
-
-    /* REWARD MODAL MIT GLITZER- & HÜPF-ANIMATION */
-    function showItemsRewardModal(title, items, onDone = null) {
-      const html = items.map(it => {
-        const rar = getRarityMeta(it.rarity);
-        const glowPx = it.rarity === 99 ? 28 : (10 + rar.id * 2.2);
-        return `<div class="loot-celebrate" style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${rar.hex}; box-shadow:0 0 ${glowPx}px ${rar.hex}; border-radius:12px; padding:12px; margin-bottom:10px;"><canvas id="rew-cv-${it.uid}" width="64" height="64" style="width:52px; height:52px;"></canvas><div><div style="font-weight:900; color:${rar.hex};">✨ ${tplName(it)}</div><div style="font-size:0.74rem; color:var(--muted);">${rName(it.rarity)} • ${it.type}</div><div style="font-size:0.74rem; margin-top:2px;">⚔️ +${it.str} | 💨 ${it.agi >= 0 ? '+' + it.agi : it.agi} • 🪙 ${it.sellPrice}</div></div></div>`;
-      }).join('') + `<button class="btn" style="width:100%;" id="btn-reward-ok">OK</button>`;
-      pushModal(title, html, () => {
-        items.forEach(it => drawItemPixelArt('rew-cv-' + it.uid, it));
-        document.getElementById('btn-reward-ok').onclick = () => { popModal(); if (typeof onDone === 'function') onDone(); };
-      });
-    }
-
-    function openChestInventoryModal() {
-      const list = state.chestInventory || [];
-      const body = !list.length ? '<div style="text-align:center; color:var(--muted); padding:18px;">Noch keine Boss-Truhen im Inventar.</div>' : list.map((ch, idx) => `<div class="habit-card"><div class="habit-top-row"><div style="display:flex; align-items:center; gap:10px;"><canvas id="cinv-cv-${idx}" width="64" height="64" style="width:44px; height:44px;"></canvas><div><div class="habit-title">${ch[state.lang]}</div><div style="font-size:0.7rem; color:var(--gold);">Ebene ${ch.floor || '?'}</div></div></div><button class="btn btn-gold btn-sm" onclick="openOwnedChestTapWindow(${idx})">Öffnen</button></div></div>`).join('');
-      pushModal(`${t('chestInvBtn')} (${list.length})`, body, () => list.forEach((ch, idx) => drawChestPixelArt('cinv-cv-' + idx, ch.chestArt || 'diamond')));
-    }
-    function openOwnedChestTapWindow(idx) { const ch = state.chestInventory[idx]; if (!ch) return; openChestTapStep(SHOP_CHESTS.find(x => x.id === ch.chestId) || SHOP_CHESTS[2], () => { state.chestInventory.splice(idx, 1); save(); }); }
-    function startDailyChestTapFlow() { if (Date.now() - (state.lastDailyChestAt || 0) < FIVE_HOURS_MS) return; openChestTapStep(SHOP_CHESTS[2], () => { state.lastDailyChestAt = Date.now(); save(); }); }
-
-    function openChestTapStep(chestDef, onClaimCommit) {
-      const html = `<div style="text-align:center; padding:8px 0;"><div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">Pity: ${state.chestPity}/${chestDef.hardPity} • 0.1% Geheimnis</div><div id="tap-chest-box" onclick="triggerChestUnboxing('${chestDef.id}')" style="cursor:pointer; margin:16px auto; display:inline-block; padding:12px; border-radius:16px; background:#070c18; border:2px dashed var(--gold);"><canvas id="tap-chest-cv" width="96" height="96" class="idle-bob" style="width:92px; height:92px; display:block; margin:0 auto;"></canvas><div style="margin-top:8px; font-weight:900; color:var(--gold);">Tippe!</div></div></div>`;
-      window._pendingChestDef = chestDef; window._pendingChestCommit = onClaimCommit;
-      pushModal(chestDef[state.lang], html, () => drawChestPixelArt('tap-chest-cv', chestDef.chestArt));
-    }
-
-    async function triggerChestUnboxing(chestId) {
-      if (animationLocked) return;
-      const chestDef = window._pendingChestDef || SHOP_CHESTS[0], commitFn = window._pendingChestCommit;
-      animationLocked = true;
-      const wonItem = generateItem(rollChestRarityWithPity(chestDef));
-      const stripItems = Array.from({ length: 34 }, (_, i) => i === 26 ? wonItem : generateItem(rollFromWeights(chestDef.weights10k.slice(0, 10))));
-      const html = `<div style="text-align:center;"><div class="cs2-roller-viewport" id="cs2-vp"><div class="cs2-marker-line"></div><div class="cs2-strip" id="cs2-strip">${stripItems.map((it, idx) => `<div class="cs2-card" id="cs2-card-${idx}" style="border-color:${getRarityMeta(it.rarity).hex};"><canvas id="cs2-cv-${idx}" width="64" height="64" style="width:48px; height:48px;"></canvas><span style="font-size:0.58rem; color:${getRarityMeta(it.rarity).hex}; font-weight:800; white-space:nowrap; overflow:hidden; max-width:95%;">${tplName(it)}</span></div>`).join('')}</div></div><div id="cs2-won-banner" style="min-height:68px; margin-top:10px;"></div></div>`;
-      replaceTopModal(chestDef[state.lang], html, () => stripItems.forEach((it, idx) => drawItemPixelArt('cs2-cv-' + idx, it)));
-      await waitMs(60);
-      const vp = document.getElementById('cs2-vp'), strip = document.getElementById('cs2-strip'), winCard = document.getElementById('cs2-card-26');
-      if (vp && strip && winCard) {
-        const x = (vp.getBoundingClientRect().left + vp.getBoundingClientRect().width / 2) - (winCard.getBoundingClientRect().left + winCard.getBoundingClientRect().width / 2);
-        strip.style.transition = 'transform 3.3s cubic-bezier(0.08, 0.85, 0.16, 1)';
-        strip.style.transform = `translateX(${x}px)`;
-      }
-      await waitMs(3400);
-      state.inventory.push(wonItem);
-      if (typeof commitFn === 'function') commitFn(); else save();
-      const rar = getRarityMeta(wonItem.rarity), glowPx = wonItem.rarity === 99 ? 28 : (10 + rar.id * 2.2);
-      const banner = document.getElementById('cs2-won-banner');
-      if (banner) {
-        banner.innerHTML = `<div class="loot-celebrate" style="display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:12px; border:2px solid ${rar.hex}; box-shadow:0 0 ${glowPx}px ${rar.hex}; color:${rar.hex}; font-weight:900;">✨ ${tplName(wonItem)} (${rName(wonItem.rarity)})</div><button class="btn" style="width:100%; margin-top:10px;" onclick="animationLocked=false; popModal();">OK</button>`;
-      }
-      animationLocked = false;
-    }
-
-    function openShopModal() {
-      const chestsHTML = SHOP_CHESTS.map(c => `<div class="habit-card"><div class="habit-top-row"><div style="display:flex; align-items:center; gap:9px; flex:1;"><canvas id="shop-ch-cv-${c.id}" width="64" height="64" style="width:42px; height:42px;"></canvas><div><strong>${c[state.lang]}</strong><div style="font-size:0.7rem; color:var(--muted);">Pity ${state.chestPity}/${c.hardPity} • 0.1% Secret</div></div></div><button class="btn btn-gold btn-sm" ${state.coins < c.price ? 'disabled' : ''} onclick="buyShopChest('${c.id}')">${c.price} 🪙</button></div></div>`).join('');
-      const body = `<div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px;">${t('chestsTitle')}</div>${chestsHTML}<div style="font-size:0.78rem; font-weight:800; color:var(--gold); margin:12px 0 6px;">${t('luckySpinTitle')}</div><div style="background:#070c18; border:1px solid var(--gold); border-radius:14px; padding:12px; text-align:center;"><canvas id="pixel-wheel-cv" width="160" height="160" style="width:148px; height:148px; margin:0 auto; display:block;"></canvas><div id="spin-result-txt" style="font-size:0.84rem; font-weight:800; margin:8px 0; color:var(--cyan);">Bereit!</div><button class="btn btn-gold" style="width:100%;" id="btn-spin-wheel" ${state.coins < 650 ? 'disabled' : ''} onclick="runPixelWheelSpin()">${t('spinCost')}</button></div>`;
-      pushModal(t('shopBtn'), body, () => { SHOP_CHESTS.forEach(c => drawChestPixelArt('shop-ch-cv-' + c.id, c.chestArt)); drawPixelWheelCanvas(currentWheelAngle); });
-    }
-    function buyShopChest(id) { if (animationLocked) return; const c = SHOP_CHESTS.find(x => x.id === id); if (!c || state.coins < c.price) return; state.coins -= c.price; document.getElementById('coin-count').textContent = state.coins; openChestTapStep(c, () => save()); }
-
-    let currentWheelAngle = 0;
-    function drawPixelWheelCanvas(angleRad) {
-      const cv = document.getElementById('pixel-wheel-cv'); if (!cv) return;
-      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-      const cx = 80, cy = 84, radius = 54, segs = SPIN_REWARDS.length, step = (Math.PI * 2) / segs;
-      for (let i = 0; i < segs; i++) {
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, angleRad + i * step, angleRad + (i + 1) * step); ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#fef3c7'; ctx.fill(); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.stroke();
-      }
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#fde047'; ctx.fillRect(cx - 6, 14, 12, 16);
-    }
-    async function runPixelWheelSpin() {
-      if (animationLocked || state.coins < 650) return; animationLocked = true; state.coins -= 650; document.getElementById('coin-count').textContent = state.coins;
-      const winIdx = rollFromWeights(SPIN_REWARDS.map(x => x.weight)), prize = SPIN_REWARDS[winIdx];
-      const segAngle = (Math.PI * 2) / SPIN_REWARDS.length, desired = (-Math.PI / 2) - (winIdx * segAngle + segAngle / 2);
-      const start = currentWheelAngle, end = start + Math.PI * 2 * 6 + (((desired - start) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2));
-      const t0 = performance.now();
-      await new Promise(res => { const f = (now) => { const p = Math.min(1, (now - t0) / 3400); currentWheelAngle = start + (end - start) * (1 - Math.pow(1 - p, 4)); drawPixelWheelCanvas(currentWheelAngle); if (p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
-      animationLocked = false;
-      if (prize.type === 'coins') { state.coins += prize.amount; save(); document.getElementById('spin-result-txt').textContent = `🎉 +${prize.amount} Coins!`; }
-      else { const it = generateItem(Math.random() < 0.001 ? 99 : prize.rarity); state.inventory.push(it); save(); showItemsRewardModal('🎡 Glücksrad', [it]); }
-    }
-
-    function openInventoryModal(filterSlot = 'all') {
-      const rankOf = (rId) => (rId === 99 ? 10 : rId);
-      const sorted = [...(filterSlot === 'all' ? state.inventory : state.inventory.filter(i => i.slot === filterSlot))].sort((a, b) => rankOf(b.rarity) - rankOf(a.rarity));
-      const slots = ['all', 'helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'];
-      const top = `<div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;"><div style="display:flex; gap:6px; overflow-x:auto; flex:1;">${slots.map(s => `<button class="btn btn-sm ${filterSlot === s ? '' : 'btn-ghost'}" onclick="openInventoryModal('${s}')">${s === 'all' ? 'Alle' : t('slot' + s.charAt(0).toUpperCase() + s.slice(1))}</button>`).join('')}</div><button class="btn btn-gold btn-sm" onclick="openAutoSellModal()">🪙 Auto-Sell</button></div>`;
-      const grid = !sorted.length ? '<div style="text-align:center; color:var(--muted); padding:20px;">Keine Items.</div>' : `<div class="inv-grid">${sorted.map(it => `<div class="sq-item ${getRarityMeta(it.rarity).cls}" onclick="openItemDetailModal('${it.uid}')">${state.equipped[it.slot] === it.uid ? '<span class="sq-eq-tag">EQ</span>' : ''}<canvas id="sq-cv-${it.uid}" width="64" height="64" style="width:46px; height:46px;"></canvas><span class="sq-type-tag">${it.type}</span></div>`).join('')}</div>`;
-      const drawFn = () => sorted.forEach(it => drawItemPixelArt('sq-cv-' + it.uid, it));
-      if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('invBtn')) replaceTopModal(t('invBtn'), top + grid, drawFn); else pushModal(t('invBtn'), top + grid, drawFn);
-    }
-    function openItemDetailModal(uid) {
-      const it = state.inventory.find(i => i.uid === uid); if (!it) return;
-      const rar = getRarityMeta(it.rarity), isEq = state.equipped[it.slot] === uid;
-      pushModal('Item-Details', `<div style="text-align:center; margin-bottom:12px;"><canvas id="det-cv-${it.uid}" width="96" height="96" style="width:80px; height:80px; background:#070c18; border:2px solid ${rar.hex}; border-radius:14px;"></canvas><div style="font-size:1.05rem; font-weight:900; color:${rar.hex}; margin-top:8px;">${tplName(it)}</div><div style="font-size:0.78rem; color:var(--muted);">${rName(it.rarity)} • ${it.type}</div></div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.84rem;">⚔️ +${it.str} | 💨 ${it.agi >= 0 ? '+' + it.agi : it.agi} | 🪙 Verkauf: ${it.sellPrice}</div><div style="display:flex; gap:8px;"><button class="btn" style="flex:1;" onclick="equipFromDetail('${it.uid}')">${isEq ? 'Ablegen' : 'Ausrüsten'}</button>${!isEq ? `<button class="btn btn-gold" onclick="sellFromDetail('${it.uid}')">Verkaufen (+${it.sellPrice})</button>` : ''}</div>`, () => drawItemPixelArt('det-cv-' + it.uid, it));
-    }
-    function equipFromDetail(uid) { const it = state.inventory.find(i => i.uid === uid); if (!it) return; state.equipped[it.slot] = state.equipped[it.slot] === uid ? null : uid; save(); popModal(); openInventoryModal('all'); }
-    function sellFromDetail(uid) { const idx = state.inventory.findIndex(i => i.uid === uid); if (idx === -1 || state.equipped[state.inventory[idx].slot] === uid) return; state.coins += state.inventory[idx].sellPrice; state.inventory.splice(idx, 1); save(); popModal(); openInventoryModal('all'); }
-
-    function openAppearanceModal() {
-      pushModal(t('appearanceTitle'), `<label>Haarfarbe</label><select id="app-hair"><option value="#92400e">Braun</option><option value="#0f172a">Schwarz</option><option value="#e2e8f0">Silber</option><option value="#dc2626">Rot</option></select><label>Kleidung</label><select id="app-outfit"><option value="#1e293b">Schatten-Blau</option><option value="#7f1d1d">Karmesin</option><option value="#14532d">Smaragd</option></select><label>Akzent</label><select id="app-trim"><option value="#38bdf8">Cyan</option><option value="#fbbf24">Gold</option><option value="#ec4899">Pink</option></select><button class="btn" style="width:100%;" onclick="saveAppearance()">💾 Speichern</button>`);
-    }
-    function saveAppearance() { state.appearance = { hair: document.getElementById('app-hair').value, outfit: document.getElementById('app-outfit').value, trim: document.getElementById('app-trim').value }; save(); popModal(); }
-    function openSettingsModal() {
-      pushModal(t('settingsTitle'), `<label>${t('langLabel')}</label><select id="cfg-lang" onchange="state.lang=this.value; save();"><option value="de" ${state.lang==='de'?'selected':''}>Deutsch</option><option value="en" ${state.lang==='en'?'selected':''}>English</option></select><div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px;"><div style="font-weight:800; color:#fca5a5;">${t('resetTitle')}</div><div style="font-size:0.76rem; color:var(--muted); margin:4px 0 10px;">${t('resetDesc')}</div><button class="btn btn-red" style="width:100%;" onclick="resetProgressKeepHabits()">${t('resetBtn')}</button></div>`);
-    }
-    function resetProgressKeepHabits() { const h = state.habits.map(x => normalizeHabit({ ...x, cooldownUntil: 0 })); const lang = state.lang, app = { ...state.appearance }; state = defaultState(); state.lang = lang; state.appearance = app; state.habits = h; state.coins = 0; save(); popModal(); }
-
-    /* DUNGEONS 1–120 (BALANCED) + BOSS INTRO + ELEMENT-EFFEKT + SET-DROPS */
-    const getWorldForFloor = (floor) => DUNGEON_WORLDS.find(w => floor >= w.min && floor <= w.max) || DUNGEON_WORLDS[0];
-    function getEncounterList(floor) {
-      const world = getWorldForFloor(floor), unit = ((floor - 1) % 10) + 1;
-      // Ausgewogene Skalierung bis 120: Mythisch/Prunkvoll kommt gut durch 40+, Monarchen-Sets für 111–120
-      const scale = Math.pow(1.066, floor - 1) * (floor > 100 ? Math.pow(1.09, floor - 100) : 1);
-      const count = unit === 10 ? 1 : (unit >= 4 && unit <= 8 ? 2 : (unit === 9 ? 3 : 1));
-      const enemies = [];
-      for (let i = 0; i < count; i++) {
-        if (unit === 10) {
-          const maxHp = Math.round(165 * scale);
-          enemies.push({ name: world.boss[state.lang], kind: 'boss', maxHp, hp: maxHp, atk: Math.round(20 * scale), coinDrop: Math.round(60 + floor * 1.2), xpDrop: Math.round(75 * scale) });
-        } else {
-          const mob = world.mobs[(floor + i) % world.mobs.length];
-          const maxHp = Math.round(88 * scale);
-          enemies.push({ name: `${mob[state.lang]} #${i + 1}`, kind: mob.kind, maxHp, hp: maxHp, atk: Math.round(13 * scale), coinDrop: Math.round(18 + floor * 0.7), xpDrop: Math.round(30 * scale) });
-        }
-      }
-      return { world, unit, isBoss: unit === 10, enemies };
-    }
-
-    function renderDungeonPath() {
-      const pathEl = document.getElementById('dungeon-path');
-      document.getElementById('dungeon-progress-txt').textContent = `Frei: ${state.maxDungeon}/${MAX_FLOOR}`;
-      let html = '';
-      for (let f = 1; f <= MAX_FLOOR; f++) {
-        const w = getWorldForFloor(f), isBoss = f % 10 === 0, unlocked = f <= state.maxDungeon, cleared = f < state.maxDungeon, isCur = f === state.selectedDungeon;
-        html += `<div class="path-node-row"><div class="path-node ${unlocked ? 'unlocked' : 'locked'} ${cleared ? 'cleared' : ''} ${isCur ? 'current' : ''} ${isBoss ? 'boss-node' : ''}" onclick="selectFloor(${f})"><div style="font-size:1.1rem;">${!unlocked ? '🔒' : (cleared ? '✅' : (isBoss ? '👑' : '⚔️'))}</div><div><div style="font-weight:900; font-size:0.84rem; color:${isBoss ? '#fca5a5' : '#fff'};">Ebene ${f} ${isBoss ? 'BOSS' : ''}</div><div style="font-size:0.66rem; color:${w.color};">${w[state.lang]}</div></div></div></div>`;
-      }
-      pathEl.innerHTML = html;
-      renderSelectedFloorSummary();
-    }
-    function selectFloor(f) { if (f > state.maxDungeon || battleState.busy) return; state.selectedDungeon = f; state.lastBattleOutcome = null; renderDungeonPath(); }
-
-    function renderSelectedFloorSummary() {
-      const enc = getEncounterList(state.selectedDungeon), firstE = enc.enemies[0], setCfg = BOSS_SETS[state.selectedDungeon];
-      document.getElementById('sel-floor-title').textContent = `Ebene ${state.selectedDungeon} • ${enc.world[state.lang]}`;
-      document.getElementById('sel-floor-count').textContent = `Gegner: ${enc.enemies.length}`;
-      document.getElementById('sel-floor-info').textContent = `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk}${enc.isBoss && setCfg ? ` • 👑 ${setCfg.elemDe}-Set + Truhe` : ''}`;
-      const postBox = document.getElementById('post-battle-choice');
-      if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
-        postBox.style.display = 'block';
-        postBox.innerHTML = state.lastBattleOutcome.won && state.selectedDungeon < MAX_FLOOR
-          ? `<button class="btn btn-green" style="width:100%;" onclick="state.selectedDungeon++; state.lastBattleOutcome=null; save();">➡️ Weiter (Ebene ${state.selectedDungeon + 1})</button>`
-          : (!state.lastBattleOutcome.won ? `<button class="btn btn-ghost" style="width:100%;" onclick="state.lastBattleOutcome=null; renderSelectedFloorSummary();">↩️ Rückzug</button>` : '');
-      } else postBox.style.display = 'none';
-    }
-
-    let battleState = { active: false, busy: false, floor: 1, world: null, isBoss: false, enemies: [], waveIdx: 0, playerHp: 100, playerMaxHp: 100 };
-
-    function openBattleWindow() {
-      if (battleState.busy) return;
-      const stats = computeStats(), enc = getEncounterList(state.selectedDungeon);
-      battleState = { active: true, busy: false, floor: state.selectedDungeon, world: enc.world, isBoss: enc.isBoss, enemies: enc.enemies, waveIdx: 0, playerHp: stats.hp, playerMaxHp: stats.hp };
-      const setCfg = BOSS_SETS[battleState.floor];
-
-      const modalHTML = `
-        <div class="battle-stage-box" id="arena-camera-box">
-          <div class="boss-intro-banner" id="boss-intro-banner">
-            <div style="font-size:0.68rem; letter-spacing:2px; color:#fde047; font-weight:900;">BOSS BEGEGNUNG</div>
-            <div id="boss-intro-name" style="font-size:1.08rem; font-weight:900; color:#fff;"></div>
-            <div id="boss-intro-elem" style="font-size:0.74rem; color:#f3e8ff; font-weight:700;"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">
-            <span id="mw-wave-txt">1 / ${enc.enemies.length}</span>
-            <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
-          </div>
-          <div class="fighters-stage">
-            <div class="fighter-unit" id="unit-enemy">
-              <div class="sprite-frame" id="frame-enemy"><canvas id="mw-enemy-cv" width="96" height="96" class="idle-bob" style="width:96px; height:96px;"></canvas></div>
-              <div id="mw-enemy-name" style="font-weight:800; font-size:0.8rem; color:#fca5a5;"></div>
-              <div class="hp-bar-stack"><div class="hp-trail" id="mw-enemy-trail" style="width:100%;"></div><div class="hp-current enemy" id="mw-enemy-hp-bar" style="width:100%;"></div></div>
-              <div class="hp-text" id="mw-enemy-hp-txt"></div>
-            </div>
-            <div style="font-weight:900; color:var(--cyan); align-self:center;">VS</div>
-            <div class="fighter-unit" id="unit-player">
-              <div class="sprite-frame" id="frame-player"><canvas id="mw-player-cv" width="112" height="128" class="idle-bob" style="width:92px; height:110px;"></canvas></div>
-              <div style="font-weight:800; font-size:0.8rem; color:var(--cyan);">${t('you')} (Lv.${state.level})</div>
-              <div class="hp-bar-stack"><div class="hp-trail" id="mw-player-trail" style="width:100%;"></div><div class="hp-current" id="mw-player-hp-bar" style="width:100%;"></div></div>
-              <div class="hp-text" id="mw-player-hp-txt"></div>
-            </div>
-          </div>
-          <button class="btn btn-red" style="width:100%;" id="mw-btn-strike" onclick="mwExecuteExchangeRound()">⚔️ Schlagabtausch ausführen</button>
-          <div class="battle-log" id="mw-battle-log"></div>
-        </div>`;
-
-      activeBattleWindow = true;
-      pushModal(`Ebene ${battleState.floor} • ${battleState.world[state.lang]}`, modalHTML, async () => {
-        drawHeroPixelArt('mw-player-cv');
-        updatePlayerHPVisuals();
-        mwSetupWave(0);
-        if (battleState.isBoss) {
-          const banner = document.getElementById('boss-intro-banner');
-          document.getElementById('boss-intro-name').textContent = battleState.enemies[0].name;
-          document.getElementById('boss-intro-elem').textContent = setCfg ? `Element: ${setCfg.elemDe}` : 'BOSS';
-          banner.classList.add('show');
-          await waitMs(1300);
-          banner.classList.remove('show');
-        }
-      });
-    }
-
-    const mwAppendLog = (msg) => { const l = document.getElementById('mw-battle-log'); if (l) { l.innerHTML += `<div>${msg}</div>`; l.scrollTop = l.scrollHeight; } };
-    function mwSetupWave(idx) {
-      battleState.waveIdx = idx; const e = battleState.enemies[idx];
-      document.getElementById('mw-wave-txt').textContent = `${idx + 1} / ${battleState.enemies.length}`;
-      document.getElementById('mw-enemy-name').textContent = e.name;
-      drawEnemyPixelArt('mw-enemy-cv', battleState.world, e.kind);
-      updateEnemyHPVisuals(e);
-      const btn = document.getElementById('mw-btn-strike'); if (btn) btn.disabled = battleState.busy;
-      mwAppendLog(`<span style="color:var(--cyan);">⚔️ ${e.name}</span>`);
-    }
-    function updateEnemyHPVisuals(enemy) { const pct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100)); document.getElementById('mw-enemy-hp-bar').style.width = pct + '%'; document.getElementById('mw-enemy-hp-txt').textContent = `${enemy.hp} / ${enemy.maxHp} HP`; setTimeout(() => { const tr = document.getElementById('mw-enemy-trail'); if (tr) tr.style.width = pct + '%'; }, 250); }
-    function updatePlayerHPVisuals() { const pct = Math.max(0, Math.min(100, (battleState.playerHp / battleState.playerMaxHp) * 100)); document.getElementById('mw-player-hp-bar').style.width = pct + '%'; document.getElementById('mw-player-hp-txt').textContent = `${battleState.playerHp} / ${battleState.playerMaxHp} HP`; setTimeout(() => { const tr = document.getElementById('mw-player-trail'); if (tr) tr.style.width = pct + '%'; }, 250); }
-
-    function spawnImpactSparks(frameId, color = '#fde047') {
-      const frame = document.getElementById(frameId); if (!frame) return;
-      for (let i = 0; i < 7; i++) {
-        const dot = document.createElement('span'); dot.className = 'spark-dot';
-        dot.style.width = dot.style.height = (4 + Math.floor(Math.random() * 4)) + 'px';
-        dot.style.background = color; dot.style.boxShadow = `0 0 6px ${color}`;
-        dot.style.left = '50%'; dot.style.top = '45%'; frame.appendChild(dot);
-        const ang = (Math.PI * 2 * i) / 7, dist = 24 + Math.random() * 18;
-        requestAnimationFrame(() => { dot.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist}px) scale(0.2)`; dot.style.opacity = '0'; });
-        setTimeout(() => dot.remove(), 290);
-      }
-    }
-    function spawnFloatingDamage(frameId, labelText, tier = 'normal', color = '') {
-      const frame = document.getElementById(frameId); if (!frame) return;
-      const pop = document.createElement('div'); pop.className = `floating-dmg dmg-${tier}`; pop.textContent = labelText;
-      if (color) pop.style.color = color;
-      frame.appendChild(pop); setTimeout(() => pop.remove(), 660);
-    }
-
-    async function runDodgeAnimation(side) {
-      const unitEl = document.getElementById('unit-' + side), canvasEl = document.getElementById(side === 'player' ? 'mw-player-cv' : 'mw-enemy-cv');
-      spawnFloatingDamage('frame-' + side, 'AUSGEWICHEN!', 'dodge');
-      if (canvasEl) canvasEl.classList.add('dodge-ghost');
-      if (unitEl) unitEl.style.transform = `translateX(${side === 'player' ? 30 : -30}px) translateY(-6px)`;
-      await waitMs(180);
-      if (canvasEl) canvasEl.classList.remove('dodge-ghost');
-      if (unitEl) unitEl.style.transform = 'translateX(0px)';
-      await waitMs(110);
-    }
-
-    function shakeCamera120ms() { const cam = document.getElementById('arena-camera-box'); if (!cam) return; ['translateX(-5px)','translateX(5px)','translateX(-4px)','translateX(0px)'].forEach((tr, i) => setTimeout(() => { cam.style.transform = tr; }, i * 30)); }
-
-    async function runFourBeatAttack(attackerSide, defenderSide, dmgAmount, tier, pitchFactor) {
-      const atkEl = document.getElementById('unit-' + attackerSide), defEl = document.getElementById('unit-' + defenderSide), defCanvas = document.getElementById(defenderSide === 'enemy' ? 'mw-enemy-cv' : 'mw-player-cv');
-      const dirSign = attackerSide === 'player' ? -1 : 1;
-      if (atkEl) atkEl.style.transform = `translateX(${dirSign * 14}px)`; await waitMs(120);
-      if (atkEl) atkEl.style.transform = `translateX(${-dirSign * 28}px)`; await waitMs(100);
-      if (defCanvas) defCanvas.classList.add('hit-flash-white');
-      spawnImpactSparks('frame-' + defenderSide); spawnFloatingDamage('frame-' + defenderSide, `-${dmgAmount}`, tier);
-      playHitSound(pitchFactor); shakeCamera120ms(); await waitMs(70);
-      if (defCanvas) defCanvas.classList.remove('hit-flash-white');
-      if (atkEl) atkEl.style.transform = 'translateX(0px)';
-      if (defEl) defEl.style.transform = `translateX(${-dirSign * 9}px)`; await waitMs(90);
-      if (defEl) defEl.style.transform = 'translateX(0px)'; await waitMs(90);
-    }
-
-    async function animateKnockoutSlideOff(side) {
-      const unitEl = document.getElementById('unit-' + side); if (!unitEl) return;
-      for (let i = 0; i < 3; i++) { unitEl.style.opacity = '0.15'; await waitMs(80); unitEl.style.opacity = '1'; await waitMs(80); }
-      unitEl.style.transform = 'translateY(80px)'; unitEl.style.opacity = '0'; await waitMs(220);
-    }
-    const waitMs = (ms) => new Promise(res => setTimeout(res, ms));
-
-    async function applySetElementEffect(enemy, playerDmg) {
-      const setBonus = computeStats().setBonus;
-      if (!setBonus || enemy.hp <= 0) return;
-      const enemyCanvas = document.getElementById('mw-enemy-cv');
-      const elemDmg = Math.max(1, Math.round(playerDmg * (setBonus.elem === 'poison' ? 0.10 : 0.16)));
-      enemy.hp = Math.max(0, enemy.hp - elemDmg);
-      updateEnemyHPVisuals(enemy);
-
-      if (setBonus.elem === 'poison') {
-        enemyCanvas?.classList.add('status-poison');
-        spawnImpactSparks('frame-enemy', '#22c55e');
-        spawnFloatingDamage('frame-enemy', `☠️ -${elemDmg}`, 'elem', '#4ade80');
-        mwAppendLog(`🟢 Gift-Second-Hit: <b>${elemDmg}</b> DMG!`);
-      } else if (setBonus.elem === 'fire') {
-        enemyCanvas?.classList.add('status-burn');
-        spawnImpactSparks('frame-enemy', '#f97316');
-        spawnFloatingDamage('frame-enemy', `🔥 -${elemDmg}`, 'elem', '#fb923c');
-        mwAppendLog(`🔥 Verbrennung: <b>${elemDmg}</b> DMG!`);
-      } else if (setBonus.elem === 'ice') {
-        enemyCanvas?.classList.add('status-freeze');
-        spawnImpactSparks('frame-enemy', '#38bdf8');
-        spawnFloatingDamage('frame-enemy', `❄️ -${elemDmg}`, 'elem', '#38bdf8');
-        mwAppendLog(`❄️ Frostschaden: <b>${elemDmg}</b> DMG!`);
-      } else {
-        enemyCanvas?.classList.add('status-fear');
-        spawnImpactSparks('frame-enemy', '#e879f9');
-        spawnFloatingDamage('frame-enemy', `👁️ -${elemDmg}`, 'elem', '#e879f9');
-        mwAppendLog(`👁️ ${setBonus.elemDe}-Effekt: <b>${elemDmg}</b> DMG!`);
-      }
-      await waitMs(380);
-      enemyCanvas?.classList.remove('status-poison', 'status-burn', 'status-freeze', 'status-fear');
-    }
-
-    async function mwExecuteExchangeRound() {
-      if (battleState.busy || !battleState.active) return;
-      battleState.busy = true; const btn = document.getElementById('mw-btn-strike'); if (btn) btn.disabled = true;
-      try {
-        const stats = computeStats(), enemy = battleState.enemies[battleState.waveIdx];
-        if (Math.random() < Math.min(0.12, 0.03 + battleState.floor * 0.0006)) {
-          await runDodgeAnimation('enemy'); mwAppendLog(`💨 ${enemy.name} weicht aus!`);
-        } else {
-          const variance = 0.9 + Math.random() * 0.2, playerDmg = Math.max(1, Math.round(stats.str * variance));
-          enemy.hp = Math.max(0, enemy.hp - playerDmg); updateEnemyHPVisuals(enemy);
-          await runFourBeatAttack('player', 'enemy', playerDmg, variance > 1.05 ? 'strong' : 'normal', variance > 1.05 ? 0.88 : 1.0);
-          mwAppendLog(`🗡️ ${t('you')} → <b>${playerDmg}</b> DMG.`);
-          await applySetElementEffect(enemy, playerDmg);
-        }
-        if (enemy.hp <= 0) { await animateKnockoutSlideOff('enemy'); await mwHandleEnemyDefeated(enemy); return; }
-        await waitMs(300);
-
-        if (Math.random() < stats.dodgePct / 100) {
-          await runDodgeAnimation('player'); mwAppendLog(`💨 Ausgewichen!`);
-        } else {
-          const enemyDmg = Math.max(1, Math.round(enemy.atk * (0.9 + Math.random() * 0.2) * (1 - stats.resistPct / 100)));
-          battleState.playerHp = Math.max(0, battleState.playerHp - enemyDmg); updatePlayerHPVisuals();
-          await runFourBeatAttack('enemy', 'player', enemyDmg, 'strong', 0.84);
-          mwAppendLog(`💥 ${enemy.name} → <b style="color:#fca5a5;">${enemyDmg}</b> DMG.`);
-        }
-        if (battleState.playerHp <= 0) { await animateKnockoutSlideOff('player'); await waitMs(450); finishBattleWindow(false); return; }
-        battleState.busy = false; if (btn) btn.disabled = false;
-      } catch (_) { battleState.busy = false; if (btn) btn.disabled = false; }
-    }
-
-    async function mwHandleEnemyDefeated(enemy) {
-      state.coins += enemy.coinDrop; grantXP(enemy.xpDrop);
-      mwAppendLog(`🏆 ${enemy.name} besiegt! +${enemy.coinDrop} 🪙, +${enemy.xpDrop} XP`);
-      await waitMs(450);
-      if (battleState.waveIdx + 1 < battleState.enemies.length) { battleState.busy = false; mwSetupWave(battleState.waveIdx + 1); return; }
-      const finishedFloor = battleState.floor;
-      if (finishedFloor === state.maxDungeon && state.maxDungeon < MAX_FLOOR) state.maxDungeon++;
-      if (finishedFloor % 10 === 0) {
-        const bossChest = finishedFloor >= 100 ? SHOP_CHESTS[6] : (finishedFloor >= 70 ? SHOP_CHESTS[5] : (finishedFloor >= 40 ? SHOP_CHESTS[3] : SHOP_CHESTS[1]));
-        const chestEntry = { chestId: bossChest.id, chestArt: bossChest.chestArt, de: bossChest.de, en: bossChest.en, floor: finishedFloor };
-        state.chestInventory.push(chestEntry);
-        const pieceMeta = SET_PIECES_META[Math.floor(Math.random() * SET_PIECES_META.length)];
-        const bossArmorItem = buildBossArmorPiece(finishedFloor, pieceMeta);
-        if (bossArmorItem) state.inventory.push(bossArmorItem);
-        save(); battleState.busy = false;
-        openBossVictoryModal(enemy.name, finishedFloor, enemy.coinDrop, enemy.xpDrop, chestEntry, bossArmorItem);
-        return;
-      }
-      await waitMs(500); finishBattleWindow(true);
-    }
-
-    function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry, armorItem) {
-      const rar = armorItem ? getRarityMeta(armorItem.rarity) : null;
-      const html = `<div style="text-align:center;"><div style="font-size:1.06rem; font-weight:900; color:var(--gold);">👑 ${bossName} besiegt!</div><div style="font-size:0.78rem; color:var(--muted); margin:4px 0 10px;">Ebene ${floor} • +${coinsEarned} 🪙 • +${xpEarned} XP</div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="vic-chest-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${chestEntry[state.lang]}</div><div style="font-size:0.7rem; color:var(--muted);">Im Truhen-Inventar</div></div></div>${armorItem ? `<div class="loot-celebrate" style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${rar.hex}; box-shadow:0 0 18px ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:14px; text-align:left;"><canvas id="vic-item-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:900; color:${rar.hex};">🛡️ ${tplName(armorItem)}</div><div style="font-size:0.7rem; color:var(--muted);">${armorItem.type} • ⚔️ +${armorItem.str} • 🪙 ${armorItem.sellPrice}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="finishBattleWindow(true)">✅ Einsammeln & fortfahren</button></div>`;
-      pushModal('🏆 BOSS BESIEGT', html, () => { drawChestPixelArt('vic-chest-cv', chestEntry.chestArt); if (armorItem) drawItemPixelArt('vic-item-cv', armorItem); });
-    }
-    function finishBattleWindow(won) { const floor = battleState.floor; battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop').classList.remove('open'); state.lastBattleOutcome = { floor, won }; save(); }
-
-    /* AKKURATE WAFFEN AM HUNTER */
-    function drawHeroPixelArt(canvasId) {
-      const c = document.getElementById(canvasId); if (!c) return;
-      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-      const px = 4, p = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-
-      const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm);
-      const eqChest = state.inventory.find(i => i.uid === state.equipped.chest);
-      const eqLegs = state.inventory.find(i => i.uid === state.equipped.legs);
-      const eqBoots = state.inventory.find(i => i.uid === state.equipped.boots);
-      const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
-      const eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
-
-      p(6, 29, 14, 2, '#020617aa');
-      if (eqHelm) {
-        const hCol = eqHelm.setId ? (BOSS_SETS[Object.keys(BOSS_SETS).find(k => BOSS_SETS[k].id === eqHelm.setId)]?.color || getRarityMeta(eqHelm.rarity).hex) : getRarityMeta(eqHelm.rarity).hex;
-        p(8, 3, 10, 4, hCol); p(9, 6, 8, 5, '#fed7aa'); p(10, 8, 2, 2, '#050811'); p(14, 8, 2, 2, '#050811');
-      } else {
-        p(8, 3, 10, 3, state.appearance.hair); p(9, 6, 8, 5, '#fed7aa'); p(10, 8, 2, 2, '#050811'); p(14, 8, 2, 2, '#050811');
-      }
-      const cCol = eqChest ? getRarityMeta(eqChest.rarity).hex : state.appearance.outfit;
-      p(8, 12, 10, 7, cCol); p(12, 12, 2, 7, state.appearance.trim);
-      const lCol = eqLegs ? getRarityMeta(eqLegs.rarity).hex : '#0f172a';
-      p(8, 20, 4, 7, lCol); p(14, 20, 4, 7, lCol);
-      const bCol = eqBoots ? getRarityMeta(eqBoots.rarity).hex : '#475569';
-      p(7, 27, 5, 3, bCol); p(14, 27, 5, 3, bCol);
-
-      if (eqWeapon) {
-        const wCol = getRarityMeta(eqWeapon.rarity).hex;
-        switch (eqWeapon.art) {
-          case 'bow':
-          case 'daggerbow':
-          case 'spearbow':
-            p(21, 5, 2, 16, '#b45309'); p(23, 6, 2, 14, wCol); p(21, 13, 5, 1, '#e2e8f0'); break;
-          case 'crossbow':
-            p(20, 12, 6, 2, '#92400e'); p(23, 7, 2, 12, wCol); break;
-          case 'hammer':
-          case 'chainhammer':
-            p(22, 12, 2, 12, '#92400e'); p(19, 7, 8, 5, wCol); break;
-          case 'morningstar':
-            p(22, 14, 2, 10, '#92400e'); p(20, 8, 6, 5, wCol); p(22, 6, 2, 9, '#fef08a'); break;
-          case 'axe':
-          case 'twinaxe':
-            p(22, 6, 2, 18, '#92400e'); p(24, 7, 3, 7, wCol); break;
-          case 'spear':
-            p(22, 7, 2, 18, '#92400e'); p(21, 2, 4, 5, wCol); break;
-          case 'dagger':
-          case 'blade':
-            p(22, 11, 2, 8, wCol); p(20, 19, 6, 1, '#fbbf24'); p(22, 20, 2, 3, '#92400e'); break;
-          case 'dualsword':
-            p(20, 5, 2, 13, wCol); p(24, 7, 2, 13, '#38bdf8'); break;
-          default:
-            p(22, 4, 2, 15, wCol); p(19, 19, 8, 2, '#fbbf24'); p(22, 21, 2, 4, '#92400e');
-        }
-      }
-
-      if (eqAcc) {
-        const aCol = getRarityMeta(eqAcc.rarity).hex;
-        if (eqAcc.art === 'shield') { p(3, 11, 4, 10, aCol); p(4, 13, 2, 6, '#ffffff66'); }
-        else { p(3, 15, 3, 4, aCol); }
-      }
-    }
-
-    function drawEnemyPixelArt(canvasId, world, kind) {
-      const c = document.getElementById(canvasId); if (!c) return;
-      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-      const px = 4, p = (x, y, w, h, color = world.color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-      p(5, 21, 14, 2, '#00000066');
-      if (kind === 'spider') { p(7, 7, 10, 8, '#1e1b4b'); p(9, 8, 6, 2); p(8, 10, 2, 2, '#ef4444'); p(14, 10, 2, 2, '#ef4444'); p(2, 7, 2, 10, '#4c1d95'); p(20, 7, 2, 10, '#4c1d95'); }
-      else if (kind === 'slime') { p(4, 9, 16, 12, '#09070d'); p(5, 10, 14, 10); p(7, 11, 5, 3, '#dcfce7'); }
-      else if (kind === 'serpent') { p(4, 15, 14, 6, '#1e1b4b'); p(11, 3, 9, 9); p(13, 5, 2, 2, '#fff'); }
-      else if (kind === 'gargoyle' || kind === 'boss') { p(7, 4, 10, 16, '#57534e'); p(9, 10, 6, 6); p(9, 7, 2, 2, '#fef08a'); p(13, 7, 2, 2, '#fef08a'); if (kind === 'boss') { p(7, 1, 10, 3, '#fbbf24'); } }
-      else { p(6, 3, 12, 8); p(5, 11, 14, 7, '#1e1b4b'); p(8, 6, 2, 2, '#ef4444'); p(14, 6, 2, 2, '#ef4444'); }
-    }
-
-    function drawChestPixelArt(canvasId, chestArt = 'wood') {
-      const c = document.getElementById(canvasId); if (!c) return;
-      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-      const px = 4, p = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-      const trim = chestArt === 'steel' ? '#94a3b8' : (chestArt === 'diamond' ? '#38bdf8' : (chestArt === 'monarch' ? '#e879f9' : '#fbbf24'));
-      p(2, 3, 12, 10, '#09070d'); p(3, 4, 10, 4, '#78350f'); p(3, 8, 10, 4, '#451a03'); p(3, 7, 10, 2, trim); p(7, 7, 2, 3, '#fef08a');
-    }
-
-    function drawItemPixelArt(canvasId, item, silhouetteMode = false) {
-      const c = document.getElementById(canvasId); if (!c) return;
-      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-      const rar = getRarityMeta(item.rarity), mainCol = silhouetteMode ? '#64748b' : rar.hex, px = 4;
-      const p = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-      switch (item.art) {
-        case 'bow': case 'daggerbow': case 'spearbow': p(5, 3, 2, 10, '#92400e'); p(7, 4, 2, 8, mainCol); break;
-        case 'crossbow': p(4, 8, 8, 2, '#92400e'); p(7, 4, 2, 9, mainCol); break;
-        case 'hammer': case 'chainhammer': p(7, 7, 2, 7, '#92400e'); p(4, 3, 8, 4, mainCol); break;
-        case 'morningstar': p(7, 8, 2, 6, '#92400e'); p(5, 3, 6, 5, mainCol); break;
-        case 'axe': case 'twinaxe': p(7, 2, 2, 12, '#92400e'); p(9, 4, 4, 5, mainCol); break;
-        case 'spear': p(7, 5, 2, 10, '#92400e'); p(6, 2, 4, 4, mainCol); break;
-        case 'dagger': case 'blade': p(7, 3, 2, 7, mainCol); p(5, 10, 6, 1, '#fbbf24'); p(7, 11, 2, 3, '#92400e'); break;
-        case 'bonehelm': p(4, 3, 8, 3, '#f8fafc'); p(3, 6, 10, 5, mainCol); p(5, 8, 2, 2, '#09070d'); p(9, 8, 2, 2, '#09070d'); break;
-        case 'helm': case 'hood': p(4, 4, 8, 2, '#94a3b8'); p(3, 6, 10, 5, mainCol); break;
-        case 'armor': p(3, 4, 10, 2, '#94a3b8'); p(4, 6, 8, 7, mainCol); break;
-        case 'pants': p(4, 3, 8, 3, '#475569'); p(4, 6, 3, 7, mainCol); p(9, 6, 3, 7, mainCol); break;
-        case 'boots': p(4, 3, 3, 9, mainCol); p(9, 3, 3, 9, mainCol); break;
-        default: p(5, 4, 6, 8, mainCol); p(7, 6, 2, 4, '#fef08a');
-      }
-    }
-
-    function switchTab(tab) {
-      if (battleState.busy || animationLocked) return;
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab).classList.add('active');
-      renderAll();
-    }
-
-    function renderCharacter() {
-      const stats = computeStats();
-      document.getElementById('char-lvl').textContent = state.level;
-      const need = xpNeeded(state.level);
-      document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL ? `MAX LVL ${MAX_LEVEL}` : `${state.xp} / ${need} XP`;
-      document.getElementById('xp-bar').style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
-      document.getElementById('char-streak-val').textContent = state.streak;
-      document.getElementById('char-streak-boost').textContent = `+${stats.streakBoostPct}% All Stats`;
-
-      const setBox = document.getElementById('active-set-bonus-box');
-      if (stats.setBonus) { setBox.style.display = 'block'; setBox.innerHTML = `✨ 4er-Set aktiv: <b>${stats.setBonus.elemDe}</b> (+25% STR/DEF & ${stats.setBonus.bonusDe})`; }
-      else setBox.style.display = 'none';
-
-      document.getElementById('stat-hp').textContent = stats.hp;
-      document.getElementById('stat-def').textContent = stats.def;
-      document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
-      document.getElementById('stat-str').textContent = stats.str;
-      document.getElementById('stat-agi').textContent = stats.agi;
-      document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
-      document.getElementById('inv-count').textContent = state.inventory.length;
-      document.getElementById('chest-inv-count').textContent = (state.chestInventory || []).length;
-
-      ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(slot => {
-        const box = document.getElementById('slot-' + slot), valEl = box.querySelector('.slot-val'), it = state.inventory.find(i => i.uid === state.equipped[slot]);
-        box.className = 'equip-slot';
-        if (it) { const rar = getRarityMeta(it.rarity); box.classList.add(rar.cls); valEl.textContent = tplName(it); valEl.style.color = rar.hex; drawItemPixelArt('slot-ico-' + slot, it); }
-        else { valEl.textContent = 'Leer'; valEl.style.color = 'var(--muted)'; const cv = document.getElementById('slot-ico-' + slot); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
-      });
-      drawHeroPixelArt('hero-canvas');
-    }
-
-    function renderAll() {
-      document.getElementById('coin-count').textContent = state.coins;
-      renderQuests(); renderCharacter(); renderDungeonPath();
-    }
-
-    setInterval(() => { if (document.getElementById('tab-habits').classList.contains('active') && !animationLocked) renderQuests(); }, 30000);
-    renderAll();
-  </script>
-</body>
-</html>
+    px(ctx, 18, 26, 6, 52, '#94a3b8');
+    px(ctx, 14, 42, 14, 6, '#eab308');
+  }
+  ctx.restore();
+}
+
+function drawHeroPixelArt(ctx, equip, time = 0) {
+  ctx.clearRect(0, 0, 128, 144);
+  const wpn = equip?.weapon;
+  const helm = equip?.helm;
+  const chest = equip?.chest;
+  const legs = equip?.legs;
+  const boots = equip?.boots;
+  const acc = equip?.accessory;
+
+  const setKey = chest?.setKey || helm?.setKey || 'shadow';
+  const st = SET_THEME[setKey] || SET_THEME.shadow;
+
+  // Monarch/Set-Aura
+  const g = ctx.createRadialGradient(64, 76, 8, 64, 76, 58);
+  g.addColorStop(0, st.main + '55');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 144);
+
+  // Umhang
+  px(ctx, 34, 54, 60, 56, st.dark);
+  // Beine & Stiefel
+  px(ctx, 44, 92, 15, 28, legs ? st.main : '#1e293b');
+  px(ctx, 69, 92, 15, 28, legs ? st.main : '#1e293b');
+  px(ctx, 42, 116, 19, 12, boots ? st.edge : '#334155');
+  px(ctx, 67, 116, 19, 12, boots ? st.edge : '#334155');
+  // Torso
+  px(ctx, 40, 52, 48, 42, chest ? st.main : '#0284c7');
+  px(ctx, 32, 54, 12, 20, st.edge);
+  px(ctx, 84, 54, 12, 20, st.edge);
+  px(ctx, 59, 60, 10, 14, st.edge);
+  // Kopf & Helm
+  px(ctx, 44, 20, 40, 32, '#fed7aa');
+  px(ctx, 50, 32, 6, 6, '#0f172a');
+  px(ctx, 72, 32, 6, 6, '#0f172a');
+  if (helm) {
+    px(ctx, 40, 12, 48, 16, st.edge);
+    px(ctx, 38, 22, 6, 22, st.main);
+    px(ctx, 84, 22, 6, 22, st.main);
+  } else {
+    px(ctx, 42, 14, 44, 12, '#38bdf8');
+  }
+  // Waffe (rechts)
+  if (wpn) {
+    px(ctx, 98, 28, 8, 86, '#94a3b8');
+    px(ctx, 90, 84, 24, 6, st.edge);
+    px(ctx, 97, 14, 10, 24, st.edge);
+  }
+  // Zweite Hand / Ring (links)
+  if (acc) {
+    px(ctx, 18, 66, 14, 18, st.accent);
+    px(ctx, 21, 69, 8, 8, '#ffffff');
+  }
+}
+
+function renderItemIconToCanvas(canvas, item, time = 0) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!item) return;
+  const scale = canvas.width / 64;
+  ctx.save();
+  ctx.scale(scale, scale);
+  if (item.chestKey) {
+    drawChestPixelArt(ctx, item.chestKey, time);
+  } else if (item.slot === 'weapon') {
+    const pal = RARITY_PALETTE[item.rarity] || RARITY_PALETTE[0];
+    const st = SET_THEME[item.setKey || 'none'];
+    drawRarityAura(ctx, 64, item.rarity, time);
+    drawWeaponPixelArt(ctx, item.weaponKind || 'sword', {
+      blade: pal.hex,
+      edge: '#ffffff',
+      dark: '#1e293b',
+      hilt: st?.main || '#78350f',
+      gem: pal.hex
+    }, 1);
+  } else {
+    drawArmorPixelArt(ctx, item.slot, item.setKey || 'none', item.rarity, time);
+  }
+  ctx.restore();
+}
+</script>
+  
+  
