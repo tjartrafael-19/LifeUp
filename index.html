@@ -1277,6 +1277,7 @@
         streak: 0,
         streakAwardedTodayKey: '',
         chestPity: 0,
+        strBoostTier: 0,
         habits: [
           { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
           { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
@@ -1305,6 +1306,7 @@
     if (!state.lang) state.lang = 'de';
     if (typeof state.streak !== 'number') state.streak = 0;
     if (typeof state.chestPity !== 'number') state.chestPity = 0;
+    if (typeof state.strBoostTier !== 'number') state.strBoostTier = 0;
     state.habits = (state.habits || []).map(normalizeHabit);
     state.habits.forEach(syncHabitWeekIfNeeded);
 
@@ -1401,7 +1403,7 @@
     }
 
     /* ==========================================================================
-       6. STATS (BIS LVL 120, +10% STREAK, 4ER-BOSS-SET-BONI), PITY & SCHMIEDE
+       6. STATS (BIS LVL 120, +10% STREAK, 30/50% STR-BOOST, 4ER-BOSS-SET-BONI)
        ========================================================================== */
     const MAX_LEVEL = 120;
 
@@ -1430,6 +1432,18 @@
       return state.streak > 0 ? 1.10 : 1.0;
     }
 
+    /* 30% / 50% Damage Boost auf den gesamten STR-Wert */
+    function getStrDamageBoostInfo() {
+      const tier = Number(state.strBoostTier) || 0;
+      if (tier >= 2 || state.level >= 60) {
+        return { pct: 50, mult: 1.50 };
+      }
+      if (tier >= 1 || state.level >= 25) {
+        return { pct: 30, mult: 1.30 };
+      }
+      return { pct: 0, mult: 1.0 };
+    }
+
     function getEquippedBossSetBonus() {
       const slots = ['helm', 'chest', 'legs', 'boots'];
       const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
@@ -1442,6 +1456,7 @@
 
     function computeStats() {
       const streakMult = getStreakBoostMultiplier();
+      const strBoost = getStrDamageBoostInfo();
       const setBonus = getEquippedBossSetBonus();
       const baseHp = 100 + (state.level - 1) * 26;
       let baseDef = 8 + (state.level - 1) * 4;
@@ -1464,7 +1479,7 @@
 
       const hpMult = streakMult * (setBonus ? 1 + setBonus.bonus.hp / 100 : 1);
       const defMult = streakMult * (setBonus ? 1 + setBonus.bonus.def / 100 : 1);
-      const strMult = streakMult * (setBonus ? 1 + setBonus.bonus.str / 100 : 1);
+      const strMult = streakMult * strBoost.mult * (setBonus ? 1 + setBonus.bonus.str / 100 : 1);
       const agiMult = streakMult * (setBonus ? 1 + setBonus.bonus.agi / 100 : 1);
 
       const hp = Math.max(20, Math.round(baseHp * hpMult));
@@ -1480,6 +1495,7 @@
         def,
         resistPct,
         str,
+        strBoostPct: strBoost.pct,
         agi,
         dodgePct,
         streakBoostPct: state.streak > 0 ? 10 : 0,
@@ -2843,7 +2859,7 @@
         <div class="battle-stage-box" id="arena-camera-box">
           <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">
             <span id="mw-wave-txt">1 / ${enc.enemies.length}</span>
-            <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
+            <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str}${stats.strBoostPct > 0 ? ` (+${stats.strBoostPct}%)` : ''} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
           </div>
 
           <div class="fighters-stage">
@@ -3606,6 +3622,9 @@
       document.getElementById('stat-def').textContent = stats.def;
       document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
       document.getElementById('stat-str').textContent = stats.str;
+      document.getElementById('sub-str').textContent = stats.strBoostPct > 0
+        ? `${t('dmgStat')} • +${stats.strBoostPct}% DMG`
+        : t('dmgStat');
       document.getElementById('stat-agi').textContent = stats.agi;
       document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
       document.getElementById('inv-count').textContent = state.inventory.length;
