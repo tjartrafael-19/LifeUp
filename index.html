@@ -241,6 +241,18 @@
       animation: charIdleBob 2.2s ease-in-out infinite;
     }
 
+    .set-bonus-pill {
+      margin-top: 8px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      color: #e9d5ff;
+      font-weight: 700;
+      display: none;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -458,6 +470,23 @@
     .path-node.current { border-color: var(--gold); box-shadow: 0 0 14px rgba(251, 191, 36, 0.35); background: #16223b; }
     .path-node.locked { opacity: 0.45; cursor: not-allowed; }
     .path-node.boss-node { border-style: dashed; }
+
+    /* BOSS INTRO */
+    .boss-intro-box {
+      text-align: center;
+      padding: 14px 10px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.24), rgba(6, 10, 19, 0.95));
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      border-radius: 14px;
+    }
+    @keyframes bossIntroZoom {
+      0% { transform: scale(0.55) translateY(18px); opacity: 0; }
+      55% { transform: scale(1.12) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0px); opacity: 1; }
+    }
+    .boss-intro-anim {
+      animation: bossIntroZoom 0.65s cubic-bezier(0.2, 0.95, 0.25, 1) forwards;
+    }
 
     /* GROSSES KAMPFFENSTER & 4-BEAT SCHLAGAUSTAUSCH */
     .battle-stage-box {
@@ -854,6 +883,8 @@
           </div>
         </div>
 
+        <div class="set-bonus-pill" id="active-set-bonus-box"></div>
+
         <!-- 4 STATS -->
         <div class="stats-grid">
           <div class="stat-card">
@@ -1042,7 +1073,6 @@
       en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
     };
 
-    // Farben nach abgeschlossenen vollständigen Wochen (Mo–So)
     const WEEK_PALETTE = [
       { bg: '#2563eb', border: '#60a5fa', text: '#ffffff', name: 'Blau' },
       { bg: '#16a34a', border: '#4ade80', text: '#ffffff', name: 'Grün' },
@@ -1053,7 +1083,7 @@
     ];
 
     /* ==========================================================================
-       2. SELTENHEITEN, GEHEIMNIS (0.01%), ITEMS, BOSS-SPEZIALITEMS & 5 TRUHEN
+       2. SELTENHEITEN, GEHEIMNIS (0.01%), ITEMS, 4ER-BOSS-SETS & 5 TRUHEN
        ========================================================================== */
     const RARITIES = [
       { id: 0, de: 'Gewöhnlich',   en: 'Common',       mult: 1.0,   sell: 15,    cls: 'r-0', hex: '#9ca3af' },
@@ -1112,7 +1142,7 @@
       { id: 'w_spear',  slot: 'weapon', type: 'Speer',       de: 'Sturmspeer',       en: 'Spear',        art: 'spear',       str: 18, agi: 8 },
       { id: 'w_axe',    slot: 'weapon', type: 'Streitaxt',   de: 'Streitaxt',        en: 'Battleaxe',    art: 'axe',         str: 26, agi: -7 },
       { id: 'w_blade',  slot: 'weapon', type: 'Klinge',      de: 'Schattenklinge',   en: 'Blade',        art: 'blade',       str: 14, agi: 12 },
-      // Erweiterte Accessories / Zweite Hand (vielseitiger!)
+      // Zweite Hand / Accessories
       { id: 'a_ring',     slot: 'accessory', type: 'Ring',     de: 'Siegelring',         en: 'Signet Ring',      art: 'ring',     str: 8,  agi: 8 },
       { id: 'a_rune',     slot: 'accessory', type: 'Rune',     de: 'Runenstein',         en: 'Rune Stone',       art: 'rune',     str: 10, agi: 10 },
       { id: 'a_shield',   slot: 'accessory', type: 'Schild',   de: 'Wächterschild',      en: 'Guard Shield',     art: 'shield',   str: 9,  agi: -4 },
@@ -1123,20 +1153,20 @@
       { id: 'a_fang',     slot: 'accessory', type: 'Relikt',   de: 'Bestienfangzahn',    en: 'Beast Fang',       art: 'fang',     str: 17, agi: 7 }
     ];
 
-    // Individuelle Boss-Spezialitems (NUR Rüstungsteile oder Zweite-Hand / Accessories – niemals Waffen!)
-    const BOSS_SPECIAL_DROPS = {
-      10: { slot: 'helm',      type: 'Boss-Helm',     art: 'bonehelm',  de: 'Knochenhelm',        en: 'Bone Helm',          rarity: 2, str: 16, agi: 6 },
-      20: { slot: 'accessory', type: 'Boss-Relikt',   art: 'rune',      de: 'Seuchen-Rune',       en: 'Blight Rune',        rarity: 3, str: 22, agi: 12 },
-      30: { slot: 'accessory', type: 'Boss-Ring',     art: 'ring',      de: 'Schatten-Spinnenring', en: 'Shadow Spider Ring', rarity: 3, str: 24, agi: 16 },
-      40: { slot: 'accessory', type: 'Boss-Rune',     art: 'rune',      de: 'Lava-Rune',          en: 'Lava Rune',          rarity: 4, str: 34, agi: 10 },
-      50: { slot: 'chest',     type: 'Boss-Panzer',   art: 'armor',     de: 'Frostkristall-Panzer', en: 'Frost Crystal Plate', rarity: 4, str: 38, agi: 12 },
-      60: { slot: 'chest',     type: 'Boss-Panzer',   art: 'armor',     de: 'Chitin-Königspanzer', en: 'Chitin King Plate',  rarity: 5, str: 46, agi: 15 },
-      70: { slot: 'accessory', type: 'Boss-Amulett',  art: 'amulet',    de: 'Höllenfürst-Amulett', en: 'Demon Lord Amulet',  rarity: 5, str: 52, agi: 18 },
-      80: { slot: 'boots',     type: 'Boss-Stiefel',  art: 'boots',     de: 'Architekten-Schritte', en: 'Architect Striders', rarity: 6, str: 56, agi: 26 },
-      90: { slot: 'accessory', type: 'Boss-Laterne',  art: 'lantern',   de: 'Leeren-Laterne',     en: 'Void Lantern',       rarity: 6, str: 64, agi: 24 },
-      100:{ slot: 'helm',      type: 'Boss-Krone',    art: 'bonehelm',  de: 'Drachenkaiser-Krone', en: 'Dragon Emperor Crown', rarity: 7, str: 78, agi: 24 },
-      110:{ slot: 'chest',     type: 'Boss-Rüstung',  art: 'armor',     de: 'Abyss-Mantel',       en: 'Abyss Mantle',       rarity: 8, str: 92, agi: 28 },
-      120:{ slot: 'accessory', type: 'Boss-Relikt',   art: 'amulet',    de: 'Monarchen-Siegel',   en: 'Monarch Seal',       rarity: 9, str: 118, agi: 36 }
+    /* 4er-Boss-Rüstungssets (EXKLUSIV von Bossen, NICHT aus Truhen!) */
+    const BOSS_ARMOR_SETS = {
+      10:  { key: 'set_baruka',   de: 'Baruka-Knochenset',    en: 'Baruka Bone Set',     rarity: 2, bonus: { hp: 6, str: 6, def: 6, agi: 4 },          color: '#e2e8f0', parts: { helm: ['Knochenhelm', 'Bone Helm', 'bonehelm'], chest: ['Knochenbrustplatte', 'Bone Chestplate', 'armor'], legs: ['Knochenhose', 'Bone Greaves', 'pants'], boots: ['Knochenschuhe', 'Bone Boots', 'boots'] } },
+      20:  { key: 'set_necros',   de: 'Seuchenkoloss-Set',    en: 'Blight Set',          rarity: 3, bonus: { hp: 8, str: 8, def: 7, agi: 5 },          color: '#4ade80', parts: { helm: ['Seuchenhelm', 'Blight Helm', 'bonehelm'], chest: ['Seuchenbrustplatte', 'Blight Chestplate', 'armor'], legs: ['Seuchenhose', 'Blight Greaves', 'pants'], boots: ['Seuchenschuhe', 'Blight Boots', 'boots'] } },
+      30:  { key: 'set_forest',   de: 'Waldwächter-Set',      en: 'Forest Set',          rarity: 3, bonus: { hp: 9, str: 7, def: 8, agi: 9 },          color: '#a3e635', parts: { helm: ['Waldhelm', 'Forest Helm', 'hood'], chest: ['Waldbrustplatte', 'Forest Chestplate', 'armor'], legs: ['Waldhose', 'Forest Greaves', 'pants'], boots: ['Waldschuhe', 'Forest Boots', 'boots'] } },
+      40:  { key: 'set_igris',    de: 'Blutritter-Set',       en: 'Blood Knight Set',    rarity: 4, bonus: { hp: 11, str: 12, def: 10, agi: 7 },        color: '#ef4444', parts: { helm: ['Bluthelm', 'Blood Helm', 'helm'], chest: ['Blutbrustplatte', 'Blood Chestplate', 'armor'], legs: ['Bluthose', 'Blood Greaves', 'pants'], boots: ['Blutschuhe', 'Blood Boots', 'boots'] } },
+      50:  { key: 'set_sillad',   de: 'Frostmonarch-Set',     en: 'Frost Monarch Set',   rarity: 4, bonus: { hp: 12, str: 11, def: 13, agi: 9 },        color: '#38bdf8', parts: { helm: ['Frosthelm', 'Frost Helm', 'helm'], chest: ['Frostkristall-Brustplatte', 'Frost Plate', 'armor'], legs: ['Frosthose', 'Frost Greaves', 'pants'], boots: ['Frostschuhe', 'Frost Boots', 'boots'] } },
+      60:  { key: 'set_beru',     de: 'Chitinkönig-Set',      en: 'Chitin King Set',     rarity: 5, bonus: { hp: 14, str: 14, def: 12, agi: 12 },       color: '#c084fc', parts: { helm: ['Chitinhelm', 'Chitin Helm', 'bonehelm'], chest: ['Chitin-Brustplatte', 'Chitin Plate', 'armor'], legs: ['Chitinhose', 'Chitin Greaves', 'pants'], boots: ['Chitinschuhe', 'Chitin Boots', 'boots'] } },
+      70:  { key: 'set_baran',    de: 'Höllenfürst-Set',      en: 'Demon Lord Set',      rarity: 5, bonus: { hp: 15, str: 16, def: 14, agi: 11 },       color: '#f87171', parts: { helm: ['Dämonenhelm', 'Demon Helm', 'bonehelm'], chest: ['Dämonen-Brustplatte', 'Demon Plate', 'armor'], legs: ['Dämonenhose', 'Demon Greaves', 'pants'], boots: ['Dämonenschuhe', 'Demon Boots', 'boots'] } },
+      80:  { key: 'set_arch',     de: 'Architekten-Set',      en: 'Architect Set',       rarity: 6, bonus: { hp: 17, str: 16, def: 17, agi: 16 },       color: '#facc15', parts: { helm: ['Architekten-Helm', 'Architect Helm', 'helm'], chest: ['Architekten-Brustplatte', 'Architect Plate', 'armor'], legs: ['Architekten-Hose', 'Architect Greaves', 'pants'], boots: ['Architekten-Schuhe', 'Architect Boots', 'boots'] } },
+      90:  { key: 'set_void',     de: 'Leerenfürst-Set',      en: 'Void Lord Set',       rarity: 6, bonus: { hp: 18, str: 19, def: 17, agi: 18 },       color: '#f472b6', parts: { helm: ['Leerenhelm', 'Void Helm', 'hood'], chest: ['Leeren-Brustplatte', 'Void Plate', 'armor'], legs: ['Leerenhose', 'Void Greaves', 'pants'], boots: ['Leerenschuhe', 'Void Boots', 'boots'] } },
+      100: { key: 'set_antares',  de: 'Drachenkaiser-Set',    en: 'Dragon Emperor Set',  rarity: 7, bonus: { hp: 21, str: 22, def: 20, agi: 19 },       color: '#06b6d4', parts: { helm: ['Drachenkaiser-Helm', 'Dragon Helm', 'bonehelm'], chest: ['Drachenkaiser-Brustplatte', 'Dragon Plate', 'armor'], legs: ['Drachenkaiser-Hose', 'Dragon Greaves', 'pants'], boots: ['Drachenkaiser-Schuhe', 'Dragon Boots', 'boots'] } },
+      110: { key: 'set_abyss',    de: 'Abyss-Set',            en: 'Abyss Set',           rarity: 8, bonus: { hp: 24, str: 25, def: 23, agi: 22 },       color: '#f97316', parts: { helm: ['Abyss-Helm', 'Abyss Helm', 'hood'], chest: ['Abyss-Brustplatte', 'Abyss Plate', 'armor'], legs: ['Abyss-Hose', 'Abyss Greaves', 'pants'], boots: ['Abyss-Schuhe', 'Abyss Boots', 'boots'] } },
+      120: { key: 'set_ashborn',  de: 'Monarchen-Set',        en: 'Monarch Set',         rarity: 9, bonus: { hp: 28, str: 30, def: 28, agi: 26 },       color: '#ffffff', parts: { helm: ['Monarchen-Helm', 'Monarch Helm', 'bonehelm'], chest: ['Monarchen-Brustplatte', 'Monarch Plate', 'armor'], legs: ['Monarchen-Hose', 'Monarch Greaves', 'pants'], boots: ['Monarchen-Schuhe', 'Monarch Boots', 'boots'] } }
     };
 
     const FUSION_RECIPES = [
@@ -1147,12 +1177,13 @@
       { id: 'f_twinaxe', aArt: 'axe', bArt: 'gsword', slot: 'weapon', type: 'Henkersklinge', art: 'twinaxe', de: 'Henkers-Doppelaxt', en: 'Executioner Greataxe', agiBonus: -5 }
     ];
 
+    /* Angepasste Truhenpreise */
     const SHOP_CHESTS = [
-      { id: 'c_wood', chestArt: 'wood', de: 'Holz-Truhe', en: 'Wooden Chest', price: 150, softPity: 10, hardPity: 18, pityMinRarity: 3, weights10k: [6199, 2400, 1000, 310, 70, 20, 0, 0, 0, 0, 1] },
-      { id: 'c_metal', chestArt: 'steel', de: 'Metallkiste', en: 'Metal Crate', price: 450, softPity: 9, hardPity: 16, pityMinRarity: 4, weights10k: [1500, 4199, 2500, 1200, 420, 140, 30, 10, 0, 0, 1] },
-      { id: 'c_diamond', chestArt: 'diamond', de: 'Diamanttruhe', en: 'Diamond Chest', price: 1450, softPity: 8, hardPity: 14, pityMinRarity: 5, weights10k: [0, 1800, 3999, 2300, 1150, 500, 160, 60, 20, 0, 1] },
-      { id: 'c_vault', chestArt: 'vault', de: 'Legendärer Tresor', en: 'Legendary Vault', price: 4200, softPity: 7, hardPity: 12, pityMinRarity: 6, weights10k: [0, 0, 1499, 3400, 2400, 1400, 750, 360, 140, 50, 1] },
-      { id: 'c_monarch', chestArt: 'monarch', de: 'Monarchs Schatz', en: "Monarch's Treasury", price: 12500, softPity: 6, hardPity: 10, pityMinRarity: 7, weights10k: [0, 0, 0, 1699, 2800, 2200, 1500, 950, 550, 300, 1] }
+      { id: 'c_wood', chestArt: 'wood', de: 'Holz-Truhe', en: 'Wooden Chest', price: 100, softPity: 10, hardPity: 18, pityMinRarity: 3, weights10k: [6199, 2400, 1000, 310, 70, 20, 0, 0, 0, 0, 1] },
+      { id: 'c_metal', chestArt: 'steel', de: 'Metallkiste', en: 'Metal Crate', price: 250, softPity: 9, hardPity: 16, pityMinRarity: 4, weights10k: [1500, 4199, 2500, 1200, 420, 140, 30, 10, 0, 0, 1] },
+      { id: 'c_diamond', chestArt: 'diamond', de: 'Diamanttruhe', en: 'Diamond Chest', price: 500, softPity: 8, hardPity: 14, pityMinRarity: 5, weights10k: [0, 1800, 3999, 2300, 1150, 500, 160, 60, 20, 0, 1] },
+      { id: 'c_vault', chestArt: 'vault', de: 'Legendärer Tresor', en: 'Legendary Vault', price: 1000, softPity: 7, hardPity: 12, pityMinRarity: 6, weights10k: [0, 0, 1499, 3400, 2400, 1400, 750, 360, 140, 50, 1] },
+      { id: 'c_monarch', chestArt: 'monarch', de: 'Monarchs Schatz', en: "Monarch's Treasury", price: 1500, softPity: 6, hardPity: 10, pityMinRarity: 7, weights10k: [0, 0, 0, 1699, 2800, 2200, 1500, 950, 550, 300, 1] }
     ];
 
     const SPIN_REWARDS = [
@@ -1166,7 +1197,6 @@
       { id: 's8', de: 'Legendär/Weiß', en: 'Leg/Monarch', type: 'item', rarity: 5, weight: 2.0 }
     ];
 
-    // 12 Welten bis Ebene 120
     const DUNGEON_WORLDS = [
       { min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1', mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
       { min: 11, max: 20, de: 'Die Apokalypse', en: 'The Apocalypse', color: '#4ade80', mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
@@ -1200,7 +1230,7 @@
 
     function getMondayWeekKey(dateObj = new Date()) {
       const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const dayIdx = (d.getDay() + 6) % 7; // 0 = Mo ... 6 = So
+      const dayIdx = (d.getDay() + 6) % 7;
       d.setDate(d.getDate() - dayIdx);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1209,7 +1239,7 @@
     }
 
     function getTodayWeekdayIndex(dateObj = new Date()) {
-      return (dateObj.getDay() + 6) % 7; // 0 = Mo ... 6 = So
+      return (dateObj.getDay() + 6) % 7;
     }
 
     function normalizeHabit(h) {
@@ -1371,7 +1401,7 @@
     }
 
     /* ==========================================================================
-       6. STATS (BIS LVL 120, +10% STREAK-BOOST & AGILITY-NERF), PITY & SCHMIEDE
+       6. STATS (BIS LVL 120, +10% STREAK, 4ER-BOSS-SET-BONI), PITY & SCHMIEDE
        ========================================================================== */
     const MAX_LEVEL = 120;
 
@@ -1400,8 +1430,19 @@
       return state.streak > 0 ? 1.10 : 1.0;
     }
 
+    function getEquippedBossSetBonus() {
+      const slots = ['helm', 'chest', 'legs', 'boots'];
+      const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
+      if (eq.some(it => !it || !it.bossSetKey)) return null;
+      const key = eq[0].bossSetKey;
+      if (!eq.every(it => it.bossSetKey === key)) return null;
+      const entry = Object.values(BOSS_ARMOR_SETS).find(s => s.key === key);
+      return entry || null;
+    }
+
     function computeStats() {
       const streakMult = getStreakBoostMultiplier();
+      const setBonus = getEquippedBossSetBonus();
       const baseHp = 100 + (state.level - 1) * 26;
       let baseDef = 8 + (state.level - 1) * 4;
 
@@ -1421,13 +1462,17 @@
         }
       });
 
-      const hp = Math.max(20, Math.round(baseHp * streakMult));
-      const def = Math.max(0, Math.round(baseDef * streakMult));
-      const str = Math.max(2, Math.round(baseStr * streakMult));
-      const agi = Math.max(1, Math.round(baseAgi * streakMult));
+      const hpMult = streakMult * (setBonus ? 1 + setBonus.bonus.hp / 100 : 1);
+      const defMult = streakMult * (setBonus ? 1 + setBonus.bonus.def / 100 : 1);
+      const strMult = streakMult * (setBonus ? 1 + setBonus.bonus.str / 100 : 1);
+      const agiMult = streakMult * (setBonus ? 1 + setBonus.bonus.agi / 100 : 1);
+
+      const hp = Math.max(20, Math.round(baseHp * hpMult));
+      const def = Math.max(0, Math.round(baseDef * defMult));
+      const str = Math.max(2, Math.round(baseStr * strMult));
+      const agi = Math.max(1, Math.round(baseAgi * agiMult));
 
       const resistPct = Math.min(65, Math.round((def / (def + 115)) * 100));
-      // Agility Nerf: Ausweichrate gedrosselt (max. 24%)
       const dodgePct = Math.min(24, Math.max(0, Math.round((Math.max(0, agi) / (Math.max(0, agi) + 190)) * 100)));
 
       return {
@@ -1437,7 +1482,8 @@
         str,
         agi,
         dodgePct,
-        streakBoostPct: state.streak > 0 ? 10 : 0
+        streakBoostPct: state.streak > 0 ? 10 : 0,
+        setBonus
       };
     }
 
@@ -1526,20 +1572,29 @@
       return item;
     }
 
-    function buildBossSpecialItem(floor) {
-      const spec = BOSS_SPECIAL_DROPS[floor];
-      if (!spec) return null;
-      const rar = getRarityMeta(spec.rarity);
+    /* Zufälliges Teil aus dem 4er-Boss-Set (Helm, Brustplatte, Hose, Schuhe) */
+    function buildBossSetPieceDrop(floor) {
+      const setDef = BOSS_ARMOR_SETS[floor];
+      if (!setDef) return null;
+      const slotKeys = ['helm', 'chest', 'legs', 'boots'];
+      const pickedSlot = slotKeys[Math.floor(Math.random() * slotKeys.length)];
+      const [deName, enName, art] = setDef.parts[pickedSlot];
+      const rar = getRarityMeta(setDef.rarity);
+      const tierMult = 1 + (floor / 120) * 1.4;
+
       const item = {
-        uid: 'boss_' + floor + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        slot: spec.slot, // Immer Rüstung oder Accessory – niemals Waffe
-        type: spec.type,
-        art: spec.art,
-        de: spec.de,
-        en: spec.en,
-        rarity: spec.rarity,
-        str: spec.str,
-        agi: spec.agi,
+        uid: 'bossset_' + floor + '_' + pickedSlot + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        slot: pickedSlot,
+        type: 'Boss-Set',
+        art,
+        bossSetKey: setDef.key,
+        bossSetFloor: floor,
+        bossSetColor: setDef.color,
+        de: deName,
+        en: enName,
+        rarity: setDef.rarity,
+        str: Math.round((16 + floor * 0.75) * (pickedSlot === 'chest' ? 1.25 : 1.0)),
+        agi: Math.round((6 + floor * 0.22) * tierMult * 0.35),
         sellPrice: rar.sell
       };
       markDiscovered(item);
@@ -1959,7 +2014,6 @@
       const todayIdx = getTodayWeekdayIndex();
       h.weekDays[todayIdx] = true;
 
-      // Falls alle 7 Tage (Mo–So) dieser Woche ausgefüllt wurden, direkt Wochenfarbe wechseln
       if (h.weekDays.every(Boolean)) {
         h.completedWeeks = (h.completedWeeks || 0) + 1;
         h.weekDays = [false, false, false, false, false, false, false];
@@ -1968,7 +2022,6 @@
       state.coins += h.coins;
       grantXP(Math.max(15, Math.round(h.coins * 0.75)));
 
-      // Streak steigt ERST, wenn alle verfügbaren Gewohnheiten erledigt sind
       evaluateFullHabitsStreak(now);
       save();
     }
@@ -2112,7 +2165,7 @@
       const html = `
         <div style="text-align:center; padding:8px 0;">
           <div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">
-            1 Item • Pity: ${state.chestPity}/${chestDef.hardPity || 16}
+            1 Item • Pity: ${state.chestPity}/${chestDef.hardPity || 16} • <span style="color:#e879f9;">${state.lang === 'de' ? 'Boss-Sets nicht in Truhen' : 'Boss sets excluded'}</span>
           </div>
           <div class="pool-preview-strip">${availChips}</div>
 
@@ -2450,12 +2503,16 @@
       if (!it) return;
       const rar = getRarityMeta(it.rarity);
       const isEq = state.equipped[it.slot] === uid;
+      const setInfo = it.bossSetFloor && BOSS_ARMOR_SETS[it.bossSetFloor]
+        ? `<div style="margin-top:6px; color:#e9d5ff; font-size:0.74rem;">👑 ${BOSS_ARMOR_SETS[it.bossSetFloor][state.lang]} (4/4 Bonus: +${BOSS_ARMOR_SETS[it.bossSetFloor].bonus.hp}% HP, +${BOSS_ARMOR_SETS[it.bossSetFloor].bonus.str}% STR, +${BOSS_ARMOR_SETS[it.bossSetFloor].bonus.def}% DEF, +${BOSS_ARMOR_SETS[it.bossSetFloor].bonus.agi}% AGI)</div>`
+        : '';
 
       const html = `
         <div style="text-align:center; margin-bottom:12px;">
           <canvas id="det-cv-${it.uid}" width="96" height="96" style="width:80px; height:80px; background:#070c18; border:2px solid ${rar.hex}; border-radius:14px; padding:6px;"></canvas>
           <div style="font-size:1.05rem; font-weight:900; color:${rar.hex}; margin-top:8px;">${tplName(it)}</div>
           <div style="font-size:0.78rem; color:var(--muted);">${rName(it.rarity)} • ${it.type} (${it.slot})</div>
+          ${setInfo}
         </div>
         <div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.84rem;">
           <div>⚔️ Strength: <strong style="color:${it.str >= 0 ? '#4ade80' : '#f87171'};">${it.str >= 0 ? '+' + it.str : it.str}</strong></div>
@@ -2579,7 +2636,7 @@
     }
 
     /* ==========================================================================
-       9. DUNGEONS (1–120), DODGE-ANIMATION, BOSS-SIEGFENSTER & BOSS-DROPS
+       9. DUNGEONS (1–120), BOSS-INTRO, 4ER-BOSS-SET-DROPS & KAMPF
        ========================================================================== */
     const MAX_FLOOR = 120;
 
@@ -2590,7 +2647,6 @@
     function getEncounterList(floor) {
       const world = getWorldForFloor(floor);
       const unit = ((floor - 1) % 10) + 1;
-      // Steilere Skalierung ab Ebene 100, damit 111–120 echte Monarch-/Geheimnis-Rüstung erfordert
       const baseScale = Math.pow(1.088, floor - 1);
       const highTierBoost = floor > 100 ? Math.pow(1.14, floor - 100) : 1;
       const scale = baseScale * highTierBoost;
@@ -2672,13 +2728,13 @@
     function renderSelectedFloorSummary() {
       const enc = getEncounterList(state.selectedDungeon);
       const firstE = enc.enemies[0];
-      const specDrop = BOSS_SPECIAL_DROPS[state.selectedDungeon];
+      const bossSet = BOSS_ARMOR_SETS[state.selectedDungeon];
       document.getElementById('sel-floor-title').textContent =
         `${state.lang === 'de' ? 'Ebene' : 'Floor'} ${state.selectedDungeon} • ${enc.world[state.lang]}`;
       document.getElementById('sel-floor-count').textContent =
         `${state.lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`;
       document.getElementById('sel-floor-info').textContent =
-        `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk}${enc.isBoss && specDrop ? ` • 👑 ${specDrop[state.lang]} + Truhe` : ''}`;
+        `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk}${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (4/4 Set) + Truhe` : ''}`;
 
       const postBox = document.getElementById('post-battle-choice');
       if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
@@ -2735,7 +2791,7 @@
 
       battleState = {
         active: true,
-        busy: false,
+        busy: true,
         floor: state.selectedDungeon,
         world: enc.world,
         isBoss: enc.isBoss,
@@ -2744,6 +2800,44 @@
         playerHp: stats.hp,
         playerMaxHp: stats.hp
       };
+
+      activeBattleWindow = true;
+
+      if (enc.isBoss) {
+        const bossEnemy = enc.enemies[0];
+        const bossSet = BOSS_ARMOR_SETS[battleState.floor];
+        const introHTML = `
+          <div class="boss-intro-box">
+            <div style="font-size:0.72rem; letter-spacing:2px; color:#fca5a5; font-weight:900;">⚠️ BOSS ALARM • EBENE ${battleState.floor}</div>
+            <div class="boss-intro-anim" style="margin:10px 0;">
+              <canvas id="boss-intro-cv" width="128" height="128" class="idle-bob" style="width:118px; height:118px; margin:0 auto; display:block;"></canvas>
+            </div>
+            <div style="font-size:1.12rem; font-weight:900; color:#fff;">${bossEnemy.name}</div>
+            <div style="font-size:0.76rem; color:var(--gold); margin-top:4px;">
+              ${bossSet ? `👑 ${bossSet[state.lang]} • +${bossSet.bonus.hp}% HP / +${bossSet.bonus.str}% STR / +${bossSet.bonus.def}% DEF / +${bossSet.bonus.agi}% AGI` : ''}
+            </div>
+            <button class="btn btn-red" style="width:100%; margin-top:12px;" onclick="startBossBattleAfterIntro()">
+              ⚔️ ${state.lang === 'de' ? 'Kampf beginnen' : 'Enter Boss Fight'}
+            </button>
+          </div>
+        `;
+        pushModal('👑 BOSS INTRO', introHTML, () => {
+          drawEnemyPixelArt('boss-intro-cv', battleState.world, 'boss');
+        });
+        return;
+      }
+
+      renderBattleArenaModal();
+    }
+
+    function startBossBattleAfterIntro() {
+      popModal();
+      renderBattleArenaModal();
+    }
+
+    function renderBattleArenaModal() {
+      const stats = computeStats();
+      const enc = { enemies: battleState.enemies };
 
       const modalHTML = `
         <div class="battle-stage-box" id="arena-camera-box">
@@ -2788,7 +2882,7 @@
         </div>
       `;
 
-      activeBattleWindow = true;
+      battleState.busy = false;
       pushModal(`${state.lang === 'de' ? 'Ebene' : 'Floor'} ${battleState.floor} • ${battleState.world[state.lang]}`, modalHTML, () => {
         drawHeroPixelArt('mw-player-cv');
         updatePlayerHPVisuals();
@@ -2969,7 +3063,6 @@
         const stats = computeStats();
         const enemy = battleState.enemies[battleState.waveIdx];
 
-        // Gegner hat eine kleine Ausweichchance (bis zu 12%) mit visueller Dodge-Animation
         const enemyDodgeChance = Math.min(0.12, 0.03 + battleState.floor * 0.0006);
         if (Math.random() < enemyDodgeChance) {
           await runDodgeAnimation('enemy');
@@ -3053,7 +3146,7 @@
           };
           state.chestInventory.push(chestEntry);
 
-          const specialItem = buildBossSpecialItem(finishedFloor);
+          const specialItem = buildBossSetPieceDrop(finishedFloor);
           if (specialItem) state.inventory.push(specialItem);
 
           save();
@@ -3070,6 +3163,7 @@
 
     function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry, specialItem) {
       const rar = specialItem ? getRarityMeta(specialItem.rarity) : null;
+      const setDef = BOSS_ARMOR_SETS[floor];
       const html = `
         <div style="text-align:center;">
           <div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">
@@ -3096,7 +3190,7 @@
               <canvas id="vic-item-cv" width="64" height="64" style="width:46px; height:46px;"></canvas>
               <div>
                 <div style="font-weight:800; color:${rar.hex};">✨ ${tplName(specialItem)}</div>
-                <div style="font-size:0.72rem; color:var(--muted);">${rName(specialItem.rarity)} • ${specialItem.type} (${t('slot' + specialItem.slot.charAt(0).toUpperCase() + specialItem.slot.slice(1))})</div>
+                <div style="font-size:0.72rem; color:var(--muted);">${rName(specialItem.rarity)} • ${setDef ? setDef[state.lang] : specialItem.type} (${t('slot' + specialItem.slot.charAt(0).toUpperCase() + specialItem.slot.slice(1))})</div>
                 <div style="font-size:0.74rem; margin-top:2px;">⚔️ +${specialItem.str} | 💨 ${specialItem.agi >= 0 ? '+' + specialItem.agi : specialItem.agi}</div>
               </div>
             </div>
@@ -3137,7 +3231,7 @@
     }
 
     /* ==========================================================================
-       10. DETAILREICHE PIXEL-ART (Charakter, Gegner, Truhen & Items)
+       10. DETAILREICHE PIXEL-ART (Akkurate Waffe, Zweite Hand & Rüstung)
        ========================================================================== */
     function drawHeroPixelArt(canvasId) {
       const c = document.getElementById(canvasId);
@@ -3166,10 +3260,14 @@
       }
 
       if (eqHelm) {
-        const hCol = getRarityMeta(eqHelm.rarity).hex;
+        const hCol = eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex;
         p(9, 1, 5, 2, '#ef4444');
         p(7, 3, 10, 4, '#050811');
         p(7, 3, 10, 3, hCol);
+        if (eqHelm.art === 'bonehelm') {
+          p(6, 5, 2, 3, '#f8fafc');
+          p(16, 5, 2, 3, '#f8fafc');
+        }
         p(8, 6, 8, 5, '#fed7aa');
         p(8, 6, 8, 2, '#d9770644');
         p(9, 8, 2, 2, '#050811');
@@ -3187,7 +3285,7 @@
         p(13, 8, 1, 1, state.appearance.trim);
       }
 
-      const chestCol = eqChest ? getRarityMeta(eqChest.rarity).hex : state.appearance.outfit;
+      const chestCol = eqChest ? (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex) : state.appearance.outfit;
       p(6, 11, 12, 9, '#050811');
       p(7, 12, 10, 7, chestCol);
       p(8, 12, 3, 2, '#ffffff38');
@@ -3197,33 +3295,82 @@
       p(7, 18, 10, 2, '#78350f');
       p(11, 18, 2, 2, '#fbbf24');
 
-      const legsCol = eqLegs ? getRarityMeta(eqLegs.rarity).hex : '#0f172a';
+      const legsCol = eqLegs ? (eqLegs.bossSetColor || getRarityMeta(eqLegs.rarity).hex) : '#0f172a';
       p(7, 20, 4, 7, legsCol);
       p(13, 20, 4, 7, legsCol);
       p(8, 21, 1, 5, '#ffffff22');
       p(14, 21, 1, 5, '#ffffff22');
 
-      const bootsCol = eqBoots ? getRarityMeta(eqBoots.rarity).hex : '#475569';
+      const bootsCol = eqBoots ? (eqBoots.bossSetColor || getRarityMeta(eqBoots.rarity).hex) : '#475569';
       p(6, 27, 5, 3, bootsCol);
       p(13, 27, 5, 3, bootsCol);
 
+      /* AKKURATE WAFFE IN DER HAND */
       if (eqWeapon) {
         const wCol = getRarityMeta(eqWeapon.rarity).hex;
-        p(20, 2, 2, 16, wCol);
-        p(20, 3, 1, 13, '#ffffff88');
-        p(18, 18, 6, 2, '#fbbf24');
-        p(20, 20, 2, 4, '#92400e');
+        const art = eqWeapon.art;
+        if (art === 'hammer' || art === 'chainhammer' || art === 'morningstar') {
+          p(20, 12, 2, 12, '#92400e');
+          p(17, 8, 8, 5, '#050811');
+          p(18, 9, 6, 3, wCol);
+          p(18, 9, 6, 1, '#ffffff88');
+          if (art === 'morningstar') {
+            p(17, 9, 1, 3, '#fbbf24');
+            p(24, 9, 1, 3, '#fbbf24');
+          }
+        } else if (art === 'axe' || art === 'twinaxe') {
+          p(20, 9, 2, 15, '#92400e');
+          p(18, 10, 2, 6, wCol);
+          if (art === 'twinaxe') p(22, 10, 2, 6, wCol);
+        } else if (art === 'bow' || art === 'daggerbow' || art === 'spearbow') {
+          p(21, 7, 2, 15, wCol);
+          p(20, 7, 1, 15, '#e2e8f0');
+          p(19, 14, 4, 1, '#fbbf24');
+        } else if (art === 'crossbow') {
+          p(18, 14, 6, 2, '#92400e');
+          p(19, 11, 2, 8, wCol);
+        } else if (art === 'spear') {
+          p(20, 10, 2, 15, '#92400e');
+          p(19, 4, 4, 6, wCol);
+        } else if (art === 'dagger' || art === 'blade') {
+          p(20, 12, 2, 7, wCol);
+          p(19, 19, 4, 1, '#fbbf24');
+          p(20, 20, 2, 3, '#92400e');
+        } else if (art === 'dualsword') {
+          p(19, 5, 2, 14, wCol);
+          p(22, 7, 2, 12, wCol);
+          p(18, 19, 7, 1, '#fbbf24');
+        } else {
+          // Schwert / Großschwert / Klinge
+          const wThick = art === 'gsword' ? 3 : 2;
+          p(20, 4, wThick, 15, wCol);
+          p(20, 5, 1, 12, '#ffffff88');
+          p(18, 19, 6, 2, '#fbbf24');
+          p(20, 21, 2, 4, '#92400e');
+        }
       }
 
+      /* AKKURATE ZWEITE HAND (KLEIN & DESIGNTREU) */
       if (eqAcc) {
         const aCol = getRarityMeta(eqAcc.rarity).hex;
         if (eqAcc.art === 'shield') {
-          p(1, 11, 4, 10, '#050811');
-          p(2, 12, 2, 8, aCol);
-          p(2, 14, 2, 3, '#ffffff88');
+          p(2, 13, 3, 7, '#050811');
+          p(3, 14, 2, 5, aCol);
+          p(3, 15, 1, 2, '#ffffff88');
+        } else if (eqAcc.art === 'ring') {
+          p(3, 16, 2, 2, aCol);
+        } else if (eqAcc.art === 'potion') {
+          p(3, 15, 2, 3, aCol);
+          p(3, 14, 2, 1, '#e2e8f0');
+        } else if (eqAcc.art === 'lantern') {
+          p(3, 14, 2, 3, aCol);
+          p(3, 15, 1, 1, '#fef08a');
+        } else if (eqAcc.art === 'tome') {
+          p(2, 15, 3, 3, aCol);
+          p(3, 16, 2, 1, '#f8fafc');
         } else {
-          p(1, 15, 3, 4, aCol);
-          p(2, 16, 1, 2, '#ffffff');
+          p(2, 15, 2, 3, aCol);
+          p(3, 16, 1, 1, '#ffffff');
         }
       }
     }
@@ -3326,9 +3473,9 @@
       ctx.clearRect(0, 0, c.width, c.height);
 
       const rar = getRarityMeta(item.rarity);
-      const mainCol = silhouetteMode ? '#64748b' : rar.hex;
+      const mainCol = silhouetteMode ? '#64748b' : (item.bossSetColor || rar.hex);
       const accentCol = silhouetteMode ? '#475569' : '#fbbf24';
-      const armorCol = silhouetteMode ? '#64748b' : (item.type === 'Heavy' ? '#cbd5e1' : (item.type === 'Light' ? '#b45309' : '#94a3b8'));
+      const armorCol = silhouetteMode ? '#64748b' : (item.bossSetColor || (item.type === 'Heavy' ? '#cbd5e1' : (item.type === 'Light' ? '#b45309' : '#94a3b8')));
       const woodCol = silhouetteMode ? '#475569' : '#92400e';
 
       const px = 4;
@@ -3445,6 +3592,15 @@
 
       document.getElementById('char-streak-val').textContent = state.streak;
       document.getElementById('char-streak-boost').textContent = `+${stats.streakBoostPct}% All Stats`;
+
+      const setBox = document.getElementById('active-set-bonus-box');
+      if (stats.setBonus) {
+        const b = stats.setBonus.bonus;
+        setBox.style.display = 'block';
+        setBox.textContent = `👑 ${stats.setBonus[state.lang]} (4/4): +${b.hp}% HP, +${b.str}% STR, +${b.def}% DEF, +${b.agi}% AGI`;
+      } else {
+        setBox.style.display = 'none';
+      }
 
       document.getElementById('stat-hp').textContent = stats.hp;
       document.getElementById('stat-def').textContent = stats.def;
