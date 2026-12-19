@@ -471,6 +471,129 @@
     .path-node.locked { opacity: 0.45; cursor: not-allowed; }
     .path-node.boss-node { border-style: dashed; }
 
+    /* SCHMIEDE AMBOSS & SPRECHBLASE (NEU) */
+    .forge-scene {
+      background: radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.25), #070c18 72%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .forge-speech-bubble {
+      flex: 1;
+      background: #0f172a;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #f8fafc;
+      position: relative;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.16);
+    }
+    .forge-quick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--gold);
+      color: #fde047;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin: 5px 5px 0 0;
+      cursor: pointer;
+    }
+    .forge-quick-chip:active { transform: scale(0.95); }
+    .forge-anvil-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+    .forge-slot-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 12px;
+      background: #0d1629;
+      border: 2px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+    .forge-slot-box.filled {
+      border-style: solid;
+      border-color: var(--cyan);
+    }
+
+    /* BESTIARIUM (NEU) */
+    .bestiary-page {
+      background: linear-gradient(180deg, #161b2e 0%, #0b1020 100%);
+      border: 2px solid #b45309;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.08);
+    }
+    .bestiary-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: #070c18;
+    }
+    .bestiary-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* OPEN ALL REWARDS DRAWER (NEU) */
+    .openall-rewards-box {
+      background: #070c18;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 9px;
+      margin-bottom: 10px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+    .openall-rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .openall-item-chip {
+      background: #0d1629;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+
     /* BOSS INTRO */
     .boss-intro-box {
       text-align: center;
@@ -932,7 +1055,10 @@
       <div class="sys-box">
         <div class="sys-box-title">
           <span id="lbl-dungeon-path-title">🗺️ Dungeon-Pfad (Ebene 1–120)</span>
-          <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/120</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-purple btn-sm" onclick="openBestiaryModal()">📕 <span id="lbl-bestiary-btn">Bestiarium</span></button>
+            <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/120</span>
+          </div>
         </div>
         <div class="dungeon-path-wrap" id="dungeon-path"></div>
       </div>
@@ -1001,6 +1127,10 @@
         autoEquip: 'Auto-Equip',
         catalogBtn: 'Katalog',
         forgeBtn: 'Schmiede',
+        bestiaryBtn: 'Bestiarium',
+        openAll: 'Öffne Alle',
+        rewardsTitle: 'Belohnungen:',
+        claimRewards: 'Belohnung einsammeln',
         levelGrowth: 'Level + Streak',
         dmgStat: 'Schaden (Damage)',
         resistSuffix: '% Resistenz',
@@ -1042,6 +1172,10 @@
         autoEquip: 'Auto-Equip',
         catalogBtn: 'Catalog',
         forgeBtn: 'Blacksmith',
+        bestiaryBtn: 'Bestiary',
+        openAll: 'Open All',
+        rewardsTitle: 'Rewards:',
+        claimRewards: 'Claim Rewards',
         levelGrowth: 'Level + Streak',
         dmgStat: 'Damage Output',
         resistSuffix: '% Resistance',
@@ -1174,7 +1308,10 @@
       { id: 'f_daggerbow', aArt: 'bow', bArt: 'dagger', slot: 'weapon', type: 'Dolch-Bogen', art: 'daggerbow', de: 'Dolch-Schleuderbogen', en: 'Dagger-Shot Bow', agiBonus: 16 },
       { id: 'f_chainhammer', aArt: 'hammer', bArt: 'morningstar', slot: 'weapon', type: 'Kettenhammer', art: 'chainhammer', de: 'Ketten-Kriegshammer', en: 'Chained Warhammer', agiBonus: -6 },
       { id: 'f_spearbow', aArt: 'spear', bArt: 'bow', slot: 'weapon', type: 'Wurfspeer-Bogen', art: 'spearbow', de: 'Sturm-Speerbogen', en: 'Storm Lancebow', agiBonus: 11 },
-      { id: 'f_twinaxe', aArt: 'axe', bArt: 'gsword', slot: 'weapon', type: 'Henkersklinge', art: 'twinaxe', de: 'Henkers-Doppelaxt', en: 'Executioner Greataxe', agiBonus: -5 }
+      { id: 'f_twinaxe', aArt: 'axe', bArt: 'gsword', slot: 'weapon', type: 'Henkersklinge', art: 'twinaxe', de: 'Henkers-Doppelaxt', en: 'Executioner Greataxe', agiBonus: -5 },
+      // 2 NEUE FUSIONEN
+      { id: 'f_magestaff', aArt: 'blade', bArt: 'rune', slot: 'weapon', type: 'Magiestab', art: 'magestaff', de: 'Magiestab', en: 'Arcane Staff', agiBonus: 10, rangedDefBonus: 5 },
+      { id: 'f_assassinsdagger', aArt: 'tome', bArt: 'dagger', slot: 'weapon', type: 'Assassins Dagger', art: 'assassinsdagger', de: 'Assassins Dagger', en: 'Assassins Dagger', agiBonus: 18, enemyDodgeReducePct: 4 }
     ];
 
     /* Angepasste Truhenpreise */
@@ -1197,19 +1334,20 @@
       { id: 's8', de: 'Legendär/Weiß', en: 'Leg/Monarch', type: 'item', rarity: 5, weight: 2.0 }
     ];
 
+    /* 12 BIOME MIT SCHWÄCHEN (+30% BASISWAFFE / +50% FUSIONSWAFFE) & SET-EMPFEHLUNG */
     const DUNGEON_WORLDS = [
-      { min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1', mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
-      { min: 11, max: 20, de: 'Die Apokalypse', en: 'The Apocalypse', color: '#4ade80', mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
-      { min: 21, max: 30, de: 'Verfluchter Wald', en: 'Cursed Forest', color: '#a3e635', mobs: [{ de: 'Schatten-Spinne', en: 'Shadow Spider', kind: 'spider' }, { de: 'Wilder Kamm-Vogel', en: 'Crested Wyvern-Hen', kind: 'wyvern' }, { de: 'Wald-Bestie', en: 'Forest Brute', kind: 'mutant' }], boss: { de: 'Wächter des Waldes', en: 'Forest Sovereign', kind: 'boss' } },
-      { min: 31, max: 40, de: 'Vulkaninsel', en: 'Magma Core', color: '#fb923c', mobs: [{ de: 'Glut-Bestie', en: 'Ember Brute', kind: 'mutant' }, { de: 'Magma-Schlange', en: 'Magma Serpent', kind: 'serpent' }, { de: 'Kessel-Konstrukt', en: 'Furnace Construct', kind: 'construct' }], boss: { de: 'Blutroter Ritter Igris', en: 'Blood-Red Knight Igris', kind: 'boss' } },
-      { min: 41, max: 50, de: 'Ewiges Eis', en: 'Eternal Frost', color: '#38bdf8', mobs: [{ de: 'Frost-Spinne', en: 'Frost Spider', kind: 'spider' }, { de: 'Eis-Gargoyle', en: 'Frost Gargoyle', kind: 'gargoyle' }, { de: 'Kristall-Schleim', en: 'Crystal Slime', kind: 'slime' }], boss: { de: 'Frostmonarch Sillad', en: 'Frost Monarch Sillad', kind: 'boss' } },
-      { min: 51, max: 60, de: 'Ameisen-Nest', en: 'Ant Nest', color: '#c084fc', mobs: [{ de: 'Panzer-Spinne', en: 'Armored Spider', kind: 'spider' }, { de: 'Schwärmer-Bestie', en: 'Swarm Maw', kind: 'maw' }, { de: 'Stalker-Drohne', en: 'Stalker Lurker', kind: 'stalker' }], boss: { de: 'Ameisenkönig Beru', en: 'Ant King Beru', kind: 'boss' } },
-      { min: 61, max: 70, de: 'Dämonenturm', en: 'Demon Spire', color: '#f87171', mobs: [{ de: 'Höllen-Gargoyle', en: 'Hell Gargoyle', kind: 'gargoyle' }, { de: 'Abgrund-Schlund', en: 'Abyss Maw', kind: 'maw' }, { de: 'Fluch-Schleim', en: 'Hex Slime', kind: 'slime' }], boss: { de: 'Dämonenfürst Baran', en: 'Demon Lord Baran', kind: 'boss' } },
-      { min: 71, max: 80, de: 'Ruinen-Tempel', en: 'Ancient Ruins', color: '#facc15', mobs: [{ de: 'Wächter-Konstrukt', en: 'Sentinel Construct', kind: 'construct' }, { de: 'Ruinen-Schlange', en: 'Ruin Serpent', kind: 'serpent' }, { de: 'Wächter-Pirschläufer', en: 'Ruins Stalker', kind: 'stalker' }], boss: { de: 'System-Architekt', en: 'System Architect', kind: 'boss' } },
-      { min: 81, max: 90, de: 'Leeren-Riss', en: 'Void Rift', color: '#f472b6', mobs: [{ de: 'Leeren-Spinne', en: 'Void Spider', kind: 'spider' }, { de: 'Leeren-Schlund', en: 'Void Maw', kind: 'maw' }, { de: 'Riss-Konstrukt', en: 'Rift Construct', kind: 'construct' }], boss: { de: 'Fürst der Leere', en: 'Lord of the Void', kind: 'boss' } },
-      { min: 91, max: 100, de: 'Monarchen-Thron', en: 'Monarch Throne', color: '#ffffff', mobs: [{ de: 'Garde-Gargoyle', en: 'Royal Gargoyle', kind: 'gargoyle' }, { de: 'Thron-Bestie', en: 'Monarch Brute', kind: 'mutant' }, { de: 'Kaiser-Schlange', en: 'Dragon Serpent', kind: 'serpent' }], boss: { de: 'Drachenkaiser Antares', en: 'Dragon Emperor Antares', kind: 'boss' } },
-      { min: 101, max: 110, de: 'Abyssaler Abgrund', en: 'Abyssal Chasm', color: '#f97316', mobs: [{ de: 'Abyss-Wächter', en: 'Abyss Warden', kind: 'construct' }, { de: 'Abgrund-Bestie', en: 'Abyss Brute', kind: 'mutant' }, { de: 'Schatten-Schlund', en: 'Shadow Maw', kind: 'maw' }], boss: { de: 'Hüter des Abgrunds', en: 'Abyssal Warden Rex', kind: 'boss' } },
-      { min: 111, max: 120, de: 'Gott-Monarchen-Citadelle', en: 'Sovereign Citadel', color: '#e879f9', mobs: [{ de: 'Monarchen-Gargoyle', en: 'Sovereign Gargoyle', kind: 'gargoyle' }, { de: 'Astral-Schlange', en: 'Astral Serpent', kind: 'serpent' }, { de: 'Sternen-Pirschläufer', en: 'Astral Stalker', kind: 'stalker' }], boss: { de: 'Ewiger Monarch Ashborn', en: 'Eternal Monarch Ashborn', kind: 'boss' } }
+      { min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1', weakArt: 'sword', weakName: { de: 'Ritterschwert', en: 'Sword' }, weakBonusPct: 30, setRec: { de: 'Start-Gear / Baruka-Knochenset', en: 'Starter Gear / Baruka Bone Set' }, mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
+      { min: 11, max: 20, de: 'Die Apokalypse', en: 'The Apocalypse', color: '#4ade80', weakArt: 'dagger', weakName: { de: 'Giftdolch', en: 'Dagger' }, weakBonusPct: 30, setRec: { de: 'Baruka-Knochenset (4/4)', en: 'Baruka Bone Set (4/4)' }, mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
+      { min: 21, max: 30, de: 'Verfluchter Wald', en: 'Cursed Forest', color: '#a3e635', weakArt: 'axe', weakName: { de: 'Streitaxt', en: 'Battleaxe' }, weakBonusPct: 30, setRec: { de: 'Seuchenkoloss-Set (4/4)', en: 'Blight Set (4/4)' }, mobs: [{ de: 'Schatten-Spinne', en: 'Shadow Spider', kind: 'spider' }, { de: 'Wilder Kamm-Vogel', en: 'Crested Wyvern-Hen', kind: 'wyvern' }, { de: 'Wald-Bestie', en: 'Forest Brute', kind: 'mutant' }], boss: { de: 'Wächter des Waldes', en: 'Forest Sovereign', kind: 'boss' } },
+      { min: 31, max: 40, de: 'Vulkaninsel', en: 'Magma Core', color: '#fb923c', weakArt: 'spear', weakName: { de: 'Sturmspeer', en: 'Spear' }, weakBonusPct: 30, setRec: { de: 'Waldwächter-Set (4/4)', en: 'Forest Set (4/4)' }, mobs: [{ de: 'Glut-Bestie', en: 'Ember Brute', kind: 'mutant' }, { de: 'Magma-Schlange', en: 'Magma Serpent', kind: 'serpent' }, { de: 'Kessel-Konstrukt', en: 'Furnace Construct', kind: 'construct' }], boss: { de: 'Blutroter Ritter Igris', en: 'Blood-Red Knight Igris', kind: 'boss' } },
+      { min: 41, max: 50, de: 'Ewiges Eis', en: 'Eternal Frost', color: '#38bdf8', weakArt: 'hammer', weakName: { de: 'Kriegshammer', en: 'Warhammer' }, weakBonusPct: 30, setRec: { de: 'Blutritter-Set (4/4)', en: 'Blood Knight Set (4/4)' }, mobs: [{ de: 'Frost-Spinne', en: 'Frost Spider', kind: 'spider' }, { de: 'Eis-Gargoyle', en: 'Frost Gargoyle', kind: 'gargoyle' }, { de: 'Kristall-Schleim', en: 'Crystal Slime', kind: 'slime' }], boss: { de: 'Frostmonarch Sillad', en: 'Frost Monarch Sillad', kind: 'boss' } },
+      { min: 51, max: 60, de: 'Ameisen-Nest', en: 'Ant Nest', color: '#c084fc', weakArt: 'bow', weakName: { de: 'Langbogen', en: 'Bow' }, weakBonusPct: 30, setRec: { de: 'Frostmonarch-Set (4/4)', en: 'Frost Monarch Set (4/4)' }, mobs: [{ de: 'Panzer-Spinne', en: 'Armored Spider', kind: 'spider' }, { de: 'Schwärmer-Bestie', en: 'Swarm Maw', kind: 'maw' }, { de: 'Stalker-Drohne', en: 'Stalker Lurker', kind: 'stalker' }], boss: { de: 'Ameisenkönig Beru', en: 'Ant King Beru', kind: 'boss' } },
+      { min: 61, max: 70, de: 'Dämonenturm', en: 'Demon Spire', color: '#f87171', weakArt: 'gsword', weakName: { de: 'Großschwert', en: 'Greatsword' }, weakBonusPct: 30, setRec: { de: 'Chitinkönig-Set (4/4)', en: 'Chitin King Set (4/4)' }, mobs: [{ de: 'Höllen-Gargoyle', en: 'Hell Gargoyle', kind: 'gargoyle' }, { de: 'Abgrund-Schlund', en: 'Abyss Maw', kind: 'maw' }, { de: 'Fluch-Schleim', en: 'Hex Slime', kind: 'slime' }], boss: { de: 'Dämonenfürst Baran', en: 'Demon Lord Baran', kind: 'boss' } },
+      { min: 71, max: 80, de: 'Ruinen-Tempel', en: 'Ancient Ruins', color: '#facc15', weakArt: 'morningstar', weakName: { de: 'Morgenstern', en: 'Morningstar' }, weakBonusPct: 30, setRec: { de: 'Höllenfürst-Set (4/4)', en: 'Demon Lord Set (4/4)' }, mobs: [{ de: 'Wächter-Konstrukt', en: 'Sentinel Construct', kind: 'construct' }, { de: 'Ruinen-Schlange', en: 'Ruin Serpent', kind: 'serpent' }, { de: 'Wächter-Pirschläufer', en: 'Ruins Stalker', kind: 'stalker' }], boss: { de: 'System-Architekt', en: 'System Architect', kind: 'boss' } },
+      { min: 81, max: 90, de: 'Leeren-Riss', en: 'Void Rift', color: '#f472b6', weakArt: 'magestaff', weakName: { de: 'Magiestab (Fusion)', en: 'Arcane Staff (Fusion)' }, weakBonusPct: 50, setRec: { de: 'Architekten-Set (4/4)', en: 'Architect Set (4/4)' }, mobs: [{ de: 'Leeren-Spinne', en: 'Void Spider', kind: 'spider' }, { de: 'Leeren-Schlund', en: 'Void Maw', kind: 'maw' }, { de: 'Riss-Konstrukt', en: 'Rift Construct', kind: 'construct' }], boss: { de: 'Fürst der Leere', en: 'Lord of the Void', kind: 'boss' } },
+      { min: 91, max: 100, de: 'Monarchen-Thron', en: 'Monarch Throne', color: '#ffffff', weakArt: 'assassinsdagger', weakName: { de: 'Assassins Dagger (Fusion)', en: 'Assassins Dagger (Fusion)' }, weakBonusPct: 50, setRec: { de: 'Leerenfürst-Set (4/4)', en: 'Void Lord Set (4/4)' }, mobs: [{ de: 'Garde-Gargoyle', en: 'Royal Gargoyle', kind: 'gargoyle' }, { de: 'Thron-Bestie', en: 'Monarch Brute', kind: 'mutant' }, { de: 'Kaiser-Schlange', en: 'Dragon Serpent', kind: 'serpent' }], boss: { de: 'Drachenkaiser Antares', en: 'Dragon Emperor Antares', kind: 'boss' } },
+      { min: 101, max: 110, de: 'Abyssaler Abgrund', en: 'Abyssal Chasm', color: '#f97316', weakArt: 'chainhammer', weakName: { de: 'Kettenhammer (Fusion)', en: 'Chained Warhammer (Fusion)' }, weakBonusPct: 50, setRec: { de: 'Drachenkaiser-Set (4/4)', en: 'Dragon Emperor Set (4/4)' }, mobs: [{ de: 'Abyss-Wächter', en: 'Abyss Warden', kind: 'construct' }, { de: 'Abgrund-Bestie', en: 'Abyss Brute', kind: 'mutant' }, { de: 'Schatten-Schlund', en: 'Shadow Maw', kind: 'maw' }], boss: { de: 'Hüter des Abgrunds', en: 'Abyssal Warden Rex', kind: 'boss' } },
+      { min: 111, max: 120, de: 'Gott-Monarchen-Citadelle', en: 'Sovereign Citadel', color: '#e879f9', weakArt: 'dualsword', weakName: { de: 'Doppelschwert (Fusion)', en: 'Twinblade (Fusion)' }, weakBonusPct: 50, setRec: { de: 'Abyss- / Monarchen-Set (4/4)', en: 'Abyss / Monarch Set (4/4)' }, mobs: [{ de: 'Monarchen-Gargoyle', en: 'Sovereign Gargoyle', kind: 'gargoyle' }, { de: 'Astral-Schlange', en: 'Astral Serpent', kind: 'serpent' }, { de: 'Sternen-Pirschläufer', en: 'Astral Stalker', kind: 'stalker' }], boss: { de: 'Ewiger Monarch Ashborn', en: 'Eternal Monarch Ashborn', kind: 'boss' } }
     ];
 
     const RANDOM_QUESTS = [
@@ -1277,7 +1415,6 @@
         streak: 0,
         streakAwardedTodayKey: '',
         chestPity: 0,
-        strBoostTier: 0,
         habits: [
           { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
           { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
@@ -1306,7 +1443,6 @@
     if (!state.lang) state.lang = 'de';
     if (typeof state.streak !== 'number') state.streak = 0;
     if (typeof state.chestPity !== 'number') state.chestPity = 0;
-    if (typeof state.strBoostTier !== 'number') state.strBoostTier = 0;
     state.habits = (state.habits || []).map(normalizeHabit);
     state.habits.forEach(syncHabitWeekIfNeeded);
 
@@ -1403,7 +1539,7 @@
     }
 
     /* ==========================================================================
-       6. STATS (BIS LVL 120, +10% STREAK, 30/50% STR-BOOST, 4ER-BOSS-SET-BONI)
+       6. STATS (BIS LVL 120, +10% STREAK, 4ER-BOSS-SET-BONI), PITY & SCHMIEDE
        ========================================================================== */
     const MAX_LEVEL = 120;
 
@@ -1432,18 +1568,6 @@
       return state.streak > 0 ? 1.10 : 1.0;
     }
 
-    /* 30% / 50% Damage Boost auf den gesamten STR-Wert */
-    function getStrDamageBoostInfo() {
-      const tier = Number(state.strBoostTier) || 0;
-      if (tier >= 2 || state.level >= 60) {
-        return { pct: 50, mult: 1.50 };
-      }
-      if (tier >= 1 || state.level >= 25) {
-        return { pct: 30, mult: 1.30 };
-      }
-      return { pct: 0, mult: 1.0 };
-    }
-
     function getEquippedBossSetBonus() {
       const slots = ['helm', 'chest', 'legs', 'boots'];
       const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
@@ -1456,13 +1580,12 @@
 
     function computeStats() {
       const streakMult = getStreakBoostMultiplier();
-      const strBoost = getStrDamageBoostInfo();
       const setBonus = getEquippedBossSetBonus();
       const baseHp = 100 + (state.level - 1) * 26;
       let baseDef = 8 + (state.level - 1) * 4;
 
       const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
-      if (eqWeapon && (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow')) baseDef += 4;
+      if (eqWeapon && (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow' || eqWeapon.art === 'magestaff')) baseDef += 5;
       if (eqWeapon && eqWeapon.art === 'crossbow') baseDef += 6;
 
       let baseStr = 14 + (state.level - 1) * 3;
@@ -1479,7 +1602,7 @@
 
       const hpMult = streakMult * (setBonus ? 1 + setBonus.bonus.hp / 100 : 1);
       const defMult = streakMult * (setBonus ? 1 + setBonus.bonus.def / 100 : 1);
-      const strMult = streakMult * strBoost.mult * (setBonus ? 1 + setBonus.bonus.str / 100 : 1);
+      const strMult = streakMult * (setBonus ? 1 + setBonus.bonus.str / 100 : 1);
       const agiMult = streakMult * (setBonus ? 1 + setBonus.bonus.agi / 100 : 1);
 
       const hp = Math.max(20, Math.round(baseHp * hpMult));
@@ -1495,7 +1618,6 @@
         def,
         resistPct,
         str,
-        strBoostPct: strBoost.pct,
         agi,
         dodgePct,
         streakBoostPct: state.streak > 0 ? 10 : 0,
@@ -1705,7 +1827,9 @@
       }
     }
 
-    /* SCHMIEDE */
+    /* ==========================================================================
+       SCHMIEDE-UMBAU (AMBOSS, SCHMIED MIT SPRECHBLASE & SCHNELLAUSWAHL)
+       ========================================================================== */
     function findValidFusionRecipe(w1, w2) {
       if (!w1 || !w2 || w1.uid === w2.uid) return null;
       return FUSION_RECIPES.find(r =>
@@ -1713,39 +1837,146 @@
       ) || null;
     }
 
-    function openForgeModal() {
-      const weapons = state.inventory.filter(i => i.slot === 'weapon');
-      const opts = weapons.map(w => `<option value="${w.uid}">[${rName(w.rarity)}] ${tplName(w)} (${w.type}, ⚔️${w.str})</option>`).join('');
+    function getPossibleFusionsFromInventory() {
+      const candidates = state.inventory.filter(i => i.slot === 'weapon' || i.slot === 'accessory');
+      const matches = [];
+      const seenRecipeIds = new Set();
+
+      for (let i = 0; i < candidates.length; i++) {
+        for (let j = i + 1; j < candidates.length; j++) {
+          const rec = findValidFusionRecipe(candidates[i], candidates[j]);
+          if (rec && !seenRecipeIds.has(rec.id)) {
+            seenRecipeIds.add(rec.id);
+            matches.push({ rec, w1: candidates[i], w2: candidates[j] });
+          }
+        }
+      }
+      return matches;
+    }
+
+    function drawBlacksmithAndAnvil(smithCvId, anvilCvId) {
+      const sc = document.getElementById(smithCvId);
+      if (sc) {
+        const ctx = sc.getContext('2d');
+        ctx.clearRect(0, 0, sc.width, sc.height);
+        const px = 4;
+        const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+        // Schmied Pixel-Art
+        p(5, 2, 6, 3, '#451a03'); // Haare
+        p(5, 5, 6, 4, '#fed7aa'); // Gesicht
+        p(6, 6, 1, 1, '#09070d'); p(9, 6, 1, 1, '#09070d'); // Augen
+        p(5, 8, 6, 2, '#78350f'); // Bart
+        p(4, 10, 8, 5, '#7c2d12'); // Lederschürze
+        p(5, 10, 6, 1, '#fbbf24'); // Gurt
+        p(2, 10, 2, 4, '#fed7aa'); p(12, 10, 2, 4, '#fed7aa'); // Arme
+        p(13, 6, 1, 6, '#92400e'); p(12, 5, 3, 2, '#94a3b8'); // Hammer
+        p(5, 15, 2, 3, '#1e293b'); p(9, 15, 2, 3, '#1e293b'); // Stiefel
+      }
+      const ac = document.getElementById(anvilCvId);
+      if (ac) {
+        const ctx = ac.getContext('2d');
+        ctx.clearRect(0, 0, ac.width, ac.height);
+        const px = 4;
+        const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+        // Amboss Pixel-Art
+        p(1, 5, 14, 3, '#64748b'); // Oberseite
+        p(2, 5, 12, 1, '#cbd5e1'); // Glanz
+        p(0, 6, 3, 2, '#475569');  // Horn links
+        p(5, 8, 6, 3, '#334155');  // Hals
+        p(3, 11, 10, 3, '#1e293b'); // Sockel
+        p(3, 13, 10, 1, '#0f172a'); // Schatten
+      }
+    }
+
+    function openForgeModal(preselectU1 = null, preselectU2 = null) {
+      const items = state.inventory.filter(i => i.slot === 'weapon' || i.slot === 'accessory');
+      const opts = (selUid) => items.map(w =>
+        `<option value="${w.uid}" ${selUid === w.uid ? 'selected' : ''}>[${rName(w.rarity)}] ${tplName(w)} (${w.type}, ⚔️${w.str})</option>`
+      ).join('');
+
+      const possible = getPossibleFusionsFromInventory();
+      let speechHTML = '';
+      if (possible.length === 0) {
+        speechHTML = state.lang === 'de'
+          ? '„Kann dir grade keine Fusion verschmelzen, finde mir noch mehr Waffen.“'
+          : '„Cannot forge any fusion right now, bring me more weapons!“';
+      } else {
+        speechHTML = (state.lang === 'de'
+          ? `„Ich kann dir <b>${possible.length}</b> Fusion(en) schmieden! Tippe zur Schnellauswahl:“`
+          : `„I can forge <b>${possible.length}</b> fusion(s)! Tap to quick-select:“`) +
+          `<div style="margin-top:4px;">` +
+          possible.map(m =>
+            `<button class="forge-quick-chip" onclick="quickSelectForgePair('${m.w1.uid}','${m.w2.uid}')">⚡ ${m.rec[state.lang] || m.rec.de}</button>`
+          ).join('') +
+          `</div>`;
+      }
 
       const recipesHint = FUSION_RECIPES.map(r =>
         `<div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">• <b>${r.aArt}</b> + <b>${r.bArt}</b> → <span style="color:var(--gold);">${r[state.lang]}</span></div>`
       ).join('');
 
+      const u1 = preselectU1 || (possible[0] ? possible[0].w1.uid : (items[0] ? items[0].uid : ''));
+      const u2 = preselectU2 || (possible[0] ? possible[0].w2.uid : (items[1] ? items[1].uid : ''));
+
       const html = `
-        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
-          ${state.lang === 'de'
-            ? 'Nur gültige Katalog-Fusionen sind erlaubt. Basis-Stärke = stärkere Waffe × Bonus (60% +10%, 30% +15%, 9% +20%, 1% +20%). Gleiche Seltenheit: +1 (10% Chance auf +2).'
-            : 'Only valid catalog fusions work. Base STR = stronger weapon × boost (60% +10%, 30% +15%, 9% +20%, 1% +20%). Same rarity: +1 (10% chance for +2).'}
+        <div class="forge-scene">
+          <canvas id="forge-smith-cv" width="68" height="76" class="idle-bob" style="width:68px; height:76px; flex-shrink:0;"></canvas>
+          <div class="forge-speech-bubble">${speechHTML}</div>
         </div>
 
-        <label>${state.lang === 'de' ? 'Waffe 1' : 'Weapon 1'}</label>
-        <select id="forge-w1" onchange="refreshForgeValidation()">${opts || '<option value="">--</option>'}</select>
+        <div class="forge-anvil-row">
+          <div class="forge-slot-box" id="forge-box-1">
+            <canvas id="forge-prev-1" width="64" height="64" style="width:44px; height:44px;"></canvas>
+            <span id="forge-lbl-1">--</span>
+          </div>
+          <div style="text-align:center;">
+            <canvas id="forge-anvil-cv" width="64" height="64" style="width:56px; height:56px; display:block; margin:0 auto;"></canvas>
+            <span style="font-size:0.6rem; color:var(--gold); font-weight:800;">AMBOSS</span>
+          </div>
+          <div class="forge-slot-box" id="forge-box-2">
+            <canvas id="forge-prev-2" width="64" height="64" style="width:44px; height:44px;"></canvas>
+            <span id="forge-lbl-2">--</span>
+          </div>
+        </div>
 
-        <label>${state.lang === 'de' ? 'Waffe 2' : 'Weapon 2'}</label>
-        <select id="forge-w2" onchange="refreshForgeValidation()">${opts || '<option value="">--</option>'}</select>
+        <label>${state.lang === 'de' ? 'Zutat 1 (Waffe / Zweite Hand)' : 'Ingredient 1 (Weapon / Off-Hand)'}</label>
+        <select id="forge-w1" onchange="refreshForgeValidation()">${opts(u1) || '<option value="">--</option>'}</select>
+
+        <label>${state.lang === 'de' ? 'Zutat 2 (Waffe / Zweite Hand)' : 'Ingredient 2 (Weapon / Off-Hand)'}</label>
+        <select id="forge-w2" onchange="refreshForgeValidation()">${opts(u2) || '<option value="">--</option>'}</select>
 
         <div id="forge-status-msg" style="font-size:0.76rem; font-weight:700; margin-bottom:10px; color:#f87171;"></div>
 
         <button class="btn btn-gold" style="width:100%;" id="btn-do-fusion" disabled onclick="executeWeaponFusion()">
-          🔨 ${state.lang === 'de' ? 'Waffen verschmelzen' : 'Fuse Weapons'}
+          🔨 ${state.lang === 'de' ? 'Auf dem Amboss verschmelzen' : 'Forge on Anvil'}
         </button>
 
         <div style="background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:12px;">
-          <div style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Gültige Fusionen' : 'Valid Fusions'}</div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Alle Rezepte' : 'All Recipes'} (${FUSION_RECIPES.length})</div>
           ${recipesHint}
         </div>
       `;
-      pushModal(t('forgeBtn'), html, refreshForgeValidation);
+
+      const afterRender = () => {
+        drawBlacksmithAndAnvil('forge-smith-cv', 'forge-anvil-cv');
+        refreshForgeValidation();
+      };
+
+      if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('forgeBtn')) {
+        replaceTopModal(t('forgeBtn'), html, afterRender);
+      } else {
+        pushModal(t('forgeBtn'), html, afterRender);
+      }
+    }
+
+    function quickSelectForgePair(u1, u2) {
+      const s1 = document.getElementById('forge-w1');
+      const s2 = document.getElementById('forge-w2');
+      if (s1 && s2) {
+        s1.value = u1;
+        s2.value = u2;
+        refreshForgeValidation();
+      }
     }
 
     function refreshForgeValidation() {
@@ -1757,6 +1988,26 @@
 
       const w1 = state.inventory.find(i => i.uid === u1);
       const w2 = state.inventory.find(i => i.uid === u2);
+      const box1 = document.getElementById('forge-box-1');
+      const box2 = document.getElementById('forge-box-2');
+      const lbl1 = document.getElementById('forge-lbl-1');
+      const lbl2 = document.getElementById('forge-lbl-2');
+
+      if (w1) {
+        drawItemPixelArt('forge-prev-1', w1);
+        if (lbl1) lbl1.textContent = tplName(w1);
+        if (box1) box1.classList.add('filled');
+      } else if (box1) {
+        box1.classList.remove('filled');
+      }
+      if (w2) {
+        drawItemPixelArt('forge-prev-2', w2);
+        if (lbl2) lbl2.textContent = tplName(w2);
+        if (box2) box2.classList.add('filled');
+      } else if (box2) {
+        box2.classList.remove('filled');
+      }
+
       const rec = findValidFusionRecipe(w1, w2);
 
       if (!rec) {
@@ -1767,7 +2018,7 @@
         btn.disabled = true;
       } else {
         msgEl.style.color = '#4ade80';
-        msgEl.textContent = `✓ ${state.lang === 'de' ? 'Ergibt' : 'Result'}: ${rec[state.lang]}`;
+        msgEl.textContent = `✓ ${state.lang === 'de' ? 'Ergibt' : 'Result'}: ${rec[state.lang]}${rec.enemyDodgeReducePct ? ' (-4% Gegner-Ausweichen)' : ''}`;
         btn.disabled = false;
       }
     }
@@ -1827,6 +2078,7 @@
         rarity: outRarity,
         str: finalStr,
         agi: finalAgi,
+        enemyDodgeReducePct: match.enemyDodgeReducePct || 0,
         sellPrice: rar.sell
       };
 
@@ -2118,12 +2370,15 @@
       });
     }
 
-    /* TRUHEN-INVENTAR */
+    /* TRUHEN-INVENTAR (+ ÖFFNE ALLE / OPEN ALL) */
     function openChestInventoryModal() {
       const list = state.chestInventory || [];
+      const topBar = list.length > 0
+        ? `<button class="btn btn-green" style="width:100%; margin-bottom:10px;" onclick="startOpenAllChests()">⚡ ${t('openAll')} (${list.length})</button>`
+        : '';
       const body = list.length === 0
         ? `<div style="text-align:center; color:var(--muted); padding:18px; font-size:0.82rem;">${state.lang === 'de' ? 'Noch keine Boss-Truhen im Inventar. Besiege jedes 10. Level (Boss-Ebene), um Truhen zu erhalten!' : 'No boss chests yet. Defeat every 10th floor (Boss) to earn chests!'}</div>`
-        : list.map((ch, idx) => `
+        : topBar + list.map((ch, idx) => `
             <div class="habit-card">
               <div class="habit-top-row">
                 <div style="display:flex; align-items:center; gap:10px;">
@@ -2141,6 +2396,127 @@
       pushModal(`${t('chestInvBtn')} (${list.length})`, body, () => {
         list.forEach((ch, idx) => drawChestPixelArt('cinv-cv-' + idx, ch.chestArt || 'diamond'));
       });
+    }
+
+    async function startOpenAllChests() {
+      if (animationLocked || !state.chestInventory || state.chestInventory.length === 0) return;
+      animationLocked = true;
+      const queue = [...state.chestInventory];
+      const collected = [];
+
+      const renderOpenAllView = (activeChestDef, stripItems, currentStepIdx) => {
+        const rewardChips = collected.map(it => {
+          const rar = getRarityMeta(it.rarity);
+          return `
+            <div class="openall-item-chip" style="border-color:${rar.hex};">
+              <canvas id="oa-rew-${it.uid}" width="48" height="48" style="width:36px; height:36px;"></canvas>
+              <span style="font-size:0.54rem; color:${rar.hex}; font-weight:800; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${tplName(it)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const cardsHTML = stripItems.map((it, idx) => {
+          const rar = getRarityMeta(it.rarity);
+          return `
+            <div class="cs2-card" id="oa-card-${idx}" style="border-color:${rar.hex};">
+              <canvas id="oa-cv-${idx}" width="64" height="64" style="width:46px; height:46px;"></canvas>
+              <span style="font-size:0.56rem; color:${rar.hex}; font-weight:800; white-space:nowrap; overflow:hidden; max-width:95%; text-overflow:ellipsis;">${tplName(it)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const html = `
+          <div>
+            ${collected.length > 0 ? `
+              <div class="openall-rewards-box">
+                <div style="font-size:0.74rem; font-weight:900; color:var(--gold);">${t('rewardsTitle')} (${collected.length}/${queue.length})</div>
+                <div class="openall-rewards-grid">${rewardChips}</div>
+              </div>
+            ` : ''}
+            <div style="text-align:center; font-size:0.76rem; color:var(--cyan); font-weight:800;">
+              ${activeChestDef[state.lang] || activeChestDef.de} (${currentStepIdx + 1}/${queue.length})
+            </div>
+            <div class="cs2-roller-viewport" id="oa-vp">
+              <div class="cs2-marker-line"></div>
+              <div class="cs2-strip" id="oa-strip">${cardsHTML}</div>
+            </div>
+            <div id="oa-footer-btn"></div>
+          </div>
+        `;
+        replaceTopModal(t('openAll'), html, () => {
+          stripItems.forEach((it, idx) => drawItemPixelArt('oa-cv-' + idx, it));
+          collected.forEach(it => drawItemPixelArt('oa-rew-' + it.uid, it));
+        });
+      };
+
+      for (let i = 0; i < queue.length; i++) {
+        const ch = queue[i];
+        const chestDef = SHOP_CHESTS.find(x => x.id === ch.chestId) || SHOP_CHESTS[2];
+        const wonRarity = rollChestRarityWithPity(chestDef);
+        const wonItem = generateItem(wonRarity);
+
+        const totalCards = i === 0 ? 30 : 18;
+        const winIndex = i === 0 ? 23 : 12;
+        const stripItems = [];
+        for (let k = 0; k < totalCards; k++) {
+          if (k === winIndex) stripItems.push(wonItem);
+          else {
+            const sampleIdx = rollFromWeights((chestDef.weights10k || SHOP_CHESTS[0].weights10k).slice(0, 10));
+            stripItems.push(generateItem(sampleIdx));
+          }
+        }
+
+        renderOpenAllView(chestDef, stripItems, i);
+        await waitMs(40);
+
+        const vp = document.getElementById('oa-vp');
+        const strip = document.getElementById('oa-strip');
+        const winCard = document.getElementById('oa-card-' + winIndex);
+        const spinMs = i === 0 ? 2600 : 480;
+
+        if (vp && strip && winCard) {
+          const vpRect = vp.getBoundingClientRect();
+          const cardRect = winCard.getBoundingClientRect();
+          const targetX = (vpRect.left + vpRect.width / 2) - (cardRect.left + cardRect.width / 2);
+          strip.style.transition = `transform ${spinMs}ms cubic-bezier(0.08, 0.85, 0.16, 1)`;
+          strip.style.transform = `translateX(${targetX}px)`;
+        }
+
+        await waitMs(spinMs + 120);
+        collected.push(wonItem);
+        state.inventory.push(wonItem);
+      }
+
+      state.chestInventory = [];
+      save();
+
+      // Finale Belohnungs-Übersicht mit "Belohnung einsammeln"
+      const finalChips = collected.map(it => {
+        const rar = getRarityMeta(it.rarity);
+        return `
+          <div class="openall-item-chip" style="border-color:${rar.hex};">
+            <canvas id="oa-final-${it.uid}" width="48" height="48" style="width:40px; height:40px;"></canvas>
+            <span style="font-size:0.56rem; color:${rar.hex}; font-weight:800; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${tplName(it)}</span>
+          </div>
+        `;
+      }).join('');
+
+      const finalHtml = `
+        <div class="openall-rewards-box" style="max-height:310px;">
+          <div style="font-size:0.82rem; font-weight:900; color:var(--gold); margin-bottom:6px;">
+            🎉 ${t('rewardsTitle')} ${collected.length} Items
+          </div>
+          <div class="openall-rewards-grid">${finalChips}</div>
+        </div>
+        <button class="btn btn-green" style="width:100%;" onclick="unlockAndPopModal()">
+          ✅ ${t('claimRewards')}
+        </button>
+      `;
+
+      replaceTopModal(t('rewardsTitle'), finalHtml, () => {
+        collected.forEach(it => drawItemPixelArt('oa-final-' + it.uid, it));
+      });
+      animationLocked = false;
     }
 
     function openOwnedChestTapWindow(chestIdx) {
@@ -2533,6 +2909,7 @@
         <div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.84rem;">
           <div>⚔️ Strength: <strong style="color:${it.str >= 0 ? '#4ade80' : '#f87171'};">${it.str >= 0 ? '+' + it.str : it.str}</strong></div>
           <div style="margin-top:4px;">💨 Agility: <strong style="color:${it.agi >= 0 ? '#4ade80' : '#f87171'};">${it.agi >= 0 ? '+' + it.agi : it.agi}</strong></div>
+          ${it.enemyDodgeReducePct ? `<div style="margin-top:4px; color:#c084fc;">🎯 Gegner-Ausweichen: <strong>-${it.enemyDodgeReducePct}%</strong></div>` : ''}
         </div>
         <div style="display:flex; gap:8px;">
           <button class="btn" style="flex:1;" onclick="equipFromDetail('${it.uid}')">
@@ -2652,20 +3029,100 @@
     }
 
     /* ==========================================================================
-       9. DUNGEONS (1–120), BOSS-INTRO, 4ER-BOSS-SET-DROPS & KAMPF
+       9. BESTIARIUM (12 SEITEN / BIOME), BALANCING & KAMPF
        ========================================================================== */
     const MAX_FLOOR = 120;
+    let bestiaryPageIdx = 0;
+
+    function openBestiaryModal(pageIdx = null) {
+      if (pageIdx !== null) bestiaryPageIdx = Math.max(0, Math.min(DUNGEON_WORLDS.length - 1, pageIdx));
+      else {
+        const curW = getWorldForFloor(state.selectedDungeon);
+        bestiaryPageIdx = Math.max(0, DUNGEON_WORLDS.indexOf(curW));
+      }
+      const w = DUNGEON_WORLDS[bestiaryPageIdx];
+      const mobsList = w.mobs.map(m => `<li style="margin-bottom:4px;"><b>${m[state.lang] || m.de}</b></li>`).join('');
+      const weakColor = w.weakBonusPct >= 50 ? '#e879f9' : '#4ade80';
+
+      const body = `
+        <div class="bestiary-page">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="bestiary-badge" style="color:${w.color}; border-color:${w.color};">
+              ${state.lang === 'de' ? 'Seite' : 'Page'} ${bestiaryPageIdx + 1} / 12
+            </span>
+            <span style="font-size:0.74rem; color:var(--gold); font-weight:800;">
+              ${state.lang === 'de' ? 'Ebene' : 'Floor'} ${w.min}–${w.max}
+            </span>
+          </div>
+          <div style="font-size:1.12rem; font-weight:900; color:${w.color}; margin-bottom:10px;">
+            ${w[state.lang] || w.de}
+          </div>
+
+          <div style="background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:9px;">
+            <div style="font-size:0.7rem; color:var(--muted); font-weight:800; margin-bottom:4px;">
+              👾 ${state.lang === 'de' ? 'GEGNER-ARTEN' : 'ENEMY TYPES'}
+            </div>
+            <ul style="margin:0; padding-left:18px; font-size:0.8rem; color:#f1f5f9;">
+              ${mobsList}
+              <li style="color:#fca5a5;">👑 Boss: <b>${w.boss[state.lang] || w.boss.de}</b></li>
+            </ul>
+          </div>
+
+          <div style="background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:9px;">
+            <div style="font-size:0.7rem; color:var(--muted); font-weight:800; margin-bottom:3px;">
+              🛡️ ${state.lang === 'de' ? 'SET-EMPFEHLUNG' : 'RECOMMENDED SET'}
+            </div>
+            <div style="font-size:0.82rem; font-weight:800; color:#e9d5ff;">
+              ${w.setRec[state.lang] || w.setRec.de}
+            </div>
+          </div>
+
+          <div style="background:#070c18; border:1px solid ${weakColor}; border-radius:10px; padding:10px;">
+            <div style="font-size:0.7rem; color:var(--muted); font-weight:800; margin-bottom:3px;">
+              ⚔️ ${state.lang === 'de' ? 'SCHWÄCHE / EFFEKTIVSTE WAFFE' : 'WEAKNESS / BEST WEAPON'}
+            </div>
+            <div style="font-size:0.88rem; font-weight:900; color:${weakColor};">
+              ${w.weakName[state.lang] || w.weakName.de} (+${w.weakBonusPct}% DMG)
+            </div>
+          </div>
+        </div>
+
+        <div class="bestiary-nav-row">
+          <button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === 0 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx - 1})">
+            ◀ ${state.lang === 'de' ? 'Zurück' : 'Prev'}
+          </button>
+          <span style="font-size:0.74rem; color:var(--muted); font-weight:800;">${bestiaryPageIdx + 1} / 12</span>
+          <button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === DUNGEON_WORLDS.length - 1 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx + 1})">
+            ${state.lang === 'de' ? 'Weiter' : 'Next'} ▶
+          </button>
+        </div>
+      `;
+
+      if (modalStack.length > 0 && document.getElementById('modal-title').textContent.includes(t('bestiaryBtn'))) {
+        replaceTopModal(`📕 ${t('bestiaryBtn')} (12)`, body);
+      } else {
+        pushModal(`📕 ${t('bestiaryBtn')} (12)`, body);
+      }
+    }
 
     function getWorldForFloor(floor) {
       return DUNGEON_WORLDS.find(w => floor >= w.min && floor <= w.max) || DUNGEON_WORLDS[0];
     }
 
+    /* ABGEFLACHTE GEGNER-SKALIERUNG AB EBENE 31+ (BALANCING-UPDATE) */
     function getEncounterList(floor) {
       const world = getWorldForFloor(floor);
       const unit = ((floor - 1) % 10) + 1;
-      const baseScale = Math.pow(1.088, floor - 1);
-      const highTierBoost = floor > 100 ? Math.pow(1.14, floor - 100) : 1;
-      const scale = baseScale * highTierBoost;
+
+      let scale = 1;
+      if (floor <= 30) {
+        scale = Math.pow(1.084, floor - 1);
+      } else {
+        const baseAt30 = Math.pow(1.084, 29);
+        scale = baseAt30 * Math.pow(1.052, floor - 30);
+      }
+      const highTierBoost = floor > 100 ? Math.pow(1.06, floor - 100) : 1;
+      scale *= highTierBoost;
 
       let count = 1;
       if (unit >= 4 && unit <= 8) count = 2;
@@ -2675,25 +3132,25 @@
       const enemies = [];
       for (let i = 0; i < count; i++) {
         if (unit === 10) {
-          const maxHp = Math.round(185 * scale);
+          const maxHp = Math.round(170 * scale);
           enemies.push({
             name: world.boss[state.lang] || world.boss.de,
             kind: 'boss',
             maxHp,
             hp: maxHp,
-            atk: Math.round(23 * scale),
+            atk: Math.round(19 * scale),
             coinDrop: Math.round(45 + Math.min(80, floor * 0.45)),
             xpDrop: Math.round(68 * scale)
           });
         } else {
           const mob = world.mobs[(floor + i) % world.mobs.length];
-          const maxHp = Math.round(92 * scale);
+          const maxHp = Math.round(84 * scale);
           enemies.push({
             name: `${mob[state.lang] || mob.de} #${i + 1}`,
             kind: mob.kind,
             maxHp,
             hp: maxHp,
-            atk: Math.round(15 * scale),
+            atk: Math.round(12.5 * scale),
             coinDrop: Math.min(75, Math.max(14, Math.round(14 + floor * 0.45))),
             xpDrop: Math.round(28 * scale)
           });
@@ -2750,7 +3207,7 @@
       document.getElementById('sel-floor-count').textContent =
         `${state.lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`;
       document.getElementById('sel-floor-info').textContent =
-        `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk}${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (4/4 Set) + Truhe` : ''}`;
+        `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • Schwäche: ${enc.world.weakName[state.lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (4/4 Set) + Truhe` : ''}`;
 
       const postBox = document.getElementById('post-battle-choice');
       if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
@@ -2859,7 +3316,7 @@
         <div class="battle-stage-box" id="arena-camera-box">
           <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">
             <span id="mw-wave-txt">1 / ${enc.enemies.length}</span>
-            <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str}${stats.strBoostPct > 0 ? ` (+${stats.strBoostPct}%)` : ''} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
+            <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
           </div>
 
           <div class="fighters-stage">
@@ -3078,21 +3535,27 @@
       try {
         const stats = computeStats();
         const enemy = battleState.enemies[battleState.waveIdx];
+        const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
 
-        const enemyDodgeChance = Math.min(0.12, 0.03 + battleState.floor * 0.0006);
+        // Assassins Dagger reduziert Gegner-Ausweichchance um 4%
+        const dodgePenalty = (eqWeapon && (eqWeapon.enemyDodgeReducePct || eqWeapon.art === 'assassinsdagger')) ? 0.04 : 0;
+        const enemyDodgeChance = Math.max(0, Math.min(0.12, 0.03 + battleState.floor * 0.0006) - dodgePenalty);
+
         if (Math.random() < enemyDodgeChance) {
           await runDodgeAnimation('enemy');
           mwAppendLog(`💨 ${enemy.name} ${state.lang === 'de' ? 'weicht aus!' : 'dodges!'}`);
         } else {
           const variance = 0.9 + Math.random() * 0.2;
-          const playerDmg = Math.max(1, Math.round(stats.str * variance));
+          const isWeaknessHit = eqWeapon && battleState.world && eqWeapon.art === battleState.world.weakArt;
+          const weaknessMult = isWeaknessHit ? (1 + battleState.world.weakBonusPct / 100) : 1.0;
+          const playerDmg = Math.max(1, Math.round(stats.str * variance * weaknessMult));
           enemy.hp = Math.max(0, enemy.hp - playerDmg);
           updateEnemyHPVisuals(enemy);
 
-          const pTier = variance > 1.05 ? 'strong' : (variance < 0.95 ? 'weak' : 'normal');
-          const pPitch = variance > 1.05 ? 0.88 : (variance < 0.95 ? 1.15 : 1.0);
+          const pTier = isWeaknessHit ? 'strong' : (variance > 1.05 ? 'strong' : (variance < 0.95 ? 'weak' : 'normal'));
+          const pPitch = isWeaknessHit ? 0.80 : (variance > 1.05 ? 0.88 : (variance < 0.95 ? 1.15 : 1.0));
           await runFourBeatAttack('player', 'enemy', playerDmg, pTier, pPitch);
-          mwAppendLog(`🗡️ ${t('you')} → <b>${playerDmg}</b> DMG.`);
+          mwAppendLog(`🗡️ ${t('you')} → <b>${playerDmg}</b> DMG${isWeaknessHit ? ` <span style="color:#fde047;">(SCHWÄCHE +${battleState.world.weakBonusPct}%!)</span>` : ''}.`);
         }
 
         if (enemy.hp <= 0) {
@@ -3342,14 +3805,18 @@
           p(21, 7, 2, 15, wCol);
           p(20, 7, 1, 15, '#e2e8f0');
           p(19, 14, 4, 1, '#fbbf24');
+        } else if (art === 'magestaff') {
+          p(20, 8, 2, 16, '#78350f');
+          p(19, 4, 4, 4, wCol);
+          p(20, 5, 2, 2, '#ffffff');
         } else if (art === 'crossbow') {
           p(18, 14, 6, 2, '#92400e');
           p(19, 11, 2, 8, wCol);
         } else if (art === 'spear') {
           p(20, 10, 2, 15, '#92400e');
           p(19, 4, 4, 6, wCol);
-        } else if (art === 'dagger' || art === 'blade') {
-          p(20, 12, 2, 7, wCol);
+        } else if (art === 'dagger' || art === 'blade' || art === 'assassinsdagger') {
+          p(20, 12, 2, 7, art === 'assassinsdagger' ? '#c084fc' : wCol);
           p(19, 19, 4, 1, '#fbbf24');
           p(20, 20, 2, 3, '#92400e');
         } else if (art === 'dualsword') {
@@ -3504,6 +3971,10 @@
         case 'dagger':
         case 'blade':
           p(7, 3, 2, 7, mainCol); p(5, 10, 6, 1, armorCol); p(7, 11, 2, 3, woodCol); break;
+        case 'assassinsdagger':
+          p(6, 2, 3, 7, silhouetteMode ? '#64748b' : '#c084fc'); p(8, 2, 1, 6, silhouetteMode ? '#64748b' : '#4ade80'); p(5, 9, 6, 2, accentCol); p(7, 11, 2, 3, '#1e1b4b'); break;
+        case 'magestaff':
+          p(7, 6, 2, 8, woodCol); p(5, 2, 6, 4, mainCol); p(6, 3, 4, 2, silhouetteMode ? '#64748b' : '#ffffff'); break;
         case 'dualsword':
           p(5, 3, 2, 8, mainCol); p(3, 11, 5, 1, accentCol); p(9, 3, 2, 8, mainCol); p(8, 11, 5, 1, accentCol); break;
         case 'daggerbow':
@@ -3583,6 +4054,8 @@
       document.getElementById('lbl-auto-equip').textContent = t('autoEquip');
       document.getElementById('lbl-catalog-btn').textContent = t('catalogBtn');
       document.getElementById('lbl-forge-btn').textContent = t('forgeBtn');
+      const bLbl = document.getElementById('lbl-bestiary-btn');
+      if (bLbl) bLbl.textContent = t('bestiaryBtn');
       document.getElementById('sub-hp').textContent = t('levelGrowth');
       document.getElementById('sub-str').textContent = t('dmgStat');
       document.getElementById('lbl-slot-helm').textContent = t('slotHelm');
@@ -3622,9 +4095,6 @@
       document.getElementById('stat-def').textContent = stats.def;
       document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
       document.getElementById('stat-str').textContent = stats.str;
-      document.getElementById('sub-str').textContent = stats.strBoostPct > 0
-        ? `${t('dmgStat')} • +${stats.strBoostPct}% DMG`
-        : t('dmgStat');
       document.getElementById('stat-agi').textContent = stats.agi;
       document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
       document.getElementById('inv-count').textContent = state.inventory.length;
