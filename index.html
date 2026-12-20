@@ -60,7 +60,7 @@
       </div>
 
       <div class="chest-banner">
-        <canvas id="daily-chest-cv" width="64" height="64" class="idle-bob" style="width:58px; height:58px; margin:0 auto 4px; display:block;"></canvas>
+        <canvas id="daily-chest-cv" width="96" height="96" class="idle-bob" style="width:62px; height:62px; margin:0 auto 4px; display:block;"></canvas>
         <div style="font-weight:800; margin:3px 0;" id="lbl-daily-chest">TÄGLICHE TRUHE (5h COOLDOWN)</div>
         <div id="daily-chest-desc" style="font-size:0.75rem; color:var(--muted); margin-bottom:9px;"></div>
         <button id="btn-daily-chest" class="btn btn-gold btn-sm" onclick="startDailyChestTapFlow()" disabled></button>
@@ -101,21 +101,21 @@
           <!-- LINKS: HELM, BRUSTPANZER, HOSE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-helm" onclick="openInventoryModal('helm')">
-              <canvas id="slot-ico-helm" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-helm" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-helm">Helm</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-chest" onclick="openInventoryModal('chest')">
-              <canvas id="slot-ico-chest" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-chest" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-chest">Brustpanzer</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-legs" onclick="openInventoryModal('legs')">
-              <canvas id="slot-ico-legs" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-legs" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-legs">Hose</span>
                 <span class="slot-val">Leer</span>
@@ -126,28 +126,28 @@
           <!-- MITTE: PIXEL CHARAKTER MIT SICHTBARER AUSRÜSTUNG -->
           <div class="avatar-box">
             <div class="avatar-aura" id="hero-aura"></div>
-            <canvas id="hero-canvas" width="96" height="128" class="idle-bob" style="width:96px; height:128px; position:relative; z-index:2;"></canvas>
+            <canvas id="hero-canvas" width="128" height="160" class="idle-bob" style="width:104px; height:136px; position:relative; z-index:2;"></canvas>
             <span style="font-size:0.64rem; color:var(--cyan); margin-top:3px; font-weight:800; position:relative; z-index:2;">HUNTER</span>
           </div>
 
           <!-- RECHTS: WAFFE, ZWEITE HAND, SCHUHE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-weapon" onclick="openInventoryModal('weapon')">
-              <canvas id="slot-ico-weapon" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-weapon" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-weapon">Waffe</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-accessory" onclick="openInventoryModal('accessory')">
-              <canvas id="slot-ico-accessory" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-accessory" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-accessory">Zweite Hand</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-boots" onclick="openInventoryModal('boots')">
-              <canvas id="slot-ico-boots" width="64" height="64" class="slot-ico-cv"></canvas>
+              <canvas id="slot-ico-boots" width="96" height="96" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-boots">Schuhe</span>
                 <span class="slot-val">Leer</span>
