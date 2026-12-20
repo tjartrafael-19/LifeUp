@@ -9,6 +9,34 @@ const TEN_HOURS_MS = 10 * 60 * 60 * 1000;
 const MAX_LEVEL = 150;
 const MAX_FLOOR = 150;
 
+function safeGetStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (_) {
+    return null;
+  }
+}
+
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (_) {}
+}
+
+function safeParseJson(raw) {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return null;
+  }
+}
+
+function setTextIfExists(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -34,15 +62,18 @@ function getTodayWeekdayIndex(dateObj = new Date()) {
 
 function normalizeHabit(h) {
   const wkKey = getMondayWeekKey();
+  const src = h || {};
   return {
-    id: h.id || Date.now(),
-    emoji: h.emoji || '⭐',
-    title: h.title || 'Gewohnheit',
-    coins: h.coins || 30,
-    cooldownUntil: h.cooldownUntil || 0,
-    weekKey: h.weekKey || wkKey,
-    weekDays: Array.isArray(h.weekDays) && h.weekDays.length === 7 ? h.weekDays : [false, false, false, false, false, false, false],
-    completedWeeks: typeof h.completedWeeks === 'number' ? h.completedWeeks : 0
+    id: src.id || Date.now() + Math.floor(Math.random() * 1000),
+    emoji: src.emoji || '⭐',
+    title: src.title || 'Gewohnheit',
+    coins: Number(src.coins) || 30,
+    cooldownUntil: Number(src.cooldownUntil) || 0,
+    weekKey: src.weekKey || wkKey,
+    weekDays: Array.isArray(src.weekDays) && src.weekDays.length === 7
+      ? src.weekDays.map(Boolean)
+      : [false, false, false, false, false, false, false],
+    completedWeeks: typeof src.completedWeeks === 'number' ? src.completedWeeks : 0
   };
 }
 
@@ -89,35 +120,40 @@ function defaultState() {
 
 function hydrateState(raw) {
   const base = defaultState();
-  const s = Object.assign(base, raw || {});
-  s.appearance = Object.assign(base.appearance, (raw && raw.appearance) || {});
-  s.equipped = Object.assign(base.equipped, (raw && raw.equipped) || {});
-  s.chestInventory = Array.isArray(raw && raw.chestInventory) ? raw.chestInventory : [];
-  s.inventory = Array.isArray(raw && raw.inventory) ? raw.inventory : [];
-  s.discoveredArts = Array.isArray(raw && raw.discoveredArts) ? raw.discoveredArts : [];
-  s.discoveredFusions = Array.isArray(raw && raw.discoveredFusions) ? raw.discoveredFusions : [];
-  if (!s.lang) s.lang = 'de';
-  if (typeof s.streak !== 'number') s.streak = 0;
-  if (typeof s.chestPity !== 'number') s.chestPity = 0;
-  s.habits = (Array.isArray(raw && raw.habits) ? raw.habits : base.habits).map(normalizeHabit);
+  const safeRaw = raw && typeof raw === 'object' ? raw : {};
+  const s = Object.assign(base, safeRaw);
+  s.appearance = Object.assign(base.appearance, safeRaw.appearance && typeof safeRaw.appearance === 'object' ? safeRaw.appearance : {});
+  s.equipped = Object.assign(base.equipped, safeRaw.equipped && typeof safeRaw.equipped === 'object' ? safeRaw.equipped : {});
+  s.chestInventory = Array.isArray(safeRaw.chestInventory) ? safeRaw.chestInventory : [];
+  s.inventory = Array.isArray(safeRaw.inventory) ? safeRaw.inventory : [];
+  s.discoveredArts = Array.isArray(safeRaw.discoveredArts) ? safeRaw.discoveredArts : [];
+  s.discoveredFusions = Array.isArray(safeRaw.discoveredFusions) ? safeRaw.discoveredFusions : [];
+  if (s.lang !== 'de' && s.lang !== 'en') s.lang = 'de';
+  if (typeof s.coins !== 'number' || Number.isNaN(s.coins)) s.coins = 300;
+  if (typeof s.level !== 'number' || Number.isNaN(s.level)) s.level = 1;
+  if (typeof s.xp !== 'number' || Number.isNaN(s.xp)) s.xp = 0;
+  if (typeof s.streak !== 'number' || Number.isNaN(s.streak)) s.streak = 0;
+  if (typeof s.chestPity !== 'number' || Number.isNaN(s.chestPity)) s.chestPity = 0;
+  if (typeof s.maxDungeon !== 'number' || Number.isNaN(s.maxDungeon)) s.maxDungeon = 1;
+  if (typeof s.selectedDungeon !== 'number' || Number.isNaN(s.selectedDungeon)) s.selectedDungeon = 1;
+  s.habits = (Array.isArray(safeRaw.habits) ? safeRaw.habits : base.habits).map(normalizeHabit);
   s.habits.forEach(syncHabitWeekIfNeeded);
   return s;
 }
 
 function loadInitialSaveSlots() {
-  const savedActive = Number(localStorage.getItem(ACTIVE_SLOT_KEY));
+  const savedActive = Number(safeGetStorage(ACTIVE_SLOT_KEY));
   let activeSlot = (savedActive === 1 || savedActive === 2 || savedActive === 3) ? savedActive : 1;
 
-  // Migration: Bestands-Save in Slot 1 übernehmen
-  const legacyRaw = localStorage.getItem(SAVE_KEY);
-  const slot1Raw = localStorage.getItem(SLOT_KEYS[0]);
+  const legacyRaw = safeGetStorage(SAVE_KEY);
+  const slot1Raw = safeGetStorage(SLOT_KEYS[0]);
   if (legacyRaw && !slot1Raw) {
-    localStorage.setItem(SLOT_KEYS[0], legacyRaw);
+    safeSetStorage(SLOT_KEYS[0], legacyRaw);
   }
 
-  const rawActive = localStorage.getItem(SLOT_KEYS[activeSlot - 1]);
-  const stateObj = hydrateState(rawActive ? JSON.parse(rawActive) : null);
-  localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
+  const rawActive = safeGetStorage(SLOT_KEYS[activeSlot - 1]);
+  const stateObj = hydrateState(safeParseJson(rawActive));
+  safeSetStorage(ACTIVE_SLOT_KEY, String(activeSlot));
   return { activeSlot, stateObj };
 }
 
@@ -125,26 +161,26 @@ let { activeSlot, state } = loadInitialSaveSlots();
 
 function save() {
   const serialized = JSON.stringify(state);
-  localStorage.setItem(SLOT_KEYS[activeSlot - 1], serialized);
-  if (activeSlot === 1) localStorage.setItem(SAVE_KEY, serialized);
+  safeSetStorage(SLOT_KEYS[activeSlot - 1], serialized);
+  if (activeSlot === 1) safeSetStorage(SAVE_KEY, serialized);
   renderAll();
 }
 
 function switchSaveSlot(slotNum) {
   if (slotNum !== 1 && slotNum !== 2 && slotNum !== 3) return;
-  localStorage.setItem(SLOT_KEYS[activeSlot - 1], JSON.stringify(state));
+  safeSetStorage(SLOT_KEYS[activeSlot - 1], JSON.stringify(state));
   activeSlot = slotNum;
-  localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
-  const raw = localStorage.getItem(SLOT_KEYS[activeSlot - 1]);
-  state = hydrateState(raw ? JSON.parse(raw) : null);
+  safeSetStorage(ACTIVE_SLOT_KEY, String(activeSlot));
+  const raw = safeGetStorage(SLOT_KEYS[activeSlot - 1]);
+  state = hydrateState(safeParseJson(raw));
   save();
   openSettingsModal();
 }
 
-const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
+const t = (key) => (typeof I18N !== 'undefined' && I18N[state.lang] && I18N[state.lang][key]) || (typeof I18N !== 'undefined' && I18N.de && I18N.de[key]) || key;
 const getRarityMeta = (rId) => (rId === 99 ? SECRET_RARITY : (RARITIES[rId] || RARITIES[0]));
-const rName = (rId) => getRarityMeta(rId)[state.lang];
-const tplName = (tpl) => tpl[state.lang] || tpl.de;
+const rName = (rId) => getRarityMeta(rId)[state.lang] || getRarityMeta(rId).de;
+const tplName = (tpl) => (tpl && (tpl[state.lang] || tpl.de)) || '';
 
 /* ==========================================================================
    2. WEB AUDIO HIT-SOUND MIT PITCH-SHIFT
@@ -192,7 +228,7 @@ function popModal() {
   modalStack.pop();
   if (modalStack.length === 0) {
     activeBattleWindow = false;
-    document.getElementById('modal-backdrop').classList.remove('open');
+    document.getElementById('modal-backdrop')?.classList.remove('open');
   } else {
     renderTopModal();
   }
@@ -205,7 +241,7 @@ function handleCloseButton() {
     battleState.active = false;
     activeBattleWindow = false;
     modalStack = [];
-    document.getElementById('modal-backdrop').classList.remove('open');
+    document.getElementById('modal-backdrop')?.classList.remove('open');
     renderAll();
     return;
   }
@@ -213,7 +249,7 @@ function handleCloseButton() {
 }
 
 function onBackdropClick(e) {
-  if (e.target.id === 'modal-backdrop' && !activeBattleWindow && !animationLocked) {
+  if (e.target && e.target.id === 'modal-backdrop' && !activeBattleWindow && !animationLocked) {
     popModal();
   }
 }
@@ -221,9 +257,12 @@ function onBackdropClick(e) {
 function renderTopModal() {
   const top = modalStack[modalStack.length - 1];
   if (!top) return;
-  document.getElementById('modal-title').textContent = top.title;
-  document.getElementById('modal-body').innerHTML = top.bodyHTML;
-  document.getElementById('modal-backdrop').classList.add('open');
+  const titleEl = document.getElementById('modal-title');
+  const bodyEl = document.getElementById('modal-body');
+  const backdrop = document.getElementById('modal-backdrop');
+  if (titleEl) titleEl.textContent = top.title;
+  if (bodyEl) bodyEl.innerHTML = top.bodyHTML;
+  if (backdrop) backdrop.classList.add('open');
   if (typeof top.onAfterRender === 'function') {
     requestAnimationFrame(() => top.onAfterRender());
   }
@@ -287,8 +326,8 @@ function computeStats() {
     if (!uid) return;
     const item = state.inventory.find(i => i.uid === uid);
     if (item) {
-      baseStr += item.str;
-      baseAgi += item.agi;
+      baseStr += Number(item.str) || 0;
+      baseAgi += Number(item.agi) || 0;
     }
   });
 
@@ -367,7 +406,7 @@ function rollFromWeights(weights) {
 
 function rollAllRaritiesIncludingSecret() {
   const roll = Math.random() * 100;
-  if (roll < 0.9) return 99; // 0,9 % Geheimnis
+  if (roll < 0.9) return 99;
   const weights = [26, 22, 16, 11, 7.5, 5.5, 3.8, 2.8, 2.1, 1.6, 1.2, 0.9, 0.6];
   return rollFromWeights(weights);
 }
@@ -539,7 +578,7 @@ function openCatalogModal(filter = 'all') {
 
   const drawCatalogCanvases = () => canvasesToDraw.forEach(c => drawItemPixelArt(c.id, c, c.silhouette));
   const body = tabBar + listHTML;
-  if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('catalogBtn')) {
+  if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent === t('catalogBtn')) {
     replaceTopModal(t('catalogBtn'), body, drawCatalogCanvases);
   } else {
     pushModal(t('catalogBtn'), body, drawCatalogCanvases);
@@ -670,7 +709,7 @@ function openForgeModal(preselectU1 = null, preselectU2 = null) {
     refreshForgeValidation();
   };
 
-  if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('forgeBtn')) {
+  if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent === t('forgeBtn')) {
     replaceTopModal(t('forgeBtn'), html, afterRender);
   } else {
     pushModal(t('forgeBtn'), html, afterRender);
@@ -729,8 +768,8 @@ function refreshForgeValidation() {
 }
 
 function executeWeaponFusion() {
-  const u1 = document.getElementById('forge-w1').value;
-  const u2 = document.getElementById('forge-w2').value;
+  const u1 = document.getElementById('forge-w1')?.value;
+  const u2 = document.getElementById('forge-w2')?.value;
   const idx1 = state.inventory.findIndex(i => i.uid === u1);
   const idx2 = state.inventory.findIndex(i => i.uid === u2);
   if (idx1 === -1 || idx2 === -1 || idx1 === idx2) return;
@@ -823,8 +862,7 @@ function openAutoSellModal() {
 function updateAutoSellSum() {
   let sum = 0;
   document.querySelectorAll('.autosell-chk:checked').forEach(ch => { sum += Number(ch.dataset.price) || 0; });
-  const el = document.getElementById('autosell-total');
-  if (el) el.textContent = `${sum} 🪙`;
+  setTextIfExists('autosell-total', `${sum} 🪙`);
 }
 
 function confirmAutoSell() {
@@ -880,83 +918,89 @@ function renderQuests() {
   enforceStrictStreakRules(now, false);
   drawChestPixelArt('daily-chest-cv', 'gold');
 
-  document.getElementById('lbl-streak-txt').textContent = t('streakLbl');
-  document.getElementById('streak-count').textContent = state.streak;
-  document.getElementById('streak-bonus-txt').textContent =
-    state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats';
+  setTextIfExists('lbl-streak-txt', t('streakLbl'));
+  setTextIfExists('streak-count', state.streak);
+  setTextIfExists('streak-bonus-txt', state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats');
 
   const remaining = FIVE_HOURS_MS - (now - (state.lastDailyChestAt || 0));
   const btn = document.getElementById('btn-daily-chest');
   const desc = document.getElementById('daily-chest-desc');
-  if (remaining <= 0) {
-    btn.disabled = false;
-    btn.textContent = state.lang === 'de' ? '🎁 Truhe öffnen' : '🎁 Open Chest';
-    desc.textContent = state.lang === 'de' ? 'Bereit! Danach 5 Stunden Cooldown.' : 'Ready! 5-hour cooldown after claiming.';
-  } else {
-    btn.disabled = true;
-    btn.textContent = `⏳ ${formatRemainingHM(remaining)}`;
-    desc.textContent = state.lang === 'de' ? `Nächste Öffnung in ${formatRemainingHM(remaining)}.` : `Available in ${formatRemainingHM(remaining)}.`;
+  if (btn && desc) {
+    if (remaining <= 0) {
+      btn.disabled = false;
+      btn.textContent = state.lang === 'de' ? '🎁 Truhe öffnen' : '🎁 Open Chest';
+      desc.textContent = state.lang === 'de' ? 'Bereit! Danach 5 Stunden Cooldown.' : 'Ready! 5-hour cooldown after claiming.';
+    } else {
+      btn.disabled = true;
+      btn.textContent = `⏳ ${formatRemainingHM(remaining)}`;
+      desc.textContent = state.lang === 'de' ? `Nächste Öffnung in ${formatRemainingHM(remaining)}.` : `Available in ${formatRemainingHM(remaining)}.`;
+    }
   }
 
   const dayNames = WEEKDAY_LABELS[state.lang] || WEEKDAY_LABELS.de;
   const todayIdx = getTodayWeekdayIndex();
 
-  document.getElementById('habit-list').innerHTML = state.habits.map(h => {
-    const cdLeft = (h.cooldownUntil || 0) - now;
-    const onCd = cdLeft > 0;
-    const pal = WEEK_PALETTE[(h.completedWeeks || 0) % WEEK_PALETTE.length];
+  const habitListEl = document.getElementById('habit-list');
+  if (habitListEl) {
+    habitListEl.innerHTML = state.habits.map(h => {
+      const cdLeft = (h.cooldownUntil || 0) - now;
+      const onCd = cdLeft > 0;
+      const pal = WEEK_PALETTE[(h.completedWeeks || 0) % WEEK_PALETTE.length];
 
-    const weekCells = dayNames.map((dLbl, idx) => {
-      const filled = Boolean(h.weekDays && h.weekDays[idx]);
-      const isToday = idx === todayIdx;
-      const boxStyle = filled ? `background:${pal.bg}; border-color:${pal.border}; color:${pal.text};` : '';
+      const weekCells = dayNames.map((dLbl, idx) => {
+        const filled = Boolean(h.weekDays && h.weekDays[idx]);
+        const isToday = idx === todayIdx;
+        const boxStyle = filled ? `background:${pal.bg}; border-color:${pal.border}; color:${pal.text};` : '';
+        return `
+          <div class="day-cell ${isToday ? 'is-today' : ''}">
+            <span class="day-lbl" style="${isToday ? 'color:#fde047;' : ''}">${dLbl}</span>
+            <div class="day-box" style="${boxStyle}">${filled ? '✓' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
       return `
-        <div class="day-cell ${isToday ? 'is-today' : ''}">
-          <span class="day-lbl" style="${isToday ? 'color:#fde047;' : ''}">${dLbl}</span>
-          <div class="day-box" style="${boxStyle}">${filled ? '✓' : ''}</div>
+        <div class="habit-card ${onCd ? 'cooldown-active' : ''}">
+          <div class="habit-top-row">
+            <div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}>
+              <span class="habit-emoji">${escapeHtml(h.emoji)}</span>
+              <div>
+                <div class="habit-title">${escapeHtml(h.title)}</div>
+                <div class="habit-reward">+${h.coins} 🪙 & +${Math.max(15, Math.round(h.coins * 0.75))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              ${onCd ? `<span class="habit-cd-badge">⏳ ${formatRemainingHM(cdLeft)}</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabitWithCooldown(${h.id})">✓</button>`}
+              <button class="btn btn-ghost btn-sm" onclick="openHabitModal(${h.id})">✏️</button>
+              <button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">🗑️</button>
+            </div>
+          </div>
+          <div class="week-grid-table">${weekCells}</div>
         </div>
       `;
     }).join('');
-
-    return `
-      <div class="habit-card ${onCd ? 'cooldown-active' : ''}">
-        <div class="habit-top-row">
-          <div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}>
-            <span class="habit-emoji">${escapeHtml(h.emoji)}</span>
-            <div>
-              <div class="habit-title">${escapeHtml(h.title)}</div>
-              <div class="habit-reward">+${h.coins} 🪙 & +${Math.max(15, Math.round(h.coins * 0.75))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div>
-            </div>
-          </div>
-          <div style="display:flex; gap:5px; align-items:center;">
-            ${onCd ? `<span class="habit-cd-badge">⏳ ${formatRemainingHM(cdLeft)}</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabitWithCooldown(${h.id})">✓</button>`}
-            <button class="btn btn-ghost btn-sm" onclick="openHabitModal(${h.id})">✏️</button>
-            <button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">🗑️</button>
-          </div>
-        </div>
-        <div class="week-grid-table">${weekCells}</div>
-      </div>
-    `;
-  }).join('');
+  }
 
   const rqArea = document.getElementById('random-quest-area');
-  if (!state.randomQuest) {
-    rqArea.innerHTML = `<button class="btn" style="width:100%;" onclick="createRandomQuest()">${t('genQuest')}</button>`;
-  } else {
-    rqArea.innerHTML = `
-      <div class="habit-card" style="margin-bottom:0;">
-        <div class="habit-top-row">
-          <div class="habit-left">
-            <span class="habit-emoji">${escapeHtml(state.randomQuest.emoji)}</span>
-            <div>
-              <div class="habit-title">${escapeHtml(state.randomQuest[state.lang] || state.randomQuest.de)}</div>
-              <div class="habit-reward">${state.lang === 'de' ? 'Belohnung: 1 Item (Alle Stufen • 0,9% Geheimnis)' : 'Reward: 1 Item (All Tiers • 0.9% Secret)'}</div>
+  if (rqArea) {
+    if (!state.randomQuest) {
+      rqArea.innerHTML = `<button class="btn" style="width:100%;" onclick="createRandomQuest()">${t('genQuest')}</button>`;
+    } else {
+      rqArea.innerHTML = `
+        <div class="habit-card" style="margin-bottom:0;">
+          <div class="habit-top-row">
+            <div class="habit-left">
+              <span class="habit-emoji">${escapeHtml(state.randomQuest.emoji)}</span>
+              <div>
+                <div class="habit-title">${escapeHtml(state.randomQuest[state.lang] || state.randomQuest.de)}</div>
+                <div class="habit-reward">${state.lang === 'de' ? 'Belohnung: 1 Item (Alle Stufen • 0,9% Geheimnis)' : 'Reward: 1 Item (All Tiers • 0.9% Secret)'}</div>
+              </div>
             </div>
+            <button class="btn btn-gold btn-sm" onclick="claimRandomQuest()">✅</button>
           </div>
-          <button class="btn btn-gold btn-sm" onclick="claimRandomQuest()">✅</button>
         </div>
-      </div>
-    `;
+      `;
+    }
   }
 }
 
@@ -994,16 +1038,15 @@ function openHabitModal(editId = null) {
 }
 
 function saveHabit(editId) {
-  const emoji = document.getElementById('h-emoji').value.trim() || '⭐';
-  const title = document.getElementById('h-title').value.trim();
-  const coins = Math.max(5, Math.min(1000, Number(document.getElementById('h-coins').value) || 25));
+  const emoji = document.getElementById('h-emoji')?.value.trim() || '⭐';
+  const title = document.getElementById('h-title')?.value.trim();
+  const coins = Math.max(5, Math.min(1000, Number(document.getElementById('h-coins')?.value) || 25));
   if (!title) return;
   if (editId) {
     const h = state.habits.find(x => x.id === editId);
     if (h) { h.emoji = emoji; h.title = title; h.coins = coins; }
   } else {
     state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, coins, cooldownUntil: 0 }));
-    // Neue Aufgabe ist offen -> Streak sofort zurücksetzen
     state.streak = 0;
   }
   popModal();
@@ -1012,7 +1055,6 @@ function saveHabit(editId) {
 
 function deleteHabit(id) {
   state.habits = state.habits.filter(h => h.id !== id);
-  // Löschen einer Aufgabe -> Streak sofort zurücksetzen
   state.streak = 0;
   save();
 }
@@ -1324,7 +1366,7 @@ function buyShopChest(chestId) {
   const c = SHOP_CHESTS.find(x => x.id === chestId);
   if (!c || state.coins < c.price) return;
   state.coins -= c.price;
-  document.getElementById('coin-count').textContent = state.coins;
+  setTextIfExists('coin-count', state.coins);
   openChestTapStep(c, () => save());
 }
 
@@ -1363,7 +1405,7 @@ async function runPixelWheelSpin() {
   if (animationLocked || state.coins < 650) return;
   animationLocked = true;
   state.coins -= 650;
-  document.getElementById('coin-count').textContent = state.coins;
+  setTextIfExists('coin-count', state.coins);
   const btn = document.getElementById('btn-spin-wheel');
   if (btn) btn.disabled = true;
 
@@ -1391,8 +1433,7 @@ async function runPixelWheelSpin() {
   if (prize.type === 'coins') {
     state.coins += prize.amount;
     save();
-    const resEl = document.getElementById('spin-result-txt');
-    if (resEl) resEl.textContent = `🎉 +${prize.amount} Coins!`;
+    setTextIfExists('spin-result-txt', `🎉 +${prize.amount} Coins!`);
     const b = document.getElementById('btn-spin-wheel');
     if (b) b.disabled = state.coins < 650;
   } else {
@@ -1429,7 +1470,7 @@ function openInventoryModal(filterSlot = 'all') {
 
   const drawInvCanvases = () => sorted.forEach(it => drawItemPixelArt('sq-cv-' + it.uid, it));
   const body = topControls + grid;
-  if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('invBtn')) replaceTopModal(t('invBtn'), body, drawInvCanvases);
+  if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent === t('invBtn')) replaceTopModal(t('invBtn'), body, drawInvCanvases);
   else pushModal(t('invBtn'), body, drawInvCanvases);
 }
 
@@ -1513,9 +1554,9 @@ function openAppearanceModal() {
 }
 
 function saveAppearance() {
-  state.appearance.hair = document.getElementById('app-hair').value;
-  state.appearance.outfit = document.getElementById('app-outfit').value;
-  state.appearance.trim = document.getElementById('app-trim').value;
+  state.appearance.hair = document.getElementById('app-hair')?.value || state.appearance.hair;
+  state.appearance.outfit = document.getElementById('app-outfit')?.value || state.appearance.outfit;
+  state.appearance.trim = document.getElementById('app-trim')?.value || state.appearance.trim;
   save();
   popModal();
 }
@@ -1523,13 +1564,11 @@ function saveAppearance() {
 function openSettingsModal() {
   const backupJson = JSON.stringify(state);
   const slotCards = [1, 2, 3].map(num => {
-    const raw = num === activeSlot ? JSON.stringify(state) : localStorage.getItem(SLOT_KEYS[num - 1]);
+    const raw = num === activeSlot ? JSON.stringify(state) : safeGetStorage(SLOT_KEYS[num - 1]);
     let summary = state.lang === 'de' ? 'Leer (Neuer Spielstand)' : 'Empty (New Save)';
     if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        summary = `Lv.${parsed.level || 1} • ${parsed.coins ?? 0} 🪙 • Ebene ${parsed.maxDungeon || 1}`;
-      } catch (_) {}
+      const parsed = safeParseJson(raw);
+      if (parsed) summary = `Lv.${parsed.level || 1} • ${parsed.coins ?? 0} 🪙 • Ebene ${parsed.maxDungeon || 1}`;
     }
     return `
       <button class="slot-card-btn ${num === activeSlot ? 'active-slot' : ''}" onclick="switchSaveSlot(${num})">
@@ -1570,7 +1609,7 @@ function openSettingsModal() {
     </div>
   `;
 
-  if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('settingsTitle')) replaceTopModal(t('settingsTitle'), body);
+  if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent === t('settingsTitle')) replaceTopModal(t('settingsTitle'), body);
   else pushModal(t('settingsTitle'), body);
 }
 
@@ -1584,16 +1623,15 @@ function copyBackupSave() {
 function importBackupSave() {
   const box = document.getElementById('save-backup-box');
   if (!box) return;
-  try {
-    const parsed = JSON.parse(box.value);
-    state = hydrateState(parsed);
-    save();
-    popModal();
-  } catch (_) {}
+  const parsed = safeParseJson(box.value);
+  if (!parsed) return;
+  state = hydrateState(parsed);
+  save();
+  popModal();
 }
 
 function changeLang(newLang) {
-  state.lang = newLang;
+  state.lang = newLang === 'en' ? 'en' : 'de';
   save();
 }
 
@@ -1680,7 +1718,7 @@ function openBestiaryModal(pageIdx = null) {
     drawEnemyPixelArt('best-boss-cv', w, 'boss');
   };
 
-  if (modalStack.length > 0 && document.getElementById('modal-title').textContent.includes(t('bestiaryBtn'))) replaceTopModal(`📕 ${t('bestiaryBtn')} (${DUNGEON_WORLDS.length})`, body, drawBestiaryThumbs);
+  if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent.includes(t('bestiaryBtn'))) replaceTopModal(`📕 ${t('bestiaryBtn')} (${DUNGEON_WORLDS.length})`, body, drawBestiaryThumbs);
   else pushModal(`📕 ${t('bestiaryBtn')} (${DUNGEON_WORLDS.length})`, body, drawBestiaryThumbs);
 }
 
@@ -1712,7 +1750,8 @@ function getEncounterList(floor) {
 
 function renderDungeonPath() {
   const pathEl = document.getElementById('dungeon-path');
-  document.getElementById('dungeon-progress-txt').textContent = `${state.lang === 'de' ? 'Frei' : 'Unlocked'}: ${state.maxDungeon}/${MAX_FLOOR}`;
+  setTextIfExists('dungeon-progress-txt', `${state.lang === 'de' ? 'Frei' : 'Unlocked'}: ${state.maxDungeon}/${MAX_FLOOR}`);
+  if (!pathEl) return;
 
   let html = '';
   for (let f = 1; f <= MAX_FLOOR; f++) {
@@ -1749,11 +1788,12 @@ function renderSelectedFloorSummary() {
   const firstE = enc.enemies[0];
   const bossSet = BOSS_ARMOR_SETS[state.selectedDungeon];
   const elem = ELEMENTS[enc.world.element] || ELEMENTS.frost;
-  document.getElementById('sel-floor-title').textContent = `${state.lang === 'de' ? 'Ebene' : 'Floor'} ${state.selectedDungeon} • ${enc.world[state.lang]}`;
-  document.getElementById('sel-floor-count').textContent = `${state.lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`;
-  document.getElementById('sel-floor-info').textContent = `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • ${elem[state.lang]} (${elem.secondHitPct}%) • Schwäche: ${enc.world.weakName[state.lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (${enc.world.armorDropPct}%) + Catalyst (${enc.world.catalystDropPct}%)` : ''}`;
+  setTextIfExists('sel-floor-title', `${state.lang === 'de' ? 'Ebene' : 'Floor'} ${state.selectedDungeon} • ${enc.world[state.lang]}`);
+  setTextIfExists('sel-floor-count', `${state.lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`);
+  setTextIfExists('sel-floor-info', `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • ${elem[state.lang]} (${elem.secondHitPct}%) • Schwäche: ${enc.world.weakName[state.lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (${enc.world.armorDropPct}%) + Catalyst (${enc.world.catalystDropPct}%)` : ''}`);
 
   const postBox = document.getElementById('post-battle-choice');
+  if (!postBox) return;
   if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
     postBox.style.display = 'block';
     if (state.lastBattleOutcome.won && state.selectedDungeon < MAX_FLOOR) {
@@ -1872,8 +1912,8 @@ function mwSetupWave(idx) {
   const e = battleState.enemies[idx];
   const unitEl = document.getElementById('unit-enemy');
   if (unitEl) { unitEl.style.opacity = '1'; unitEl.style.transform = 'translateX(45px)'; setTimeout(() => { unitEl.style.transform = 'translateX(0px)'; }, 30); }
-  document.getElementById('mw-wave-txt').textContent = `${idx + 1} / ${battleState.enemies.length}`;
-  document.getElementById('mw-enemy-name').textContent = e.name;
+  setTextIfExists('mw-wave-txt', `${idx + 1} / ${battleState.enemies.length}`);
+  setTextIfExists('mw-enemy-name', e.name);
   drawEnemyPixelArt('mw-enemy-cv', battleState.world, e.kind);
   updateEnemyHPVisuals(e);
   const btn = document.getElementById('mw-btn-strike');
@@ -1885,9 +1925,8 @@ function updateEnemyHPVisuals(enemy) {
   const pct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
   const bar = document.getElementById('mw-enemy-hp-bar');
   const trail = document.getElementById('mw-enemy-trail');
-  const txt = document.getElementById('mw-enemy-hp-txt');
   if (bar) bar.style.width = pct + '%';
-  if (txt) txt.textContent = `${enemy.hp} / ${enemy.maxHp} HP`;
+  setTextIfExists('mw-enemy-hp-txt', `${enemy.hp} / ${enemy.maxHp} HP`);
   setTimeout(() => { if (trail) trail.style.width = pct + '%'; }, 250);
 }
 
@@ -1895,9 +1934,8 @@ function updatePlayerHPVisuals() {
   const pct = Math.max(0, Math.min(100, (battleState.playerHp / battleState.playerMaxHp) * 100));
   const bar = document.getElementById('mw-player-hp-bar');
   const trail = document.getElementById('mw-player-trail');
-  const txt = document.getElementById('mw-player-hp-txt');
   if (bar) bar.style.width = pct + '%';
-  if (txt) txt.textContent = `${battleState.playerHp} / ${battleState.playerMaxHp} HP`;
+  setTextIfExists('mw-player-hp-txt', `${battleState.playerHp} / ${battleState.playerMaxHp} HP`);
   setTimeout(() => { if (trail) trail.style.width = pct + '%'; }, 250);
 }
 
@@ -2018,7 +2056,6 @@ async function mwExecuteExchangeRound() {
       await runFourBeatAttack('player', 'enemy', playerDmg, isWeaknessHit || variance > 1.05 ? 'strong' : (variance < 0.95 ? 'weak' : 'normal'), isWeaknessHit ? 0.80 : 1.0);
       mwAppendLog(`🗡️ ${t('you')} → <b>${playerDmg}</b> DMG${isWeaknessHit ? ` <span style="color:#fde047;">(SCHWÄCHE +${battleState.world.weakBonusPct}%!)</span>` : ''}.`);
 
-      // Zeitversetzter Second-Hit über ausgerüsteten Element-Catalyst
       if (enemy.hp > 0 && eqAcc && eqAcc.catalystPct && ELEMENTS[eqAcc.elementKey]) {
         const elem = ELEMENTS[eqAcc.elementKey];
         await waitMs(elem.delayMs);
@@ -2128,7 +2165,7 @@ function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry
 function closeBossVictoryAndBattle() {
   const floor = battleState.floor;
   battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop').classList.remove('open');
+  document.getElementById('modal-backdrop')?.classList.remove('open');
   state.lastBattleOutcome = { floor, won: true };
   save();
 }
@@ -2136,7 +2173,7 @@ function closeBossVictoryAndBattle() {
 function finishBattleWindow(won) {
   const floor = battleState.floor;
   battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop').classList.remove('open');
+  document.getElementById('modal-backdrop')?.classList.remove('open');
   state.lastBattleOutcome = { floor, won };
   save();
 }
@@ -2165,7 +2202,6 @@ function drawHeroPixelArt(canvasId) {
   if (eqHelm) {
     const hCol = eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex;
     if (eqHelm.art === 'bonehelm') {
-      // Schädel-Knochenhelm mit Hörnern & Kiefer
       p(6, 2, 2, 3, '#f8fafc'); p(16, 2, 2, 3, '#f8fafc');
       p(7, 3, 10, 7, '#e2e8f0'); p(8, 5, 3, 3, '#09070d'); p(13, 5, 3, 3, '#09070d');
       p(9, 6, 1, 1, hCol); p(14, 6, 1, 1, hCol);
@@ -2186,7 +2222,6 @@ function drawHeroPixelArt(canvasId) {
 
   const chestCol = eqChest ? (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex) : state.appearance.outfit;
   p(6, 11, 12, 9, '#050811'); p(7, 12, 10, 7, chestCol); p(11, 12, 2, 7, state.appearance.trim);
-  // Schulterplatten & Rippen-Textur bei Boss-Sets
   p(3, 11, 4, 5, chestCol); p(17, 11, 4, 5, chestCol);
   if (eqChest && eqChest.bossSetKey) {
     p(4, 10, 2, 1, '#f8fafc'); p(18, 10, 2, 1, '#f8fafc');
@@ -2339,44 +2374,45 @@ function drawChestPixelArt(canvasId, kind) {
 
 function renderChar() {
   const stats = computeStats();
-  document.getElementById('char-lvl').textContent = state.level;
+  setTextIfExists('char-lvl', state.level);
   const need = xpNeeded(state.level);
-  document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL ? 'MAX LVL 150' : `${state.xp} / ${need} XP`;
-  document.getElementById('xp-bar').style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
+  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LVL 150' : `${state.xp} / ${need} XP`);
+  const xpBar = document.getElementById('xp-bar');
+  if (xpBar) xpBar.style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
 
-  document.getElementById('char-streak-val').textContent = state.streak;
-  document.getElementById('char-streak-boost').textContent =
-    state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats';
+  setTextIfExists('char-streak-val', state.streak);
+  setTextIfExists('char-streak-boost', state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats');
 
   const setBox = document.getElementById('active-set-bonus-box');
-  if (stats.setBonus) {
-    setBox.style.display = 'block';
-    setBox.textContent = `👑 ${stats.setBonus[state.lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`;
-  } else setBox.style.display = 'none';
+  if (setBox) {
+    if (stats.setBonus) {
+      setBox.style.display = 'block';
+      setBox.textContent = `👑 ${stats.setBonus[state.lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`;
+    } else setBox.style.display = 'none';
+  }
 
-  document.getElementById('stat-hp').textContent = stats.hp;
-  document.getElementById('stat-def').textContent = stats.def;
-  document.getElementById('stat-str').textContent = stats.str;
-  document.getElementById('stat-agi').textContent = stats.agi;
-  document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
-  document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
-  document.getElementById('inv-count').textContent = state.inventory.length;
-  document.getElementById('chest-inv-count').textContent = (state.chestInventory || []).length;
+  setTextIfExists('stat-hp', stats.hp);
+  setTextIfExists('stat-def', stats.def);
+  setTextIfExists('stat-str', stats.str);
+  setTextIfExists('stat-agi', stats.agi);
+  setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`);
+  setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
+  setTextIfExists('inv-count', state.inventory.length);
+  setTextIfExists('chest-inv-count', (state.chestInventory || []).length);
 
   ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(slot => {
     const el = document.getElementById('slot-' + slot);
+    if (!el) return;
     const valEl = el.querySelector('.slot-val');
     const uid = state.equipped[slot];
     const item = uid ? state.inventory.find(i => i.uid === uid) : null;
     if (item) {
       const rar = getRarityMeta(item.rarity);
-      valEl.textContent = tplName(item);
-      valEl.style.color = rar.hex;
+      if (valEl) { valEl.textContent = tplName(item); valEl.style.color = rar.hex; }
       el.style.borderColor = rar.hex;
       drawItemPixelArt('slot-ico-' + slot, item);
     } else {
-      valEl.textContent = state.lang === 'de' ? 'Leer' : 'Empty';
-      valEl.style.color = 'var(--muted)';
+      if (valEl) { valEl.textContent = state.lang === 'de' ? 'Leer' : 'Empty'; valEl.style.color = 'var(--muted)'; }
       el.style.borderColor = 'var(--border)';
       const cv = document.getElementById('slot-ico-' + slot);
       if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
@@ -2387,37 +2423,37 @@ function renderChar() {
 }
 
 function applyLabels() {
-  document.getElementById('hdr-sub').textContent = t('sub');
-  document.getElementById('nav-lbl-quests').textContent = t('quests');
-  document.getElementById('nav-lbl-char').textContent = t('char');
-  document.getElementById('nav-lbl-dungeons').textContent = t('dungeons');
-  document.getElementById('lbl-shop-btn').textContent = t('shopBtn');
-  document.getElementById('lbl-daily-chest').textContent = t('dailyChest');
-  document.getElementById('lbl-habits-title').textContent = t('habitsTitle');
-  document.getElementById('lbl-new-habit').textContent = t('newHabit');
-  document.getElementById('lbl-rand-quest-title').textContent = t('randQuestTitle');
-  document.getElementById('lbl-rand-quest-sub').textContent = t('randQuestSub');
-  document.getElementById('lbl-inv-btn').textContent = t('invBtn');
-  document.getElementById('lbl-chest-inv-btn').textContent = t('chestInvBtn');
-  document.getElementById('lbl-auto-equip').textContent = t('autoEquip');
-  document.getElementById('lbl-catalog-btn').textContent = t('catalogBtn');
-  document.getElementById('lbl-forge-btn').textContent = t('forgeBtn');
-  document.getElementById('lbl-bestiary-btn').textContent = t('bestiaryBtn');
-  document.getElementById('lbl-dungeon-path-title').textContent = t('pathTitle');
-  document.getElementById('lbl-enter-floor').textContent = t('enterFloor');
-  document.getElementById('sub-hp').textContent = t('levelGrowth');
-  document.getElementById('sub-str').textContent = t('dmgStat');
-  document.getElementById('lbl-slot-helm').textContent = t('slotHelm');
-  document.getElementById('lbl-slot-chest').textContent = t('slotChest');
-  document.getElementById('lbl-slot-legs').textContent = t('slotLegs');
-  document.getElementById('lbl-slot-boots').textContent = t('slotBoots');
-  document.getElementById('lbl-slot-weapon').textContent = t('slotWeapon');
-  document.getElementById('lbl-slot-accessory').textContent = t('slotAcc');
+  setTextIfExists('hdr-sub', t('sub'));
+  setTextIfExists('nav-lbl-quests', t('quests'));
+  setTextIfExists('nav-lbl-char', t('char'));
+  setTextIfExists('nav-lbl-dungeons', t('dungeons'));
+  setTextIfExists('lbl-shop-btn', t('shopBtn'));
+  setTextIfExists('lbl-daily-chest', t('dailyChest'));
+  setTextIfExists('lbl-habits-title', t('habitsTitle'));
+  setTextIfExists('lbl-new-habit', t('newHabit'));
+  setTextIfExists('lbl-rand-quest-title', t('randQuestTitle'));
+  setTextIfExists('lbl-rand-quest-sub', t('randQuestSub'));
+  setTextIfExists('lbl-inv-btn', t('invBtn'));
+  setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn'));
+  setTextIfExists('lbl-auto-equip', t('autoEquip'));
+  setTextIfExists('lbl-catalog-btn', t('catalogBtn'));
+  setTextIfExists('lbl-forge-btn', t('forgeBtn'));
+  setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn'));
+  setTextIfExists('lbl-dungeon-path-title', t('pathTitle'));
+  setTextIfExists('lbl-enter-floor', t('enterFloor'));
+  setTextIfExists('sub-hp', t('levelGrowth'));
+  setTextIfExists('sub-str', t('dmgStat'));
+  setTextIfExists('lbl-slot-helm', t('slotHelm'));
+  setTextIfExists('lbl-slot-chest', t('slotChest'));
+  setTextIfExists('lbl-slot-legs', t('slotLegs'));
+  setTextIfExists('lbl-slot-boots', t('slotBoots'));
+  setTextIfExists('lbl-slot-weapon', t('slotWeapon'));
+  setTextIfExists('lbl-slot-accessory', t('slotAcc'));
 }
 
 function renderAll() {
   applyLabels();
-  document.getElementById('coin-count').textContent = state.coins;
+  setTextIfExists('coin-count', state.coins);
   renderChar();
   renderQuests();
   renderDungeonPath();
@@ -2426,12 +2462,16 @@ function renderAll() {
 function switchTab(tabName) {
   document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + tabName).classList.add('active');
-  document.getElementById('nav-' + tabName).classList.add('active');
+  document.getElementById('tab-' + tabName)?.classList.add('active');
+  document.getElementById('nav-' + tabName)?.classList.add('active');
   renderAll();
 }
 
+window.addEventListener('error', (ev) => {
+  console.warn('LifeUp runtime error:', ev.message, ev.filename, ev.lineno);
+});
+
 renderAll();
 setInterval(() => {
-  if (document.getElementById('tab-habits').classList.contains('active')) renderQuests();
+  if (document.getElementById('tab-habits')?.classList.contains('active')) renderQuests();
 }, 30000);
