@@ -232,6 +232,10 @@
       min-width: 0;
       position: relative;
     }
+    .avatar-box.aura-mode {
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35), 0 0 16px rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
 
     @keyframes charIdleBob {
       0%, 100% { transform: translateY(0px); }
@@ -251,6 +255,20 @@
       color: #e9d5ff;
       font-weight: 700;
       display: none;
+    }
+
+    .set-progress-strip {
+      margin-top: 8px;
+      background: rgba(7, 12, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.71rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .stats-grid {
@@ -288,6 +306,27 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
+    }
+
+    .quest-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
     .chest-banner {
@@ -541,6 +580,17 @@
       border-color: var(--cyan);
     }
 
+    .forge-history-box {
+      background: #070c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 0.71rem;
+    }
+
     /* BESTIARIUM (NEU) */
     .bestiary-page {
       background: linear-gradient(180deg, #161b2e 0%, #0b1020 100%);
@@ -620,6 +670,13 @@
       padding: 12px;
       overflow: hidden;
     }
+
+    .tactic-bar {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .tactic-bar .btn { flex: 1; padding: 6px 6px; font-size: 0.7rem; }
 
     .fighters-stage {
       display: flex;
@@ -855,7 +912,7 @@
     .modal-title { font-weight: 800; color: var(--cyan); font-size: 0.9rem; letter-spacing: 0.8px; }
     .close-x { background: none; border: none; color: var(--muted); font-size: 1.35rem; cursor: pointer; }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       background: #060b14;
       border: 1px solid var(--border);
@@ -922,6 +979,12 @@
           <span id="lbl-habits-title">📋 Tägliche Gewohnheiten</span>
           <button class="btn btn-sm" onclick="openHabitModal()">✏️ <span id="lbl-new-habit">Neu</span></button>
         </div>
+        <div class="quest-filter-bar" id="habit-filter-bar">
+          <button class="btn btn-sm" data-cat="all" onclick="setHabitFilter('all')">Alle</button>
+          <button class="btn btn-sm btn-ghost" data-cat="alltag" onclick="setHabitFilter('alltag')">Alltag</button>
+          <button class="btn btn-sm btn-ghost" data-cat="fokus" onclick="setHabitFilter('fokus')">Fokus</button>
+          <button class="btn btn-sm btn-ghost" data-cat="fitness" onclick="setHabitFilter('fitness')">Fitness</button>
+        </div>
         <div id="habit-list"></div>
       </div>
 
@@ -975,7 +1038,7 @@
           </div>
 
           <!-- MITTE: PIXEL CHARAKTER MIT SICHTBARER AUSRÜSTUNG -->
-          <div class="avatar-box">
+          <div class="avatar-box" id="hero-avatar-box" onclick="toggleHeroAuraMode()" title="Aura umschalten" style="cursor:pointer;">
             <canvas id="hero-canvas" width="96" height="128" class="idle-bob" style="width:96px; height:128px;"></canvas>
             <span style="font-size:0.64rem; color:var(--cyan); margin-top:3px; font-weight:800;">HUNTER</span>
           </div>
@@ -1007,6 +1070,10 @@
         </div>
 
         <div class="set-bonus-pill" id="active-set-bonus-box"></div>
+        <div class="set-progress-strip" id="set-progress-strip">
+          <span>👑 Boss-Set-Fortschritt</span>
+          <b id="set-progress-txt" style="color:var(--cyan);">0/4</b>
+        </div>
 
         <!-- 4 STATS -->
         <div class="stats-grid">
@@ -1309,7 +1376,6 @@
       { id: 'f_chainhammer', aArt: 'hammer', bArt: 'morningstar', slot: 'weapon', type: 'Kettenhammer', art: 'chainhammer', de: 'Ketten-Kriegshammer', en: 'Chained Warhammer', agiBonus: -6 },
       { id: 'f_spearbow', aArt: 'spear', bArt: 'bow', slot: 'weapon', type: 'Wurfspeer-Bogen', art: 'spearbow', de: 'Sturm-Speerbogen', en: 'Storm Lancebow', agiBonus: 11 },
       { id: 'f_twinaxe', aArt: 'axe', bArt: 'gsword', slot: 'weapon', type: 'Henkersklinge', art: 'twinaxe', de: 'Henkers-Doppelaxt', en: 'Executioner Greataxe', agiBonus: -5 },
-      // 2 NEUE FUSIONEN
       { id: 'f_magestaff', aArt: 'blade', bArt: 'rune', slot: 'weapon', type: 'Magiestab', art: 'magestaff', de: 'Magiestab', en: 'Arcane Staff', agiBonus: 10, rangedDefBonus: 5 },
       { id: 'f_assassinsdagger', aArt: 'tome', bArt: 'dagger', slot: 'weapon', type: 'Assassins Dagger', art: 'assassinsdagger', de: 'Assassins Dagger', en: 'Assassins Dagger', agiBonus: 18, enemyDodgeReducePct: 4 }
     ];
@@ -1363,6 +1429,7 @@
        3. SPIELSTAND, WOCHENTABELLE & STREAK-LOGIK
        ========================================================================== */
     const SAVE_KEY = 'lifeup_solo_v7_save';
+    const BACKUP_KEY = 'lifeup_solo_v7_backup_snapshot';
     const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
     const TEN_HOURS_MS = 10 * 60 * 60 * 1000;
 
@@ -1386,6 +1453,7 @@
         id: h.id || Date.now(),
         emoji: h.emoji || '⭐',
         title: h.title || 'Gewohnheit',
+        category: ['alltag', 'fokus', 'fitness'].includes(h.category) ? h.category : 'alltag',
         coins: h.coins || 30,
         cooldownUntil: h.cooldownUntil || 0,
         weekKey: h.weekKey || wkKey,
@@ -1416,9 +1484,9 @@
         streakAwardedTodayKey: '',
         chestPity: 0,
         habits: [
-          { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
-          { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
-          { id: 3, emoji: '🧠', title: '15 Min. konzentriert lernen', coins: 45, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 }
+          { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', category: 'alltag', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
+          { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', category: 'fitness', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
+          { id: 3, emoji: '🧠', title: '15 Min. konzentriert lernen', category: 'fokus', coins: 45, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 }
         ],
         lastDailyChestAt: 0,
         randomQuest: null,
@@ -1426,9 +1494,11 @@
         chestInventory: [],
         discoveredArts: [],
         discoveredFusions: [],
+        fusionHistory: [],
         discoveredSecret: false,
         equipped: { helm: null, chest: null, legs: null, boots: null, weapon: null, accessory: null },
-        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' },
+        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8', aura: false },
+        battleTactic: 'balanced',
         maxDungeon: 1,
         selectedDungeon: 1,
         lastBattleOutcome: null
@@ -1436,19 +1506,35 @@
     }
 
     let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || defaultState();
-    if (!state.appearance) state.appearance = { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
+    if (!state.appearance) state.appearance = { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8', aura: false };
+    if (typeof state.appearance.aura !== 'boolean') state.appearance.aura = false;
     if (!state.chestInventory) state.chestInventory = [];
     if (!state.discoveredArts) state.discoveredArts = [];
     if (!state.discoveredFusions) state.discoveredFusions = [];
+    if (!state.fusionHistory) state.fusionHistory = [];
+    if (!state.battleTactic) state.battleTactic = 'balanced';
     if (!state.lang) state.lang = 'de';
     if (typeof state.streak !== 'number') state.streak = 0;
     if (typeof state.chestPity !== 'number') state.chestPity = 0;
     state.habits = (state.habits || []).map(normalizeHabit);
     state.habits.forEach(syncHabitWeekIfNeeded);
 
+    let activeHabitFilter = 'all';
+    let activeForgeRecipeFilter = 'all';
+
     function save() {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       renderAll();
+    }
+
+    function createBackupSnapshot() {
+      const payload = {
+        savedAt: new Date().toISOString(),
+        version: 'v7.1',
+        state
+      };
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(payload));
+      return payload.savedAt;
     }
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
@@ -1568,14 +1654,26 @@
       return state.streak > 0 ? 1.10 : 1.0;
     }
 
-    function getEquippedBossSetBonus() {
+    function getEquippedSetSummary() {
       const slots = ['helm', 'chest', 'legs', 'boots'];
-      const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
-      if (eq.some(it => !it || !it.bossSetKey)) return null;
-      const key = eq[0].bossSetKey;
-      if (!eq.every(it => it.bossSetKey === key)) return null;
-      const entry = Object.values(BOSS_ARMOR_SETS).find(s => s.key === key);
-      return entry || null;
+      const counts = {};
+      slots.forEach(sl => {
+        const it = state.inventory.find(i => i.uid === state.equipped[sl]);
+        if (it && it.bossSetKey) counts[it.bossSetKey] = (counts[it.bossSetKey] || 0) + 1;
+      });
+      let bestKey = null;
+      let bestCount = 0;
+      Object.entries(counts).forEach(([k, cnt]) => {
+        if (cnt > bestCount) { bestCount = cnt; bestKey = k; }
+      });
+      const entry = bestKey ? Object.values(BOSS_ARMOR_SETS).find(s => s.key === bestKey) : null;
+      return { entry, count: bestCount };
+    }
+
+    function getEquippedBossSetBonus() {
+      const { entry, count } = getEquippedSetSummary();
+      if (!entry || count < 4) return null;
+      return entry;
     }
 
     function computeStats() {
@@ -1623,6 +1721,29 @@
         streakBoostPct: state.streak > 0 ? 10 : 0,
         setBonus
       };
+    }
+
+    function getTacticModifiers(tactic = state.battleTactic) {
+      if (tactic === 'aggressive') return { dmgMult: 1.18, resistAdd: -8, dodgeAdd: -4, labelDe: 'Aggressiv (+18% DMG)', labelEn: 'Aggressive (+18% DMG)' };
+      if (tactic === 'defensive') return { dmgMult: 0.86, resistAdd: 12, dodgeAdd: 5, labelDe: 'Defensiv (+12% RES)', labelEn: 'Defensive (+12% RES)' };
+      return { dmgMult: 1.0, resistAdd: 0, dodgeAdd: 0, labelDe: 'Ausgewogen', labelEn: 'Balanced' };
+    }
+
+    function setBattleTactic(mode) {
+      if (!['balanced', 'aggressive', 'defensive'].includes(mode)) return;
+      state.battleTactic = mode;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      refreshBattleTacticUI();
+    }
+
+    function refreshBattleTacticUI() {
+      const tMod = getTacticModifiers();
+      const badge = document.getElementById('mw-tactic-label');
+      if (badge) badge.textContent = tMod[state.lang === 'de' ? 'labelDe' : 'labelEn'];
+      ['balanced', 'aggressive', 'defensive'].forEach(m => {
+        const b = document.getElementById('tactic-btn-' + m);
+        if (b) b.className = `btn btn-sm ${state.battleTactic === m ? 'btn-gold' : 'btn-ghost'}`;
+      });
     }
 
     function rollChestRarityWithPity(chestDef) {
@@ -1764,6 +1885,14 @@
         { k: 'fusions', label: state.lang === 'de' ? 'Fusionen' : 'Fusions' }
       ];
 
+      const totalArts = ITEM_TEMPLATES.reduce((acc, it) => acc.add(it.art), new Set()).size;
+      const summaryBar = `
+        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between;">
+          <span>${state.lang === 'de' ? 'Entdeckte Formen' : 'Discovered Arts'}: <b style="color:var(--cyan);">${state.discoveredArts.length}/${totalArts}</b></span>
+          <span>${state.lang === 'de' ? 'Fusionen' : 'Fusions'}: <b style="color:var(--gold);">${state.discoveredFusions.length}/${FUSION_RECIPES.length}</b></span>
+        </div>
+      `;
+
       const tabBar = `
         <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px;">
           ${tabs.map(tb => `
@@ -1819,7 +1948,7 @@
         canvasesToDraw.forEach(c => drawItemPixelArt(c.id, c, c.silhouette));
       };
 
-      const body = tabBar + listHTML;
+      const body = summaryBar + tabBar + listHTML;
       if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('catalogBtn')) {
         replaceTopModal(t('catalogBtn'), body, drawCatalogCanvases);
       } else {
@@ -1828,7 +1957,7 @@
     }
 
     /* ==========================================================================
-       SCHMIEDE-UMBAU (AMBOSS, SCHMIED MIT SPRECHBLASE & SCHNELLAUSWAHL)
+       SCHMIEDE-UMBAU (AMBOSS, SCHMIED MIT SPRECHBLASE, SCHNELLAUSWAHL & HISTORIE)
        ========================================================================== */
     function findValidFusionRecipe(w1, w2) {
       if (!w1 || !w2 || w1.uid === w2.uid) return null;
@@ -1861,16 +1990,15 @@
         ctx.clearRect(0, 0, sc.width, sc.height);
         const px = 4;
         const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-        // Schmied Pixel-Art
-        p(5, 2, 6, 3, '#451a03'); // Haare
-        p(5, 5, 6, 4, '#fed7aa'); // Gesicht
-        p(6, 6, 1, 1, '#09070d'); p(9, 6, 1, 1, '#09070d'); // Augen
-        p(5, 8, 6, 2, '#78350f'); // Bart
-        p(4, 10, 8, 5, '#7c2d12'); // Lederschürze
-        p(5, 10, 6, 1, '#fbbf24'); // Gurt
-        p(2, 10, 2, 4, '#fed7aa'); p(12, 10, 2, 4, '#fed7aa'); // Arme
-        p(13, 6, 1, 6, '#92400e'); p(12, 5, 3, 2, '#94a3b8'); // Hammer
-        p(5, 15, 2, 3, '#1e293b'); p(9, 15, 2, 3, '#1e293b'); // Stiefel
+        p(5, 2, 6, 3, '#451a03');
+        p(5, 5, 6, 4, '#fed7aa');
+        p(6, 6, 1, 1, '#09070d'); p(9, 6, 1, 1, '#09070d');
+        p(5, 8, 6, 2, '#78350f');
+        p(4, 10, 8, 5, '#7c2d12');
+        p(5, 10, 6, 1, '#fbbf24');
+        p(2, 10, 2, 4, '#fed7aa'); p(12, 10, 2, 4, '#fed7aa');
+        p(13, 6, 1, 6, '#92400e'); p(12, 5, 3, 2, '#94a3b8');
+        p(5, 15, 2, 3, '#1e293b'); p(9, 15, 2, 3, '#1e293b');
       }
       const ac = document.getElementById(anvilCvId);
       if (ac) {
@@ -1878,13 +2006,12 @@
         ctx.clearRect(0, 0, ac.width, ac.height);
         const px = 4;
         const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-        // Amboss Pixel-Art
-        p(1, 5, 14, 3, '#64748b'); // Oberseite
-        p(2, 5, 12, 1, '#cbd5e1'); // Glanz
-        p(0, 6, 3, 2, '#475569');  // Horn links
-        p(5, 8, 6, 3, '#334155');  // Hals
-        p(3, 11, 10, 3, '#1e293b'); // Sockel
-        p(3, 13, 10, 1, '#0f172a'); // Schatten
+        p(1, 5, 14, 3, '#64748b');
+        p(2, 5, 12, 1, '#cbd5e1');
+        p(0, 6, 3, 2, '#475569');
+        p(5, 8, 6, 3, '#334155');
+        p(3, 11, 10, 3, '#1e293b');
+        p(3, 13, 10, 1, '#0f172a');
       }
     }
 
@@ -1911,9 +2038,21 @@
           `</div>`;
       }
 
-      const recipesHint = FUSION_RECIPES.map(r =>
+      const filteredRecipes = FUSION_RECIPES.filter(r => {
+        if (activeForgeRecipeFilter === 'unlocked') return state.discoveredFusions.includes(r.id);
+        if (activeForgeRecipeFilter === 'bonus') return Boolean(r.enemyDodgeReducePct || r.rangedDefBonus);
+        return true;
+      });
+
+      const recipesHint = filteredRecipes.map(r =>
         `<div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">• <b>${r.aArt}</b> + <b>${r.bArt}</b> → <span style="color:var(--gold);">${r[state.lang]}</span></div>`
       ).join('');
+
+      const historyHTML = (state.fusionHistory || []).length === 0
+        ? `<div style="color:var(--muted);">Noch keine Fusionen geschmiedet.</div>`
+        : state.fusionHistory.slice(0, 8).map(entry =>
+            `<div style="padding:3px 0; border-bottom:1px dashed rgba(148,163,184,0.18);">• <b>${entry.name}</b> <span style="color:#4ade80;">(⚔️${entry.str})</span> <span style="color:var(--muted);">${entry.time}</span></div>`
+          ).join('');
 
       const u1 = preselectU1 || (possible[0] ? possible[0].w1.uid : (items[0] ? items[0].uid : ''));
       const u2 = preselectU2 || (possible[0] ? possible[0].w2.uid : (items[1] ? items[1].uid : ''));
@@ -1952,8 +2091,20 @@
         </button>
 
         <div style="background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:12px;">
-          <div style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Alle Rezepte' : 'All Recipes'} (${FUSION_RECIPES.length})</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Rezepte' : 'Recipes'} (${filteredRecipes.length})</span>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm ${activeForgeRecipeFilter === 'all' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('all')">Alle</button>
+              <button class="btn btn-sm ${activeForgeRecipeFilter === 'unlocked' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('unlocked')">Offen</button>
+              <button class="btn btn-sm ${activeForgeRecipeFilter === 'bonus' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('bonus')">Effekte</button>
+            </div>
+          </div>
           ${recipesHint}
+        </div>
+
+        <div class="forge-history-box">
+          <div style="font-weight:800; color:var(--gold); margin-bottom:4px;">📜 Fusions-Historie (${(state.fusionHistory || []).length})</div>
+          ${historyHTML}
         </div>
       `;
 
@@ -1967,6 +2118,13 @@
       } else {
         pushModal(t('forgeBtn'), html, afterRender);
       }
+    }
+
+    function setForgeRecipeFilter(mode) {
+      activeForgeRecipeFilter = mode;
+      const u1 = document.getElementById('forge-w1')?.value || null;
+      const u2 = document.getElementById('forge-w2')?.value || null;
+      openForgeModal(u1, u2);
     }
 
     function quickSelectForgePair(u1, u2) {
@@ -2084,6 +2242,12 @@
 
       markDiscovered(fusedItem);
       state.inventory.push(fusedItem);
+      state.fusionHistory.unshift({
+        name: fusedItem.de,
+        str: finalStr,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.fusionHistory = state.fusionHistory.slice(0, 25);
       save();
       popModal();
       showItemsRewardModal(state.lang === 'de' ? '🔨 Verschmelzung geglückt!' : '🔨 Fusion Complete!', [fusedItem]);
@@ -2180,6 +2344,14 @@
       }
     }
 
+    function setHabitFilter(cat) {
+      activeHabitFilter = cat;
+      document.querySelectorAll('#habit-filter-bar .btn').forEach(b => {
+        b.className = `btn btn-sm ${b.dataset.cat === cat ? '' : 'btn-ghost'}`;
+      });
+      renderQuests();
+    }
+
     function renderQuests() {
       const now = Date.now();
       state.habits.forEach(syncHabitWeekIfNeeded);
@@ -2208,7 +2380,13 @@
       const dayNames = WEEKDAY_LABELS[state.lang] || WEEKDAY_LABELS.de;
       const todayIdx = getTodayWeekdayIndex();
 
-      document.getElementById('habit-list').innerHTML = state.habits.map(h => {
+      const visibleHabits = activeHabitFilter === 'all'
+        ? state.habits
+        : state.habits.filter(h => (h.category || 'alltag') === activeHabitFilter);
+
+      document.getElementById('habit-list').innerHTML = visibleHabits.length === 0
+        ? `<div style="text-align:center; color:var(--muted); padding:12px; font-size:0.78rem;">Keine Aufgaben in dieser Kategorie.</div>`
+        : visibleHabits.map(h => {
         const cdLeft = (h.cooldownUntil || 0) - now;
         const onCd = cdLeft > 0;
         const pal = WEEK_PALETTE[(h.completedWeeks || 0) % WEEK_PALETTE.length];
@@ -2233,7 +2411,7 @@
               <div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}>
                 <span class="habit-emoji">${h.emoji}</span>
                 <div>
-                  <div class="habit-title">${h.title}</div>
+                  <div class="habit-title">${h.title}<span class="cat-tag">${(h.category || 'alltag').toUpperCase()}</span></div>
                   <div class="habit-reward">+${h.coins} 🪙 & +${Math.max(15, Math.round(h.coins * 0.75))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div>
                 </div>
               </div>
@@ -2296,11 +2474,18 @@
 
     function openHabitModal(editId = null) {
       const h = editId ? state.habits.find(x => x.id === editId) : null;
+      const curCat = h ? (h.category || 'alltag') : 'alltag';
       pushModal(h ? (state.lang === 'de' ? 'Aufgabe bearbeiten' : 'Edit Habit') : (state.lang === 'de' ? 'Neue Aufgabe' : 'New Habit'), `
         <label>Emoji</label>
         <input id="h-emoji" value="${h ? h.emoji : '⚡'}" maxlength="4" />
         <label>${state.lang === 'de' ? 'Name' : 'Title'}</label>
         <input id="h-title" value="${h ? h.title : ''}" />
+        <label>${state.lang === 'de' ? 'Kategorie' : 'Category'}</label>
+        <select id="h-cat">
+          <option value="alltag" ${curCat === 'alltag' ? 'selected' : ''}>Alltag</option>
+          <option value="fokus" ${curCat === 'fokus' ? 'selected' : ''}>Fokus</option>
+          <option value="fitness" ${curCat === 'fitness' ? 'selected' : ''}>Fitness</option>
+        </select>
         <label>Coins</label>
         <input id="h-coins" type="number" min="5" max="500" value="${h ? h.coins : 30}" />
         <button class="btn" style="width:100%;" onclick="saveHabit(${editId || 'null'})">💾 ${state.lang === 'de' ? 'Speichern' : 'Save'}</button>
@@ -2310,13 +2495,14 @@
     function saveHabit(editId) {
       const emoji = document.getElementById('h-emoji').value.trim() || '⭐';
       const title = document.getElementById('h-title').value.trim();
+      const category = document.getElementById('h-cat')?.value || 'alltag';
       const coins = Math.max(5, Math.min(1000, Number(document.getElementById('h-coins').value) || 25));
       if (!title) return;
       if (editId) {
         const h = state.habits.find(x => x.id === editId);
-        if (h) { h.emoji = emoji; h.title = title; h.coins = coins; }
+        if (h) { h.emoji = emoji; h.title = title; h.category = category; h.coins = coins; }
       } else {
-        state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, coins, cooldownUntil: 0 }));
+        state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, category, coins, cooldownUntil: 0 }));
       }
       popModal();
       save();
@@ -2490,7 +2676,6 @@
       state.chestInventory = [];
       save();
 
-      // Finale Belohnungs-Übersicht mit "Belohnung einsammeln"
       const finalChips = collected.map(it => {
         const rar = getRarityMeta(it.rarity);
         return `
@@ -2947,8 +3132,13 @@
     }
 
     /* ==========================================================================
-       8. AUSSEHEN & EINSTELLUNGEN
+       8. AUSSEHEN, TELEMETRIE & EINSTELLUNGEN
        ========================================================================== */
+    function toggleHeroAuraMode() {
+      state.appearance.aura = !state.appearance.aura;
+      save();
+    }
+
     function openAppearanceModal() {
       const hairs = [
         { label: 'Braun', hex: '#92400e' },
@@ -2983,6 +3173,10 @@
         <select id="app-trim">
           ${trims.map(tr => `<option value="${tr.hex}" ${state.appearance.trim === tr.hex ? 'selected' : ''}>${tr.label}</option>`).join('')}
         </select>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:12px;">
+          <input type="checkbox" id="app-aura" ${state.appearance.aura ? 'checked' : ''} style="width:auto; margin:0;" />
+          <span>✨ ${state.lang === 'de' ? 'System-Aura um Avatar aktivieren' : 'Enable System Aura around avatar'}</span>
+        </label>
         <button class="btn" style="width:100%;" onclick="saveAppearance()">💾 ${state.lang === 'de' ? 'Speichern' : 'Save'}</button>
       `);
     }
@@ -2991,17 +3185,44 @@
       state.appearance.hair = document.getElementById('app-hair').value;
       state.appearance.outfit = document.getElementById('app-outfit').value;
       state.appearance.trim = document.getElementById('app-trim').value;
+      state.appearance.aura = Boolean(document.getElementById('app-aura')?.checked);
       save();
       popModal();
     }
 
     function openSettingsModal() {
+      const backupRaw = localStorage.getItem(BACKUP_KEY);
+      let backupInfo = 'Kein Snapshot';
+      if (backupRaw) {
+        try {
+          const parsed = JSON.parse(backupRaw);
+          backupInfo = new Date(parsed.savedAt).toLocaleString();
+        } catch (_) {}
+      }
+
       pushModal(t('settingsTitle'), `
         <label>${t('langLabel')}</label>
         <select id="cfg-lang" onchange="changeLang(this.value)">
           <option value="de" ${state.lang === 'de' ? 'selected' : ''}>Deutsch (Standard)</option>
           <option value="en" ${state.lang === 'en' ? 'selected' : ''}>English</option>
         </select>
+
+        <div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:11px; margin-bottom:10px; font-size:0.75rem;">
+          <div style="font-weight:800; color:var(--cyan); margin-bottom:6px;">📊 System-Telemetrie & Backup</div>
+          <div>Items: <b>${state.inventory.length}</b> • Truhen: <b>${(state.chestInventory || []).length}</b> • Max Ebene: <b>${state.maxDungeon}/120</b></div>
+          <div style="color:var(--muted); margin-top:3px;">Snapshot: <span id="backup-info-txt">${backupInfo}</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <button class="btn btn-sm btn-ghost" onclick="saveSnapshotNow()">💾 Snapshot</button>
+            <button class="btn btn-sm btn-ghost" onclick="restoreSnapshotNow()">♻️ Wiederherstellen</button>
+            <button class="btn btn-sm" onclick="exportSaveJSON()">📤 Export JSON</button>
+            <button class="btn btn-sm btn-purple" onclick="openImportSaveBox()">📥 Import JSON</button>
+          </div>
+          <div id="io-box-wrap" style="display:none; margin-top:8px;">
+            <textarea id="io-json-area" rows="4" placeholder="JSON-Spielstand hier einfügen..."></textarea>
+            <button class="btn btn-green btn-sm" style="width:100%;" onclick="applyImportedJSON()">✅ JSON laden</button>
+          </div>
+        </div>
+
         <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px; margin-top:10px;">
           <div style="font-weight:800; color:#fca5a5; margin-bottom:4px;">${t('resetTitle')}</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">${t('resetDesc')}</div>
@@ -3010,12 +3231,67 @@
       `);
     }
 
+    function saveSnapshotNow() {
+      const ts = createBackupSnapshot();
+      const el = document.getElementById('backup-info-txt');
+      if (el) el.textContent = new Date(ts).toLocaleString();
+    }
+
+    function restoreSnapshotNow() {
+      const raw = localStorage.getItem(BACKUP_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.state) {
+          state = { ...defaultState(), ...parsed.state };
+          save();
+          popModal();
+        }
+      } catch (_) {}
+    }
+
+    function exportSaveJSON() {
+      const wrap = document.getElementById('io-box-wrap');
+      const area = document.getElementById('io-json-area');
+      if (wrap && area) {
+        wrap.style.display = 'block';
+        area.value = JSON.stringify(state);
+        area.select();
+      }
+    }
+
+    function openImportSaveBox() {
+      const wrap = document.getElementById('io-box-wrap');
+      const area = document.getElementById('io-json-area');
+      if (wrap && area) {
+        wrap.style.display = 'block';
+        area.value = '';
+        area.focus();
+      }
+    }
+
+    function applyImportedJSON() {
+      const area = document.getElementById('io-json-area');
+      if (!area) return;
+      try {
+        const parsed = JSON.parse(area.value);
+        if (parsed && typeof parsed.coins === 'number' && Array.isArray(parsed.habits)) {
+          createBackupSnapshot();
+          state = { ...defaultState(), ...parsed };
+          state.habits = state.habits.map(normalizeHabit);
+          save();
+          popModal();
+        }
+      } catch (_) {}
+    }
+
     function changeLang(newLang) {
       state.lang = newLang;
       save();
     }
 
     function resetProgressKeepHabits() {
+      createBackupSnapshot();
       const savedHabits = state.habits.map(h => normalizeHabit({ ...h, cooldownUntil: 0 }));
       const keptLang = state.lang;
       const keptApp = { ...state.appearance };
@@ -3319,6 +3595,13 @@
             <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
           </div>
 
+          <div class="tactic-bar">
+            <button class="btn btn-sm" id="tactic-btn-balanced" onclick="setBattleTactic('balanced')">⚖️ Balanced</button>
+            <button class="btn btn-sm" id="tactic-btn-aggressive" onclick="setBattleTactic('aggressive')">🔥 Aggro</button>
+            <button class="btn btn-sm" id="tactic-btn-defensive" onclick="setBattleTactic('defensive')">🛡️ Guard</button>
+          </div>
+          <div id="mw-tactic-label" style="font-size:0.68rem; color:var(--gold); text-align:center; margin-top:4px; font-weight:700;"></div>
+
           <div class="fighters-stage">
             <div class="fighter-unit" id="unit-enemy">
               <div class="sprite-frame" id="frame-enemy">
@@ -3358,6 +3641,7 @@
       battleState.busy = false;
       pushModal(`${state.lang === 'de' ? 'Ebene' : 'Floor'} ${battleState.floor} • ${battleState.world[state.lang]}`, modalHTML, () => {
         drawHeroPixelArt('mw-player-cv');
+        refreshBattleTacticUI();
         updatePlayerHPVisuals();
         mwSetupWave(0);
       });
@@ -3534,6 +3818,7 @@
 
       try {
         const stats = computeStats();
+        const tMod = getTacticModifiers();
         const enemy = battleState.enemies[battleState.waveIdx];
         const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
 
@@ -3548,7 +3833,7 @@
           const variance = 0.9 + Math.random() * 0.2;
           const isWeaknessHit = eqWeapon && battleState.world && eqWeapon.art === battleState.world.weakArt;
           const weaknessMult = isWeaknessHit ? (1 + battleState.world.weakBonusPct / 100) : 1.0;
-          const playerDmg = Math.max(1, Math.round(stats.str * variance * weaknessMult));
+          const playerDmg = Math.max(1, Math.round(stats.str * variance * weaknessMult * tMod.dmgMult));
           enemy.hp = Math.max(0, enemy.hp - playerDmg);
           updateEnemyHPVisuals(enemy);
 
@@ -3566,12 +3851,14 @@
 
         await waitMs(350);
 
-        if (Math.random() < stats.dodgePct / 100) {
+        const effDodgePct = Math.min(35, Math.max(0, stats.dodgePct + tMod.dodgeAdd));
+        if (Math.random() < effDodgePct / 100) {
           await runDodgeAnimation('player');
           mwAppendLog(`💨 ${state.lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`);
           await waitMs(250);
         } else {
-          const resistMult = 1 - (stats.resistPct / 100);
+          const effResistPct = Math.min(75, Math.max(0, stats.resistPct + tMod.resistAdd));
+          const resistMult = 1 - (effResistPct / 100);
           const eVar = 0.9 + Math.random() * 0.2;
           const enemyDmg = Math.max(1, Math.round(enemy.atk * eVar * resistMult));
           battleState.playerHp = Math.max(0, battleState.playerHp - enemyDmg);
@@ -3733,9 +4020,9 @@
 
       // Boden-Schatten & Schulter-Aura
       p(5, 29, 14, 2, '#020617aa');
-      if (state.streak > 0) {
-        p(6, 11, 1, 8, '#fbbf2466');
-        p(17, 11, 1, 8, '#fbbf2466');
+      if (state.streak > 0 || state.appearance.aura) {
+        p(6, 11, 1, 8, state.appearance.aura ? '#38bdf888' : '#fbbf2466');
+        p(17, 11, 1, 8, state.appearance.aura ? '#38bdf888' : '#fbbf2466');
       }
 
       if (eqHelm) {
@@ -3824,7 +4111,6 @@
           p(22, 7, 2, 12, wCol);
           p(18, 19, 7, 1, '#fbbf24');
         } else {
-          // Schwert / Großschwert / Klinge
           const wThick = art === 'gsword' ? 3 : 2;
           p(20, 4, wThick, 15, wCol);
           p(20, 5, 1, 12, '#ffffff88');
@@ -3982,60 +4268,59 @@
         case 'chainhammer':
           p(7, 2, 2, 2, armorCol); p(7, 4, 2, 2, '#94a3b8'); p(4, 6, 8, 4, mainCol); p(7, 10, 2, 4, woodCol); break;
         case 'spearbow':
-          p(4, 3, 2, 10, woodCol); p(7, 2, 2, 12, mainCol); p(6, 2, 4, 3, accentCol); break;
+          p(4, 3, 2, 10, mainCol); p(9, 2, 2, 12, woodCol); p(8, 2, 4, 3, mainCol); break;
         case 'twinaxe':
           p(7, 2, 2, 12, woodCol); p(3, 4, 4, 5, mainCol); p(9, 4, 4, 5, mainCol); break;
         case 'sword':
+          p(7, 2, 2, 8, mainCol); p(4, 10, 8, 1, accentCol); p(7, 11, 2, 3, woodCol); break;
         case 'gsword':
-        case 'spear':
-          p(7, 2, 2, 8, mainCol); p(4, 10, 8, 2, accentCol); p(7, 12, 2, 3, woodCol); break;
+          p(6, 2, 4, 8, mainCol); p(3, 10, 10, 2, accentCol); p(7, 12, 2, 3, woodCol); break;
         case 'hammer':
+          p(4, 3, 8, 4, mainCol); p(7, 7, 2, 7, woodCol); break;
         case 'morningstar':
-        case 'axe':
-          p(7, 5, 2, 9, woodCol); p(4, 2, 8, 4, mainCol); break;
+          p(7, 8, 2, 6, woodCol); p(5, 3, 6, 5, mainCol); p(4, 5, 8, 1, accentCol); break;
         case 'bow':
+          p(4, 3, 2, 10, woodCol); p(6, 2, 3, 2, woodCol); p(6, 12, 3, 2, woodCol); p(9, 3, 1, 10, armorCol); break;
         case 'crossbow':
-          p(5, 3, 2, 2, mainCol); p(4, 5, 2, 6, mainCol); p(5, 11, 2, 2, mainCol); p(7, 4, 1, 8, armorCol); p(8, 7, 4, 2, woodCol); break;
-        case 'bonehelm':
-          p(4, 3, 8, 3, '#f8fafc'); p(3, 6, 10, 5, '#e2e8f0'); p(5, 8, 2, 2, '#09070d'); p(9, 8, 2, 2, '#09070d'); p(6, 11, 4, 2, mainCol); break;
-        case 'hood':
+          p(3, 4, 10, 2, woodCol); p(7, 3, 2, 11, armorCol); break;
+        case 'spear':
+          p(7, 6, 2, 8, woodCol); p(6, 2, 4, 4, mainCol); break;
+        case 'axe':
+          p(8, 2, 2, 12, woodCol); p(4, 3, 4, 6, mainCol); break;
         case 'helm':
-          p(4, 4, 8, 2, armorCol); p(3, 6, 10, 5, armorCol); p(5, 8, 6, 2, mainCol); p(3, 11, 2, 2, armorCol); p(11, 11, 2, 2, armorCol); break;
+        case 'bonehelm':
+        case 'hood':
+          p(4, 4, 8, 6, armorCol); p(5, 7, 6, 2, '#09070d'); p(7, 2, 2, 2, accentCol); break;
         case 'armor':
-          p(3, 4, 10, 2, armorCol); p(2, 6, 12, 2, armorCol); p(4, 8, 8, 5, armorCol); p(7, 6, 2, 7, mainCol); break;
+          p(3, 4, 10, 9, armorCol); p(5, 5, 2, 6, mainCol); p(9, 5, 2, 6, mainCol); break;
         case 'pants':
-          p(4, 3, 8, 3, armorCol); p(4, 6, 3, 7, armorCol); p(9, 6, 3, 7, armorCol); p(6, 4, 4, 1, mainCol); break;
+          p(4, 3, 8, 3, armorCol); p(4, 6, 3, 7, armorCol); p(9, 6, 3, 7, armorCol); break;
         case 'boots':
-          p(4, 3, 3, 6, armorCol); p(4, 9, 5, 3, mainCol); p(9, 3, 3, 6, armorCol); p(9, 9, 5, 3, mainCol); break;
+          p(3, 9, 4, 4, armorCol); p(9, 9, 4, 4, armorCol); p(4, 4, 2, 5, armorCol); p(10, 4, 2, 5, armorCol); break;
         case 'ring':
-          p(6, 2, 4, 2, accentCol); p(5, 4, 6, 2, mainCol); p(4, 6, 2, 5, mainCol); p(10, 6, 2, 5, mainCol); p(5, 11, 6, 2, mainCol); break;
-        case 'rune':
-          p(4, 3, 8, 10, '#475569'); p(7, 5, 2, 6, mainCol); p(6, 7, 4, 2, mainCol); break;
+          p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, '#070c18'); break;
         case 'shield':
-          p(4, 3, 8, 7, armorCol); p(5, 10, 6, 2, armorCol); p(7, 12, 2, 2, armorCol); p(6, 5, 4, 4, mainCol); break;
+          p(4, 3, 8, 9, armorCol); p(7, 5, 2, 5, mainCol); break;
         case 'potion':
-          p(6, 2, 4, 2, armorCol); p(5, 4, 6, 2, '#cbd5e1'); p(4, 6, 8, 7, mainCol); break;
-        case 'amulet':
-          p(6, 2, 4, 2, accentCol); p(5, 4, 2, 3, accentCol); p(9, 4, 2, 3, accentCol); p(5, 7, 6, 6, mainCol); p(7, 9, 2, 2, '#ffffff'); break;
-        case 'tome':
-          p(4, 3, 8, 10, mainCol); p(5, 4, 6, 8, '#f8fafc'); p(6, 6, 4, 1, accentCol); p(6, 8, 4, 1, accentCol); break;
+          p(6, 3, 4, 2, armorCol); p(4, 6, 8, 7, mainCol); break;
         case 'lantern':
-          p(6, 2, 4, 2, armorCol); p(5, 4, 6, 7, mainCol); p(7, 6, 2, 3, '#fef08a'); p(5, 11, 6, 2, armorCol); break;
-        case 'fang':
-          p(5, 3, 6, 3, armorCol); p(6, 6, 4, 4, '#f8fafc'); p(7, 10, 2, 4, mainCol); break;
+          p(5, 4, 6, 8, armorCol); p(6, 5, 4, 6, mainCol); break;
+        default:
+          p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, accentCol);
       }
     }
 
     /* ==========================================================================
-       11. RENDERING & NAVIGATION
+       11. RENDERING & INITIALISIERUNG
        ========================================================================== */
     function switchTab(tab) {
-      if (battleState.busy || animationLocked) return;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.getElementById('nav-' + tab).classList.add('active');
-      renderAll();
+      if (tab === 'dungeons') renderDungeonPath();
+      if (tab === 'habits') renderQuests();
+      if (tab === 'char') renderCharacter();
     }
 
     function applyStaticLabels() {
@@ -4054,68 +4339,75 @@
       document.getElementById('lbl-auto-equip').textContent = t('autoEquip');
       document.getElementById('lbl-catalog-btn').textContent = t('catalogBtn');
       document.getElementById('lbl-forge-btn').textContent = t('forgeBtn');
-      const bLbl = document.getElementById('lbl-bestiary-btn');
-      if (bLbl) bLbl.textContent = t('bestiaryBtn');
-      document.getElementById('sub-hp').textContent = t('levelGrowth');
-      document.getElementById('sub-str').textContent = t('dmgStat');
+      document.getElementById('lbl-bestiary-btn').textContent = t('bestiaryBtn');
+      document.getElementById('lbl-dungeon-path-title').textContent = t('pathTitle');
+      document.getElementById('lbl-enter-floor').textContent = t('enterFloor');
+
       document.getElementById('lbl-slot-helm').textContent = t('slotHelm');
       document.getElementById('lbl-slot-chest').textContent = t('slotChest');
       document.getElementById('lbl-slot-legs').textContent = t('slotLegs');
       document.getElementById('lbl-slot-boots').textContent = t('slotBoots');
       document.getElementById('lbl-slot-weapon').textContent = t('slotWeapon');
       document.getElementById('lbl-slot-accessory').textContent = t('slotAcc');
-      document.getElementById('lbl-dungeon-path-title').textContent = t('pathTitle');
-      document.getElementById('lbl-enter-floor').textContent = t('enterFloor');
     }
 
     function renderCharacter() {
       const stats = computeStats();
       document.getElementById('char-lvl').textContent = state.level;
       const need = xpNeeded(state.level);
-      document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL
-        ? `MAX LVL ${MAX_LEVEL}`
-        : `${state.xp} / ${need} XP`;
-      document.getElementById('xp-bar').style.width = state.level >= MAX_LEVEL
-        ? '100%'
-        : `${Math.min(100, (state.xp / need) * 100)}%`;
+      document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL ? 'MAX LVL 120' : `${state.xp} / ${need} XP`;
+      document.getElementById('xp-bar').style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
 
       document.getElementById('char-streak-val').textContent = state.streak;
-      document.getElementById('char-streak-boost').textContent = `+${stats.streakBoostPct}% All Stats`;
+      document.getElementById('char-streak-boost').textContent =
+        state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats';
+
+      document.getElementById('sub-hp').textContent = t('levelGrowth');
+      document.getElementById('sub-str').textContent = t('dmgStat');
+      document.getElementById('stat-hp').textContent = stats.hp;
+      document.getElementById('stat-def').textContent = stats.def;
+      document.getElementById('stat-str').textContent = stats.str;
+      document.getElementById('stat-agi').textContent = stats.agi;
+      document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
+      document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
+
+      document.getElementById('inv-count').textContent = state.inventory.length;
+      document.getElementById('chest-inv-count').textContent = (state.chestInventory || []).length;
+
+      const auraBox = document.getElementById('hero-avatar-box');
+      if (auraBox) auraBox.classList.toggle('aura-mode', Boolean(state.appearance && state.appearance.aura));
 
       const setBox = document.getElementById('active-set-bonus-box');
       if (stats.setBonus) {
-        const b = stats.setBonus.bonus;
         setBox.style.display = 'block';
-        setBox.textContent = `👑 ${stats.setBonus[state.lang]} (4/4): +${b.hp}% HP, +${b.str}% STR, +${b.def}% DEF, +${b.agi}% AGI`;
+        setBox.textContent = `👑 ${stats.setBonus[state.lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`;
       } else {
         setBox.style.display = 'none';
       }
 
-      document.getElementById('stat-hp').textContent = stats.hp;
-      document.getElementById('stat-def').textContent = stats.def;
-      document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
-      document.getElementById('stat-str').textContent = stats.str;
-      document.getElementById('stat-agi').textContent = stats.agi;
-      document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
-      document.getElementById('inv-count').textContent = state.inventory.length;
-      document.getElementById('chest-inv-count').textContent = (state.chestInventory || []).length;
+      const setSum = getEquippedSetSummary();
+      const progTxt = document.getElementById('set-progress-txt');
+      if (progTxt) {
+        progTxt.textContent = setSum.entry
+          ? `${setSum.entry[state.lang]} (${setSum.count}/4)`
+          : '0/4';
+      }
 
-      ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(slot => {
-        const box = document.getElementById('slot-' + slot);
-        const valEl = box.querySelector('.slot-val');
-        const it = state.inventory.find(i => i.uid === state.equipped[slot]);
-        box.className = 'equip-slot';
-        if (it) {
-          const rar = getRarityMeta(it.rarity);
-          box.classList.add(rar.cls);
-          valEl.textContent = tplName(it);
-          valEl.style.color = rar.hex;
-          drawItemPixelArt('slot-ico-' + slot, it);
+      ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(sl => {
+        const slotEl = document.getElementById('slot-' + sl);
+        const valEl = slotEl.querySelector('.slot-val');
+        const cvId = 'slot-ico-' + sl;
+        const eq = state.inventory.find(i => i.uid === state.equipped[sl]);
+        const ctx = document.getElementById(cvId).getContext('2d');
+        ctx.clearRect(0, 0, 64, 64);
+
+        if (eq) {
+          valEl.textContent = tplName(eq);
+          valEl.style.color = getRarityMeta(eq.rarity).hex;
+          drawItemPixelArt(cvId, eq);
         } else {
           valEl.textContent = state.lang === 'de' ? 'Leer' : 'Empty';
           valEl.style.color = 'var(--muted)';
-          const cv = document.getElementById('slot-ico-' + slot);
-          if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
         }
       });
 
@@ -4125,13 +4417,13 @@
     function renderAll() {
       applyStaticLabels();
       document.getElementById('coin-count').textContent = state.coins;
-      renderQuests();
       renderCharacter();
+      renderQuests();
       renderDungeonPath();
     }
 
     setInterval(() => {
-      if (document.getElementById('tab-habits').classList.contains('active') && !animationLocked) {
+      if (document.getElementById('tab-habits').classList.contains('active')) {
         renderQuests();
       }
     }, 30000);
