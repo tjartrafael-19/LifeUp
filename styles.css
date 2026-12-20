@@ -294,7 +294,7 @@ canvas {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 126px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
   width: 100%;
@@ -318,7 +318,7 @@ canvas {
   transition: transform 0.14s ease, box-shadow 0.2s ease;
 }
 .equip-slot:active { transform: scale(0.96); }
-.slot-ico-cv { width: 38px; height: 38px; flex-shrink: 0; display: block; margin: auto 0; object-fit: contain; }
+.slot-ico-cv { width: 40px; height: 40px; flex-shrink: 0; display: block; margin: auto 0; object-fit: contain; }
 .slot-text { min-width: 0; flex: 1; }
 .slot-label { font-size: 0.62rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; display: block; }
 .slot-val { font-size: 0.76rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin-top: 2px; }
@@ -339,8 +339,8 @@ canvas {
 
 .avatar-aura {
   position: absolute;
-  width: 96px;
-  height: 96px;
+  width: 102px;
+  height: 102px;
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
@@ -503,7 +503,7 @@ canvas {
 .bestiary-page { background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.16), transparent 55%), linear-gradient(180deg, #2b2114 0%, #1a130b 55%, #120d08 100%); border: 2px solid #d97706; border-radius: 14px; padding: 14px; box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(180, 83, 9, 0.28); color: #f5ebd6; }
 .bestiary-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; border: 1px solid #b45309; background: rgba(18, 13, 8, 0.85); }
 .bestiary-mob-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; background: rgba(10, 7, 4, 0.5); border: 1px solid rgba(217, 119, 6, 0.28); margin-bottom: 6px; }
-.bestiary-mob-thumb { width: 38px; height: 38px; flex-shrink: 0; border-radius: 6px; background: #070c18; border: 1px solid rgba(251, 191, 36, 0.35); }
+.bestiary-mob-thumb { width: 42px; height: 42px; flex-shrink: 0; border-radius: 6px; background: #070c18; border: 1px solid rgba(251, 191, 36, 0.35); }
 .bestiary-nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
 
 /* OPEN ALL REWARDS DRAWER */
@@ -568,7 +568,29 @@ canvas {
   overflow: hidden;
   transition: transform 0.06s linear;
 }
-.fighters-stage { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin: 14px 0; position: relative; min-height: 168px; }
+.battle-hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.battle-stats-hud {
+  color: var(--cyan);
+  font-weight: 800;
+  text-align: left;
+}
+.battle-wave-hud {
+  color: var(--gold);
+  font-weight: 900;
+  text-align: right;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+.fighters-stage { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin: 14px 0; position: relative; min-height: 176px; }
 .fighter-unit { width: 46%; text-align: center; position: relative; transition: transform 0.1s ease-out, opacity 0.12s ease-out; will-change: transform, opacity; }
 .sprite-frame { position: relative; display: inline-block; }
 .hit-flash-white { filter: brightness(4.8) contrast(1.6) !important; }
@@ -589,7 +611,7 @@ canvas {
 
 .spark-dot { position: absolute; background: #fde047; box-shadow: 0 0 8px #f59e0b; pointer-events: none; z-index: 25; transition: transform 0.26s ease-out, opacity 0.26s ease-out; }
 
-.hp-bar-stack { position: relative; background: #1e293b; height: 10px; border-radius: 99px; overflow: hidden; margin: 5px 0 2px; border: 1px solid #334155; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.hp-bar-stack { position: relative; background: #1e293b; height: 11px; border-radius: 99px; overflow: hidden; margin: 5px 0 2px; border: 1px solid #334155; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
 .hp-bar-stack.settle-drop { transform: translateY(10px); }
 .hp-trail { position: absolute; inset: 0 auto 0 0; height: 100%; background: #facc15; transition: width 0.28s ease-out; z-index: 1; }
 .hp-current { position: relative; height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); z-index: 2; transition: width 0.08s linear; }
