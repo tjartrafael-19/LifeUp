@@ -42,8 +42,8 @@ const I18N = {
     resetTitle: 'Fortschritt zurücksetzen',
     resetDesc: 'Setzt Level, XP, Coins, Streak, Items, Truhen & Dungeons zurück. Deine Aufgaben bleiben erhalten.',
     resetBtn: '⚠️ Kompletten Fortschritt zurücksetzen',
-    spinCost: '650 🪙 Drehen',
-    luckySpinTitle: '🎡 Pixel-Glücksrad',
+    spinCost: '3000 🪙 Risiko-Spin (Top 6)',
+    luckySpinTitle: '🎡 Risiko-Glücksrad (Top 6 Seltenheitsgrade)',
     chestsTitle: '📦 Truhen im Shop',
     streakLbl: 'Tägliche Streak'
   },
@@ -87,8 +87,8 @@ const I18N = {
     resetTitle: 'Reset Progress',
     resetDesc: 'Resets Level, XP, Coins, Streak, Items, Chests & Dungeons. Your habits stay saved.',
     resetBtn: '⚠️ Reset All Progress',
-    spinCost: '650 🪙 Spin',
-    luckySpinTitle: '🎡 Pixel Lucky Wheel',
+    spinCost: '3000 🪙 Risk Spin (Top 6)',
+    luckySpinTitle: '🎡 High-Roller Wheel (Top 6 Rarities)',
     chestsTitle: '📦 Shop Chests',
     streakLbl: 'Daily Streak'
   }
@@ -161,7 +161,7 @@ const ITEM_TEMPLATES = [
   { id: 'c_heavy',  slot: 'chest', type: 'Heavy',  de: 'Plattenpanzer',        en: 'Plate Cuirass',      art: 'armor',  str: 15, agi: -6 },
   { id: 'l_light',  slot: 'legs', type: 'Light',  de: 'Späherhose',           en: 'Scout Breeches',     art: 'pants',  str: 1,  agi: 9 },
   { id: 'l_med',    slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz',     en: 'Mail Leggings',      art: 'pants',  str: 5,  agi: 2 },
-  { id: 'l_heavy',  slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 'pants',  str: 11, agi: -5 },
+  { id: 'l_heavy',  slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 11, agi: -5 },
   { id: 'b_light',  slot: 'boots', type: 'Light',  de: 'Leichtstiefel',        en: 'Light Boots',        art: 'boots',  str: 1,  agi: 12 },
   { id: 'b_med',    slot: 'boots', type: 'Medium', de: 'Reiterstiefel',        en: 'Rider Boots',        art: 'boots',  str: 4,  agi: 5 },
   { id: 'b_heavy',  slot: 'boots', type: 'Heavy',  de: 'Eisenstiefel',         en: 'Iron Sabatons',      art: 'boots',  str: 9,  agi: -4 },
@@ -221,15 +221,16 @@ const SHOP_CHESTS = [
   { id: 'c_monarch', chestArt: 'monarch', de: 'Monarchs Schatz',  en: "Monarch's Treasury",price: 1500, softPity: 6,  hardPity: 10, pityMinRarity: 7, weights10k: [0, 0, 0, 1610, 2700, 2100, 1450, 900, 520, 300, 180, 120, 200, 90] }
 ];
 
-const SPIN_REWARDS = [
-  { id: 's1', de: '+200 Coins', en: '+200 Coins', type: 'coins', amount: 200, rarity: 1, weight: 32 },
-  { id: 's2', de: 'Gewöhnlich', en: 'Common Item', type: 'item', rarity: 0, weight: 25 },
-  { id: 's3', de: 'Ungewöhnlich', en: 'Uncommon Item', type: 'item', rarity: 1, weight: 18 },
-  { id: 's4', de: '+600 Coins', en: '+600 Coins', type: 'coins', amount: 600, rarity: 2, weight: 10.5 },
-  { id: 's5', de: 'Selten', en: 'Rare Item', type: 'item', rarity: 2, weight: 7.2 },
-  { id: 's6', de: 'Episch', en: 'Epic Item', type: 'item', rarity: 3, weight: 4.1 },
-  { id: 's7', de: 'Mythisch+', en: 'Mythic+', type: 'item', rarity: 4, weight: 2.2 },
-  { id: 's8', de: 'Legendär/Monarch', en: 'Leg/Monarch', type: 'item', rarity: 5, weight: 2.0 }
+/* Glücksrad: 3000 Coins Risiko-Spin mit den Top 6 Seltenheitsgraden (+ Geheimnis) */
+const WHEEL_SPIN_COST = 3000;
+const TOP6_WHEEL_POOL = [
+  { id: 'w_r7',  rarity: 7,  weight: 34, de: 'Ätherisch',    en: 'Ethereal' },
+  { id: 'w_r8',  rarity: 8,  weight: 26, de: 'Astral',       en: 'Astral' },
+  { id: 'w_r9',  rarity: 9,  weight: 17, de: 'Solarex',      en: 'Solarex' },
+  { id: 'w_r10', rarity: 10, weight: 11, de: 'Nebular',      en: 'Nebular' },
+  { id: 'w_r11', rarity: 11, weight: 7,  de: 'Celestial',    en: 'Celestial' },
+  { id: 'w_r12', rarity: 12, weight: 4.1,de: 'Monarch',      en: 'Monarch' },
+  { id: 'w_sec', rarity: 99, weight: 0.9,de: 'Geheimnis',    en: 'Secret' }
 ];
 
 const ARMOR_ROADMAP = [
