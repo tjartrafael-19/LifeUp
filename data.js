@@ -153,23 +153,18 @@ const SECRET_RARITY = {
 };
 
 const ITEM_TEMPLATES = [
-  // Helm
   { id: 'h_light',  slot: 'helm', type: 'Light',  de: 'Kapuze der Schatten',   en: 'Shadow Hood',        art: 'hood',   str: 2,  agi: 9 },
   { id: 'h_med',    slot: 'helm', type: 'Medium', de: 'Kettenhaube',           en: 'Chain Coif',         art: 'helm',   str: 5,  agi: 3 },
   { id: 'h_heavy',  slot: 'helm', type: 'Heavy',  de: 'Eisen-Vollhelm',        en: 'Iron Greathelm',     art: 'helm',   str: 10, agi: -4 },
-  // Brustpanzer
   { id: 'c_light',  slot: 'chest', type: 'Light',  de: 'Lederwams',            en: 'Leather Tunic',      art: 'armor',  str: 3,  agi: 10 },
   { id: 'c_med',    slot: 'chest', type: 'Medium', de: 'Kettenhemd',           en: 'Mail Hauberk',       art: 'armor',  str: 7,  agi: 3 },
   { id: 'c_heavy',  slot: 'chest', type: 'Heavy',  de: 'Plattenpanzer',        en: 'Plate Cuirass',      art: 'armor',  str: 15, agi: -6 },
-  // Hose
   { id: 'l_light',  slot: 'legs', type: 'Light',  de: 'Späherhose',           en: 'Scout Breeches',     art: 'pants',  str: 1,  agi: 9 },
   { id: 'l_med',    slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz',     en: 'Mail Leggings',      art: 'pants',  str: 5,  agi: 2 },
   { id: 'l_heavy',  slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 'pants',  str: 11, agi: -5 },
-  // Schuhe
   { id: 'b_light',  slot: 'boots', type: 'Light',  de: 'Leichtstiefel',        en: 'Light Boots',        art: 'boots',  str: 1,  agi: 12 },
   { id: 'b_med',    slot: 'boots', type: 'Medium', de: 'Reiterstiefel',        en: 'Rider Boots',        art: 'boots',  str: 4,  agi: 5 },
   { id: 'b_heavy',  slot: 'boots', type: 'Heavy',  de: 'Eisenstiefel',         en: 'Iron Sabatons',      art: 'boots',  str: 9,  agi: -4 },
-  // 10 Waffenarten für Fusionen
   { id: 'w_dagger', slot: 'weapon', type: 'Dolch',       de: 'Giftdolch',        en: 'Dagger',       art: 'dagger',      str: 9,  agi: 16 },
   { id: 'w_sword',  slot: 'weapon', type: 'Schwert',     de: 'Ritterschwert',    en: 'Sword',        art: 'sword',       str: 16, agi: 6 },
   { id: 'w_gsword', slot: 'weapon', type: 'Großschwert', de: 'Großschwert',      en: 'Greatsword',   art: 'gsword',      str: 28, agi: -8 },
@@ -180,7 +175,6 @@ const ITEM_TEMPLATES = [
   { id: 'w_spear',  slot: 'weapon', type: 'Speer',       de: 'Sturmspeer',       en: 'Spear',        art: 'spear',       str: 18, agi: 8 },
   { id: 'w_axe',    slot: 'weapon', type: 'Streitaxt',   de: 'Streitaxt',        en: 'Battleaxe',    art: 'axe',         str: 26, agi: -7 },
   { id: 'w_blade',  slot: 'weapon', type: 'Klinge',      de: 'Schattenklinge',   en: 'Blade',        art: 'blade',       str: 14, agi: 12 },
-  // Zweite Hand / Accessories
   { id: 'a_ring',     slot: 'accessory', type: 'Ring',     de: 'Siegelring',         en: 'Signet Ring',      art: 'ring',     str: 8,  agi: 8 },
   { id: 'a_rune',     slot: 'accessory', type: 'Rune',     de: 'Runenstein',         en: 'Rune Stone',       art: 'rune',     str: 10, agi: 10 },
   { id: 'a_shield',   slot: 'accessory', type: 'Schild',   de: 'Wächterschild',      en: 'Guard Shield',     art: 'shield',   str: 9,  agi: -4 },
@@ -191,7 +185,6 @@ const ITEM_TEMPLATES = [
   { id: 'a_fang',     slot: 'accessory', type: 'Relikt',   de: 'Bestienfangzahn',    en: 'Beast Fang',       art: 'fang',     str: 17, agi: 7 }
 ];
 
-/* 4er-Boss-Rüstungssets (inkl. 150 Monarchen-Thron + 3 neue Biome 121–150) */
 const BOSS_ARMOR_SETS = {
   10:  { key: 'set_baruka',    de: 'Baruka-Knochenset',    en: 'Baruka Bone Set',     rarity: 2,  bonus: { hp: 6, str: 6, def: 6, agi: 4 },    color: '#e2e8f0', parts: { helm: ['Knochenhelm', 'Bone Helm', 'bonehelm'], chest: ['Knochenbrustplatte', 'Bone Chestplate', 'armor'], legs: ['Knochenhose', 'Bone Greaves', 'pants'], boots: ['Knochenschuhe', 'Bone Boots', 'boots'] } },
   20:  { key: 'set_necros',    de: 'Seuchenkoloss-Set',    en: 'Blight Set',          rarity: 3,  bonus: { hp: 8, str: 8, def: 7, agi: 5 },    color: '#4ade80', parts: { helm: ['Seuchenhelm', 'Blight Helm', 'bonehelm'], chest: ['Seuchenbrustplatte', 'Blight Chestplate', 'armor'], legs: ['Seuchenhose', 'Blight Greaves', 'pants'], boots: ['Seuchenschuhe', 'Blight Boots', 'boots'] } },
@@ -220,7 +213,6 @@ const FUSION_RECIPES = [
   { id: 'f_assassinsdagger', aArt: 'tome', bArt: 'dagger', slot: 'weapon', type: 'Assassins Dagger', art: 'assassinsdagger', de: 'Assassins Dagger', en: 'Assassins Dagger', agiBonus: 18, enemyDodgeReducePct: 4 }
 ];
 
-/* Geheimnis-Chance auf 0,9 % (90 von 10000) erhöht */
 const SHOP_CHESTS = [
   { id: 'c_wood',    chestArt: 'wood',    de: 'Holz-Truhe',       en: 'Wooden Chest',      price: 100,  softPity: 10, hardPity: 18, pityMinRarity: 3, weights10k: [6110, 2400, 1000, 310, 70, 20, 0, 0, 0, 0, 0, 0, 0, 90] },
   { id: 'c_metal',   chestArt: 'steel',   de: 'Metallkiste',      en: 'Metal Crate',       price: 250,  softPity: 9,  hardPity: 16, pityMinRarity: 4, weights10k: [1450, 4160, 2500, 1200, 420, 140, 30, 10, 0, 0, 0, 0, 0, 90] },
@@ -240,7 +232,6 @@ const SPIN_REWARDS = [
   { id: 's8', de: 'Legendär/Monarch', en: 'Leg/Monarch', type: 'item', rarity: 5, weight: 2.0 }
 ];
 
-/* Rüstungs-Fahrplan für hohe Ebenen (100–150) */
 const ARMOR_ROADMAP = [
   { floors: '100–110', setKey: 'set_antares',  elem: 'lightning', de: 'Drachenkaiser-Set + Lightning Catalyst', en: 'Dragon Emperor Set + Lightning Catalyst' },
   { floors: '111–125', setKey: 'set_abyss',    elem: 'darkness',  de: 'Abyss-Set + Dunkelheit Catalyst',      en: 'Abyss Set + Darkness Catalyst' },
@@ -248,7 +239,6 @@ const ARMOR_ROADMAP = [
   { floors: '141–150', setKey: 'set_ashborn',  elem: 'sunfire',   de: 'Monarchen-Set + Sonnenglut Catalyst',  en: 'Monarch Set + Sunfire Catalyst' }
 ];
 
-/* 15 BIOME (Ebenen 1–150, Monarchen-Thron auf 150 + 3 neue Biome danach) */
 const DUNGEON_WORLDS = [
   { min: 1,   max: 10,  de: 'Die Grabstätte',        en: 'The Catacombs',       color: '#cbd5e1', element: 'frost',     armorDropPct: 22, catalystDropPct: 10, weakArt: 'sword',           weakName: { de: 'Ritterschwert', en: 'Sword' },                         weakBonusPct: 30, bossStyle: 'skeleton_king',  mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
   { min: 11,  max: 20,  de: 'Die Apokalypse',        en: 'The Apocalypse',      color: '#4ade80', element: 'poison',    armorDropPct: 24, catalystDropPct: 10, weakArt: 'dagger',          weakName: { de: 'Giftdolch', en: 'Dagger' },                          weakBonusPct: 30, bossStyle: 'plague_behemoth',  mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
