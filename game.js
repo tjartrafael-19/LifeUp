@@ -1,5 +1,5 @@
 /* ==========================================================================
-   1. SPIELSTAND, 3 SLOTS, WOCHENTABELLE, STRENGE STREAK & BACKUP
+   1. SPIELSTAND, 3 SLOTS, GOD-MODE SNAPSHOT, WOCHENTABELLE & BACKUP
    ========================================================================== */
 const SAVE_KEY = 'lifeup_solo_v7_save';
 const SLOT_KEYS = ['lifeup_solo_slot_1', 'lifeup_solo_slot_2', 'lifeup_solo_slot_3'];
@@ -56,6 +56,7 @@ function defaultState() {
   const wk = getMondayWeekKey();
   return {
     lang: 'de', coins: 300, level: 1, xp: 0, streak: 0, streakAwardedTodayKey: '', chestPity: 0,
+    godMode: false, godModeBackup: null,
     habits: [
       { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
       { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
@@ -81,6 +82,8 @@ function hydrateState(raw) {
   s.discoveredArts = Array.isArray(safeRaw.discoveredArts) ? safeRaw.discoveredArts : [];
   s.discoveredFusions = Array.isArray(safeRaw.discoveredFusions) ? safeRaw.discoveredFusions : [];
   s.defeatedBosses = Array.isArray(safeRaw.defeatedBosses) ? safeRaw.defeatedBosses : [];
+  s.godMode = Boolean(safeRaw.godMode);
+  s.godModeBackup = safeRaw.godModeBackup && typeof safeRaw.godModeBackup === 'object' ? safeRaw.godModeBackup : null;
   if (s.lang !== 'de' && s.lang !== 'en') s.lang = 'de';
   if (typeof s.coins !== 'number' || Number.isNaN(s.coins)) s.coins = 300;
   if (typeof s.level !== 'number' || Number.isNaN(s.level)) s.level = 1;
@@ -155,6 +158,104 @@ function switchSaveSlot(slotNum) {
 }
 
 /* ==========================================================================
+   1B. GOD-MODE TOGGLE (SNAPSHOT, MAX GEHEIMNIS SET, ALLE ITEMS, 1M COINS)
+   ========================================================================== */
+function createCleanSnapshot(srcState) {
+  const copy = JSON.parse(JSON.stringify(srcState));
+  copy.godMode = false;
+  copy.godModeBackup = null;
+  return copy;
+}
+
+function buildGodSecretItems() {
+  const rar = SECRET_RARITY;
+  const items = [];
+  const equippedIds = {};
+
+  ITEM_TEMPLATES.forEach((tpl, idx) => {
+    const uid = `god_sec_${tpl.id}_${idx}`;
+    const strVal = Math.max(40, Math.round(Math.abs(tpl.str) * rar.mult * 2.5));
+    const agiVal = Math.max(25, Math.round(Math.abs(tpl.agi) * rar.mult * 1.4));
+    const item = {
+      uid,
+      slot: tpl.slot,
+      type: tpl.type,
+      art: tpl.art,
+      de: `Geheimer ${tpl.de} [MAX]`,
+      en: `Secret ${tpl.en} [MAX]`,
+      rarity: 99,
+      str: strVal,
+      agi: agiVal,
+      sellPrice: rar.sell,
+      favorite: true,
+      isGodItem: true
+    };
+    items.push(item);
+    if (!equippedIds[tpl.slot]) equippedIds[tpl.slot] = uid;
+  });
+
+  // Zusätzlich je 1 Geheimnis-Catalyst aller Elemente
+  Object.values(ELEMENTS).forEach((el, i) => {
+    items.push({
+      uid: `god_cat_${el.key}_${i}`,
+      slot: 'accessory',
+      type: 'Catalyst',
+      art: 'catalyst',
+      elementKey: el.key,
+      catalystPct: 30,
+      bossSetColor: el.color,
+      de: `Geheimer ${el.de.split(' ')[0]} Catalyst [MAX]`,
+      en: `Secret ${el.en} Catalyst [MAX]`,
+      rarity: 99,
+      str: 450,
+      agi: 180,
+      sellPrice: rar.sell,
+      favorite: true,
+      isGodItem: true
+    });
+  });
+
+  return { items, equippedIds };
+}
+
+function toggleGodMode(enabled) {
+  if (enabled) {
+    if (!state.godMode) {
+      state.godModeBackup = createCleanSnapshot(state);
+    }
+    const { items, equippedIds } = buildGodSecretItems();
+    state.godMode = true;
+    state.coins = 1000000;
+    state.level = MAX_LEVEL;
+    state.xp = 0;
+    state.maxDungeon = MAX_FLOOR;
+    state.inventory = [...state.inventory.filter(i => !i.isGodItem), ...items];
+    state.equipped = {
+      helm: equippedIds.helm || null,
+      chest: equippedIds.chest || null,
+      legs: equippedIds.legs || null,
+      boots: equippedIds.boots || null,
+      weapon: equippedIds.weapon || null,
+      accessory: items.find(i => i.elementKey === 'sunfire')?.uid || equippedIds.accessory || null
+    };
+    save();
+  } else {
+    if (state.godModeBackup) {
+      const restored = hydrateState(state.godModeBackup);
+      restored.lang = state.lang;
+      restored.appearance = { ...state.appearance };
+      state = restored;
+    } else {
+      state.godMode = false;
+      state.inventory = state.inventory.filter(i => !i.isGodItem);
+      state.coins = Math.min(state.coins, 5000);
+    }
+    save();
+  }
+  openSettingsModal();
+}
+
+/* ==========================================================================
    2. WEB AUDIO HIT-SOUND MIT PITCH-SHIFT
    ========================================================================== */
 let audioCtx = null;
@@ -219,16 +320,17 @@ function renderTopModal() {
 }
 
 /* ==========================================================================
-   4. STATS, PITY, CATALYSTS & SCHMIEDE
+   4. STATS (GEBUFFT: XP & HP), PITY, CATALYSTS & SCHMIEDE
    ========================================================================== */
-function xpNeeded(lvl) { return Math.floor(100 * Math.pow(1.175, lvl - 1)); }
+function xpNeeded(lvl) { return Math.floor(75 * Math.pow(1.135, lvl - 1)); }
 function grantXP(pts) {
+  const buffedPts = Math.round(pts * 1.45);
   if (state.level >= MAX_LEVEL) { state.level = MAX_LEVEL; state.xp = 0; return; }
-  state.xp += pts;
+  state.xp += buffedPts;
   while (state.level < MAX_LEVEL && state.xp >= xpNeeded(state.level)) { state.xp -= xpNeeded(state.level); state.level++; }
   if (state.level >= MAX_LEVEL) { state.level = MAX_LEVEL; state.xp = 0; }
 }
-function getStreakBoostMultiplier() { return state.streak > 0 ? 1.10 : 1.0; }
+function getStreakBoostMultiplier() { return state.streak > 0 ? 1.15 : 1.0; }
 function getEquippedBossSetBonus() {
   const slots = ['helm', 'chest', 'legs', 'boots'];
   const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
@@ -241,8 +343,8 @@ function getEquippedBossSetBonus() {
 function computeStats() {
   const streakMult = getStreakBoostMultiplier();
   const setBonus = getEquippedBossSetBonus();
-  const baseHp = 115 + (state.level - 1) * 32;
-  let baseDef = 10 + (state.level - 1) * 5;
+  const baseHp = 180 + (state.level - 1) * 58;
+  let baseDef = 12 + (state.level - 1) * 5.5;
   const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
   if (eqWeapon && (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow')) baseDef += 5;
   if (eqWeapon && eqWeapon.art === 'magestaff') {
@@ -250,8 +352,8 @@ function computeStats() {
     baseDef += recipe && recipe.rangedDefBonus ? recipe.rangedDefBonus : 5;
   }
   if (eqWeapon && eqWeapon.art === 'crossbow') baseDef += 6;
-  let baseStr = 16 + (state.level - 1) * 4;
-  let baseAgi = 11 + (state.level - 1) * 2.4;
+  let baseStr = 18 + (state.level - 1) * 4.5;
+  let baseAgi = 12 + (state.level - 1) * 2.6;
   Object.values(state.equipped).forEach(uid => {
     if (!uid) return;
     const item = state.inventory.find(i => i.uid === uid);
@@ -263,7 +365,7 @@ function computeStats() {
   const agi = Math.max(1, Math.round(baseAgi * streakMult * (setBonus ? 1 + setBonus.bonus.agi / 100 : 1)));
   const resistPct = Math.min(72, Math.round((def / (def + 125)) * 100));
   const dodgePct = Math.min(26, Math.max(0, Math.round((Math.max(0, agi) / (Math.max(0, agi) + 190)) * 100)));
-  return { hp, def, resistPct, str, agi, dodgePct, streakBoostPct: state.streak > 0 ? 10 : 0, setBonus };
+  return { hp, def, resistPct, str, agi, dodgePct, streakBoostPct: state.streak > 0 ? 15 : 0, setBonus };
 }
 
 function rollChestRarityWithPity(chestDef) {
@@ -341,11 +443,12 @@ function buildElementCatalystDrop(floor, world) {
   const elem = ELEMENTS[world.element] || ELEMENTS.frost;
   const rarityId = Math.min(RARITIES.length - 1, Math.max(2, Math.floor(floor / 12) + 2));
   const rar = getRarityMeta(rarityId);
+  const buffedPct = Math.min(30, Math.max(15, elem.secondHitPct + Math.round((floor / MAX_FLOOR) * 4)));
   const item = {
     uid: 'cat_' + world.element + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    slot: 'accessory', type: 'Catalyst', art: 'catalyst', elementKey: elem.key, catalystPct: elem.secondHitPct, bossSetColor: elem.color,
+    slot: 'accessory', type: 'Catalyst', art: 'catalyst', elementKey: elem.key, catalystPct: buffedPct, bossSetColor: elem.color,
     de: `${elem.de.split(' ')[0]} Catalyst`, en: `${elem.en} Catalyst`, rarity: rarityId, favorite: false,
-    str: Math.round(14 + floor * 0.55), agi: Math.round(8 + floor * 0.22), sellPrice: rar.sell
+    str: Math.round(22 + floor * 0.85), agi: Math.round(10 + floor * 0.25), sellPrice: rar.sell
   };
   markDiscovered(item);
   return item;
@@ -354,7 +457,7 @@ function buildElementCatalystDrop(floor, world) {
 function autoEquipBest() {
   const slots = ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'];
   const rRank = (rId) => (rId === 99 ? 13 : rId);
-  const score = (it) => (rRank(it.rarity) * 140) + it.str * 2 + it.agi + (it.catalystPct ? it.catalystPct * 25 : 0);
+  const score = (it) => (rRank(it.rarity) * 140) + it.str * 2 + it.agi + (it.catalystPct ? it.catalystPct * 35 : 0);
   slots.forEach(sl => {
     const candidates = state.inventory.filter(i => i.slot === sl);
     if (candidates.length === 0) return;
@@ -584,7 +687,7 @@ function renderQuests() {
   drawChestPixelArt('daily-chest-cv', 'gold');
   setTextIfExists('lbl-streak-txt', t('streakLbl'));
   setTextIfExists('streak-count', state.streak);
-  setTextIfExists('streak-bonus-txt', state.streak > 0 ? `+10% ${lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats');
+  setTextIfExists('streak-bonus-txt', state.streak > 0 ? `+15% ${lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats');
   const remaining = FIVE_HOURS_MS - (now - (state.lastDailyChestAt || 0));
   const btn = document.getElementById('btn-daily-chest'), desc = document.getElementById('daily-chest-desc');
   if (btn && desc) {
@@ -600,7 +703,7 @@ function renderQuests() {
         const filled = Boolean(h.weekDays && h.weekDays[idx]), isToday = idx === todayIdx;
         return `<div class="day-cell ${isToday ? 'is-today' : ''}"><span class="day-lbl" style="${isToday ? 'color:#fde047;' : ''}">${dLbl}</span><div class="day-box" style="${filled ? `background:${pal.bg}; border-color:${pal.border}; color:${pal.text};` : ''}">${filled ? '✓' : ''}</div></div>`;
       }).join('');
-      return `<div class="habit-card ${onCd ? 'cooldown-active' : ''}"><div class="habit-top-row"><div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}><span class="habit-emoji">${escapeHtml(h.emoji)}</span><div><div class="habit-title">${escapeHtml(h.title)}</div><div class="habit-reward">+${h.coins} 🪙 & +${Math.max(15, Math.round(h.coins * 0.75))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div></div></div><div style="display:flex; gap:5px; align-items:center;">${onCd ? `<span class="habit-cd-badge">⏳ ${formatRemainingHM(cdLeft)}</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabitWithCooldown(${h.id})">✓</button>`}<button class="btn btn-ghost btn-sm" onclick="openHabitModal(${h.id})">✏️</button><button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">🗑️</button></div></div><div class="week-grid-table">${weekCells}</div></div>`;
+      return `<div class="habit-card ${onCd ? 'cooldown-active' : ''}"><div class="habit-top-row"><div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}><span class="habit-emoji">${escapeHtml(h.emoji)}</span><div><div class="habit-title">${escapeHtml(h.title)}</div><div class="habit-reward">+${h.coins} 🪙 & +${Math.max(22, Math.round(h.coins * 1.1))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div></div></div><div style="display:flex; gap:5px; align-items:center;">${onCd ? `<span class="habit-cd-badge">⏳ ${formatRemainingHM(cdLeft)}</span>` : `<button class="btn btn-green btn-sm" onclick="completeHabitWithCooldown(${h.id})">✓</button>`}<button class="btn btn-ghost btn-sm" onclick="openHabitModal(${h.id})">✏️</button><button class="btn btn-ghost btn-sm" onclick="deleteHabit(${h.id})">🗑️</button></div></div><div class="week-grid-table">${weekCells}</div></div>`;
     }).join('');
   }
   const rqArea = document.getElementById('random-quest-area');
@@ -617,7 +720,7 @@ function completeHabitWithCooldown(id) {
   if ((h.cooldownUntil || 0) > now) return;
   h.cooldownUntil = now + TEN_HOURS_MS; h.weekDays[getTodayWeekdayIndex()] = true;
   if (h.weekDays.every(Boolean)) { h.completedWeeks = (h.completedWeeks || 0) + 1; h.weekDays = [false, false, false, false, false, false, false]; }
-  state.coins += h.coins; grantXP(Math.max(15, Math.round(h.coins * 0.75)));
+  state.coins += h.coins; grantXP(Math.max(22, Math.round(h.coins * 1.1)));
   enforceStrictStreakRules(now, true); save();
 }
 function openHabitModal(editId = null) {
@@ -636,7 +739,7 @@ function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id);
 function createRandomQuest() { state.randomQuest = { ...RANDOM_QUESTS[Math.floor(Math.random() * RANDOM_QUESTS.length)] }; save(); }
 function claimRandomQuest() {
   const lang = getLang(); if (!state.randomQuest) return;
-  state.randomQuest = null; grantXP(25);
+  state.randomQuest = null; grantXP(38);
   const item = generateItem(rollAllRaritiesIncludingSecret()); state.inventory.push(item); save();
   showItemsRewardModal(lang === 'de' ? '🎲 Zufalls-Quest Belohnung' : '🎲 Random Quest Reward', [item]);
 }
@@ -734,7 +837,7 @@ async function triggerChestUnboxing(chestId) {
 }
 function unlockAndPopModal() { animationLocked = false; popModal(); }
 
-/* SHOP & GLÜCKSRAD (3000 COINS, TOP 6 SELTENHEITSGRADE) */
+/* SHOP & GLÜCKSRAD */
 function openShopModal() {
   const lang = getLang();
   const spinCost = typeof WHEEL_SPIN_COST === 'number' ? WHEEL_SPIN_COST : 3000;
@@ -823,7 +926,7 @@ function equipFromDetail(uid) { const it = state.inventory.find(i => i.uid === u
 function sellFromDetail(uid) { const idx = state.inventory.findIndex(i => i.uid === uid); if (idx === -1 || state.equipped[state.inventory[idx].slot] === uid || state.inventory[idx].favorite) return; state.coins += state.inventory[idx].sellPrice; state.inventory.splice(idx, 1); save(); popModal(); openInventoryModal('all'); }
 
 /* ==========================================================================
-   6. AUSSEHEN, EINSTELLUNGEN, 3 SPIELSTÄNDE & SAVE-BACKUP
+   6. AUSSEHEN, EINSTELLUNGEN (MIT GOD-MODE TOGGLE), 3 SLOTS & BACKUP
    ========================================================================== */
 function openAppearanceModal() {
   const lang = getLang();
@@ -846,7 +949,25 @@ function openSettingsModal() {
     if (raw) { const parsed = safeParseJson(raw); if (parsed) summary = `Lv.${parsed.level || 1} • ${parsed.coins ?? 0} 🪙 • Ebene ${parsed.maxDungeon || 1}`; }
     return `<button class="slot-card-btn ${num === activeSlot ? 'active-slot' : ''}" onclick="switchSaveSlot(${num})"><div><div style="font-weight:900; color:${num === activeSlot ? 'var(--gold)' : 'var(--cyan)'};">Slot ${num} ${num === activeSlot ? '• AKTIV' : ''}</div><div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(summary)}</div></div><span style="font-size:0.78rem; font-weight:800;">${num === activeSlot ? '✓' : (lang === 'de' ? 'Laden' : 'Load')}</span></button>`;
   }).join('');
-  const body = `<label>${t('langLabel')}</label><select id="cfg-lang" onchange="changeLang(this.value)"><option value="de" ${state.lang === 'de' ? 'selected' : ''}>Deutsch (Standard)</option><option value="en" ${state.lang === 'en' ? 'selected' : ''}>English</option></select><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:6px;"><div style="font-weight:800; color:var(--gold); margin-bottom:8px;">🗂️ ${lang === 'de' ? 'Spielstände (3 Slots)' : 'Save Slots (3)'}</div>${slotCards}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px;"><div style="font-weight:800; color:var(--cyan); margin-bottom:6px;">💾 Backup (Export / Import)</div><textarea id="save-backup-box" rows="3" style="font-size:0.72rem;">${escapeHtml(backupJson)}</textarea><div style="display:flex; gap:8px;"><button class="btn btn-sm" style="flex:1;" onclick="copyBackupSave()">📋 Kopieren</button><button class="btn btn-green btn-sm" style="flex:1;" onclick="importBackupSave()">📥 Laden</button></div></div><div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px; margin-top:10px;"><div style="font-weight:800; color:#fca5a5; margin-bottom:4px;">${t('resetTitle')}</div><div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">${t('resetDesc')}</div><button class="btn btn-red" style="width:100%;" onclick="resetProgressKeepHabits()">${t('resetBtn')}</button></div>`;
+
+  const godToggleHTML = `
+    <div class="god-toggle-card">
+      <div>
+        <div style="font-weight:900; color:#fae8ff; font-size:0.88rem;">⚡ God-Mode</div>
+        <div style="font-size:0.72rem; color:#d8b4fe; line-height:1.35;">
+          ${lang === 'de'
+            ? 'Max Geheimnis-Ausrüstung, alle Items in Geheimnis, 1.000.000 🪙 & alle 150 Dungeon-Ebenen. Beim Ausschalten wird dein vorheriger Spielstand wiederhergestellt.'
+            : 'Max Secret gear, all Secret items, 1,000,000 🪙 & all 150 floors. Turning off restores your previous save.'}
+        </div>
+      </div>
+      <label class="god-switch" aria-label="God-Mode Toggle">
+        <input type="checkbox" id="cfg-god-mode" ${state.godMode ? 'checked' : ''} onchange="toggleGodMode(this.checked)" />
+        <span class="god-slider"></span>
+      </label>
+    </div>
+  `;
+
+  const body = `<label>${t('langLabel')}</label><select id="cfg-lang" onchange="changeLang(this.value)"><option value="de" ${state.lang === 'de' ? 'selected' : ''}>Deutsch (Standard)</option><option value="en" ${state.lang === 'en' ? 'selected' : ''}>English</option></select>${godToggleHTML}<div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px;"><div style="font-weight:800; color:var(--gold); margin-bottom:8px;">🗂️ ${lang === 'de' ? 'Spielstände (3 Slots)' : 'Save Slots (3)'}</div>${slotCards}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px;"><div style="font-weight:800; color:var(--cyan); margin-bottom:6px;">💾 Backup (Export / Import)</div><textarea id="save-backup-box" rows="3" style="font-size:0.72rem;">${escapeHtml(backupJson)}</textarea><div style="display:flex; gap:8px;"><button class="btn btn-sm" style="flex:1;" onclick="copyBackupSave()">📋 Kopieren</button><button class="btn btn-green btn-sm" style="flex:1;" onclick="importBackupSave()">📥 Laden</button></div></div><div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px; margin-top:10px;"><div style="font-weight:800; color:#fca5a5; margin-bottom:4px;">${t('resetTitle')}</div><div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">${t('resetDesc')}</div><button class="btn btn-red" style="width:100%;" onclick="resetProgressKeepHabits()">${t('resetBtn')}</button></div>`;
   if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent === t('settingsTitle')) replaceTopModal(t('settingsTitle'), body);
   else pushModal(t('settingsTitle'), body);
 }
@@ -861,7 +982,7 @@ function resetProgressKeepHabits() {
 }
 
 /* ==========================================================================
-   7. ANTIKES BESTIARIUM, DUNGEONS (150) & INLINE BOSS-EINSTIEG
+   7. ANTIKES BESTIARIUM, DUNGEONS (150) & KAMPF (CHAR LINKS / GEGNER RECHTS)
    ========================================================================== */
 let bestiaryPageIdx = 0;
 function getWorldForFloor(floor) { return DUNGEON_WORLDS.find(w => floor >= w.min && floor <= w.max) || DUNGEON_WORLDS[0]; }
@@ -890,10 +1011,10 @@ function getEncounterList(floor) {
   for (let i = 0; i < count; i++) {
     if (unit === 10) {
       const bossMult = floor === 150 ? 1.25 : 1.0, maxHp = Math.round(165 * scale * bossMult);
-      enemies.push({ name: world.boss[lang] || world.boss.de, kind: 'boss', maxHp, hp: maxHp, atk: Math.round(17.5 * scale * bossMult), coinDrop: Math.round(50 + Math.min(95, floor * 0.5)), xpDrop: Math.round(74 * scale) });
+      enemies.push({ name: world.boss[lang] || world.boss.de, kind: 'boss', maxHp, hp: maxHp, atk: Math.round(17.5 * scale * bossMult), coinDrop: Math.round(50 + Math.min(95, floor * 0.5)), xpDrop: Math.round(105 * scale) });
     } else {
       const mob = world.mobs[(floor + i) % world.mobs.length], maxHp = Math.round(78 * scale * nineHpMult);
-      enemies.push({ name: `${mob[lang] || mob.de} #${i + 1}`, kind: mob.kind, maxHp, hp: maxHp, atk: Math.round(11.5 * scale * nineAtkMult), coinDrop: Math.min(85, Math.max(14, Math.round(14 + floor * 0.45))), xpDrop: Math.round(30 * scale) });
+      enemies.push({ name: `${mob[lang] || mob.de} #${i + 1}`, kind: mob.kind, maxHp, hp: maxHp, atk: Math.round(11.5 * scale * nineAtkMult), coinDrop: Math.min(85, Math.max(14, Math.round(14 + floor * 0.45))), xpDrop: Math.round(44 * scale) });
     }
   }
   return { world, unit, isBoss: unit === 10, enemies };
@@ -901,25 +1022,30 @@ function getEncounterList(floor) {
 
 function renderDungeonPath() {
   const lang = getLang(), pathEl = document.getElementById('dungeon-path');
-  setTextIfExists('dungeon-progress-txt', `${lang === 'de' ? 'Frei' : 'Unlocked'}: ${state.maxDungeon}/${MAX_FLOOR}`);
+  const maxAllowed = state.godMode ? MAX_FLOOR : state.maxDungeon;
+  setTextIfExists('dungeon-progress-txt', `${lang === 'de' ? 'Frei' : 'Unlocked'}: ${maxAllowed}/${MAX_FLOOR}`);
   if (!pathEl) return;
   let html = '';
   for (let f = 1; f <= MAX_FLOOR; f++) {
-    const w = getWorldForFloor(f), isBoss = f % 10 === 0, unlocked = f <= state.maxDungeon, cleared = f < state.maxDungeon, isCur = f === state.selectedDungeon;
+    const w = getWorldForFloor(f), isBoss = f % 10 === 0, unlocked = f <= maxAllowed, cleared = f < state.maxDungeon, isCur = f === state.selectedDungeon;
     html += `<div class="path-node-row"><div class="path-node ${unlocked ? 'unlocked' : 'locked'} ${cleared ? 'cleared' : ''} ${isCur ? 'current' : ''} ${isBoss ? 'boss-node' : ''}" onclick="selectFloor(${f})"><div style="font-size:1.1rem;">${!unlocked ? '🔒' : (cleared ? '✅' : (isBoss ? '👑' : '⚔️'))}</div><div><div style="font-weight:900; font-size:0.84rem; color:${isBoss ? '#fca5a5' : '#fff'};">${lang === 'de' ? 'Ebene' : 'Floor'} ${f} ${isBoss ? 'BOSS' : ''}</div><div style="font-size:0.66rem; color:${w.color};">${w[lang]}</div></div></div></div>`;
   }
   pathEl.innerHTML = html;
   renderSelectedFloorSummary();
 }
-function selectFloor(f) { if (f > state.maxDungeon || battleState.busy) return; state.selectedDungeon = f; state.lastBattleOutcome = null; renderDungeonPath(); }
+function selectFloor(f) {
+  const maxAllowed = state.godMode ? MAX_FLOOR : state.maxDungeon;
+  if (f > maxAllowed || battleState.busy) return;
+  state.selectedDungeon = f; state.lastBattleOutcome = null; renderDungeonPath();
+}
 
 function renderSelectedFloorSummary() {
   const lang = getLang(), enc = getEncounterList(state.selectedDungeon), firstE = enc.enemies[0], bossSet = BOSS_ARMOR_SETS[state.selectedDungeon], elem = ELEMENTS[enc.world.element] || ELEMENTS.frost;
-  const bossMasked = enc.isBoss && !hasDefeatedBossFloor(state.selectedDungeon);
+  const bossMasked = enc.isBoss && !hasDefeatedBossFloor(state.selectedDungeon) && !state.godMode;
   const shownName = bossMasked ? '???' : firstE.name;
   setTextIfExists('sel-floor-title', `${lang === 'de' ? 'Ebene' : 'Floor'} ${state.selectedDungeon} • ${enc.world[lang]}`);
   setTextIfExists('sel-floor-count', `${lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`);
-  setTextIfExists('sel-floor-info', `${shownName} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • ${elem[lang]} (${elem.secondHitPct}%) • Schwäche: ${enc.world.weakName[lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[lang]} (${enc.world.armorDropPct}%) + Catalyst (${enc.world.catalystDropPct}%)` : ''}`);
+  setTextIfExists('sel-floor-info', `${shownName} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • ${elem[lang]} (15–30% Second-Hit) • Schwäche: ${enc.world.weakName[lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[lang]} (${enc.world.armorDropPct}%) + Catalyst (${enc.world.catalystDropPct}%)` : ''}`);
   const postBox = document.getElementById('post-battle-choice');
   if (!postBox) return;
   if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
@@ -954,7 +1080,7 @@ function startBossIdleLoop(world, kind, silhouette = false) {
 function openBattleWindow() {
   const lang = getLang(); if (battleState.busy) return;
   const stats = computeStats(), enc = getEncounterList(state.selectedDungeon);
-  const bossNeedsCharge = enc.isBoss && !hasDefeatedBossFloor(state.selectedDungeon);
+  const bossNeedsCharge = enc.isBoss && !hasDefeatedBossFloor(state.selectedDungeon) && !state.godMode;
   battleState = {
     active: true, busy: bossNeedsCharge, bossIntroCharging: bossNeedsCharge, bossRevealed: !bossNeedsCharge,
     floor: state.selectedDungeon, world: enc.world, isBoss: enc.isBoss, enemies: enc.enemies,
@@ -965,11 +1091,11 @@ function openBattleWindow() {
 }
 
 function renderBattleArenaModal(withBossCharge = false) {
-  const lang = getLang(), stats = computeStats();
+  const lang = getLang(), stats = computeStats(), firstEnemy = battleState.enemies[0];
   const bossBannerHTML = battleState.isBoss ? `
     <div class="boss-inline-banner" id="boss-inline-banner">
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; font-weight:900; color:#fca5a5;">
-        <span id="boss-charge-status">${withBossCharge ? (lang === 'de' ? '⚡ SPRINT-LADUNG • ???' : '⚡ SPRINT CHARGE • ???') : `👑 ${escapeHtml(battleState.enemies[0].name)}`}</span>
+        <span id="boss-charge-status">${withBossCharge ? (lang === 'de' ? '⚡ SPRINT-LADUNG • ???' : '⚡ SPRINT CHARGE • ???') : `👑 ${escapeHtml(firstEnemy.name)}`}</span>
         <span id="boss-charge-pct">${withBossCharge ? '0%' : '100%'}</span>
       </div>
       <div class="boss-sprint-track"><div class="boss-sprint-fill" id="boss-sprint-fill" style="width:${withBossCharge ? '0%' : '100%'};"></div></div>
@@ -977,14 +1103,24 @@ function renderBattleArenaModal(withBossCharge = false) {
     </div>
   ` : '';
 
+  // Positionen getauscht: Spieler LINKS, Gegner/Boss RECHTS (ohne HP-Bar unter dem Gegner)
   pushModal(`${lang === 'de' ? 'Ebene' : 'Floor'} ${battleState.floor} • ${battleState.world[lang]}`, `
     <div class="battle-stage-box" id="arena-camera-box">
       ${bossBannerHTML}
       <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);"><span id="mw-wave-txt">1 / ${battleState.enemies.length}</span><span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span></div>
       <div class="fighters-stage">
-        <div class="fighter-unit" id="unit-enemy"><div class="sprite-frame" id="frame-enemy"><canvas id="mw-enemy-cv" width="96" height="96" class="idle-bob ${withBossCharge ? 'boss-silhouette-lock' : ''}" style="width:96px; height:96px;"></canvas></div><div id="mw-enemy-name" style="font-weight:800; font-size:0.8rem; color:#fca5a5;"></div><div class="hp-bar-stack" id="mw-enemy-hp-stack"><div class="hp-trail" id="mw-enemy-trail" style="width:${withBossCharge ? '0%' : '100%'}"></div><div class="hp-current enemy" id="mw-enemy-hp-bar" style="width:${withBossCharge ? '0%' : '100%'}"></div></div><div class="hp-text" id="mw-enemy-hp-txt"></div></div>
+        <div class="fighter-unit" id="unit-player">
+          <div class="sprite-frame" id="frame-player"><canvas id="mw-player-cv" width="96" height="128" class="idle-bob" style="width:82px; height:110px;"></canvas></div>
+          <div style="font-weight:800; font-size:0.8rem; color:var(--cyan);">${t('you')} (Lv.${state.level})</div>
+          <div class="hp-bar-stack"><div class="hp-trail" id="mw-player-trail" style="width:100%;"></div><div class="hp-current" id="mw-player-hp-bar" style="width:100%;"></div></div>
+          <div class="hp-text" id="mw-player-hp-txt"></div>
+        </div>
         <div style="font-weight:900; color:var(--cyan); align-self:center;">VS</div>
-        <div class="fighter-unit" id="unit-player"><div class="sprite-frame" id="frame-player"><canvas id="mw-player-cv" width="96" height="128" class="idle-bob" style="width:82px; height:110px;"></canvas></div><div style="font-weight:800; font-size:0.8rem; color:var(--cyan);">${t('you')} (Lv.${state.level})</div><div class="hp-bar-stack"><div class="hp-trail" id="mw-player-trail" style="width:100%;"></div><div class="hp-current" id="mw-player-hp-bar" style="width:100%;"></div></div><div class="hp-text" id="mw-player-hp-txt"></div></div>
+        <div class="fighter-unit" id="unit-enemy">
+          <div class="sprite-frame" id="frame-enemy"><canvas id="mw-enemy-cv" width="96" height="96" class="idle-bob ${withBossCharge ? 'boss-silhouette-lock' : ''}" style="width:96px; height:96px;"></canvas></div>
+          <div id="mw-enemy-name" style="font-weight:800; font-size:0.8rem; color:#fca5a5;"></div>
+          <div class="hp-text" id="mw-enemy-hp-txt"></div>
+        </div>
       </div>
       <button class="btn btn-red" style="width:100%;" id="mw-btn-strike" ${battleState.busy ? 'disabled' : ''} onclick="mwExecuteExchangeRound()">⚔️ ${lang === 'de' ? 'Schlagabtausch ausführen' : 'Execute Exchange'}</button>
       <div class="battle-log" id="mw-battle-log"></div>
@@ -999,14 +1135,12 @@ function renderBattleArenaModal(withBossCharge = false) {
 
 function runInlineBossCharge(bossEnemy) {
   const lang = getLang();
-  const durationMs = 3800;
+  const durationMs = 2400;
   const t0 = performance.now();
   const sprintFill = document.getElementById('boss-sprint-fill');
   const hpChargeFill = document.getElementById('boss-hp-charge-fill');
   const pctEl = document.getElementById('boss-charge-pct');
   const statusEl = document.getElementById('boss-charge-status');
-  const enemyBar = document.getElementById('mw-enemy-hp-bar');
-  const enemyTrail = document.getElementById('mw-enemy-trail');
   const enemyTxt = document.getElementById('mw-enemy-hp-txt');
   const enemyCv = document.getElementById('mw-enemy-cv');
   const nameEl = document.getElementById('mw-enemy-name');
@@ -1020,8 +1154,6 @@ function runInlineBossCharge(bossEnemy) {
 
     if (sprintFill) sprintFill.style.width = `${(sprintT * 100).toFixed(1)}%`;
     if (hpChargeFill) hpChargeFill.style.width = `${pct}%`;
-    if (enemyBar) enemyBar.style.width = `${pct}%`;
-    if (enemyTrail) enemyTrail.style.width = `${pct}%`;
     if (enemyTxt) enemyTxt.textContent = `${Math.round(bossEnemy.maxHp * hpT)} / ${bossEnemy.maxHp} HP`;
     if (pctEl) pctEl.textContent = `${pct}%`;
 
@@ -1060,7 +1192,14 @@ function mwSetupWave(idx, isMaskedBoss = false) {
   const btn = document.getElementById('mw-btn-strike'); if (btn) btn.disabled = battleState.busy;
   mwAppendLog(`<span style="color:var(--cyan);">⚔️ ${escapeHtml(isMaskedBoss ? '???' : e.name)}</span>`);
 }
-function updateEnemyHPVisuals(enemy) { const pct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100)), bar = document.getElementById('mw-enemy-hp-bar'), trail = document.getElementById('mw-enemy-trail'); if (bar) bar.style.width = pct + '%'; setTextIfExists('mw-enemy-hp-txt', `${enemy.hp} / ${enemy.maxHp} HP`); setTimeout(() => { if (trail) trail.style.width = pct + '%'; }, 250); }
+function updateEnemyHPVisuals(enemy) {
+  const pct = Math.max(0, Math.min(100, (enemy.hp / enemy.maxHp) * 100));
+  const chargeFill = document.getElementById('boss-hp-charge-fill');
+  const pctEl = document.getElementById('boss-charge-pct');
+  if (chargeFill) chargeFill.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+  setTextIfExists('mw-enemy-hp-txt', `${enemy.hp} / ${enemy.maxHp} HP`);
+}
 function updatePlayerHPVisuals() { const pct = Math.max(0, Math.min(100, (battleState.playerHp / battleState.playerMaxHp) * 100)), bar = document.getElementById('mw-player-hp-bar'), trail = document.getElementById('mw-player-trail'); if (bar) bar.style.width = pct + '%'; setTextIfExists('mw-player-hp-txt', `${battleState.playerHp} / ${battleState.playerMaxHp} HP`); setTimeout(() => { if (trail) trail.style.width = pct + '%'; }, 250); }
 
 function spawnImpactSparks(frameId, color = '#fde047') {
@@ -1081,7 +1220,7 @@ function spawnFloatingDamage(frameId, labelText, tier = 'normal', color = null) 
   frame.appendChild(pop); setTimeout(() => pop.remove(), 660);
 }
 async function runDodgeAnimation(side) {
-  const lang = getLang(), unitEl = document.getElementById('unit-' + side), canvasEl = document.getElementById(side === 'player' ? 'mw-player-cv' : 'mw-enemy-cv'), dashX = side === 'player' ? 28 : -28;
+  const lang = getLang(), unitEl = document.getElementById('unit-' + side), canvasEl = document.getElementById(side === 'player' ? 'mw-player-cv' : 'mw-enemy-cv'), dashX = side === 'player' ? -28 : 28;
   spawnFloatingDamage('frame-' + side, lang === 'de' ? 'AUSGEWICHEN!' : 'DODGED!', 'dodge');
   if (canvasEl) canvasEl.classList.add('dodge-ghost'); if (unitEl) unitEl.style.transform = `translateX(${dashX}px) translateY(-6px)`;
   await waitMs(170); if (unitEl) unitEl.style.transform = `translateX(${Math.round(dashX * 0.4)}px)`;
@@ -1089,13 +1228,13 @@ async function runDodgeAnimation(side) {
 }
 function shakeCamera120ms() { const cam = document.getElementById('arena-camera-box'); if (!cam) return; ['translateX(-5px)', 'translateX(5px)', 'translateX(-4px)', 'translateX(0px)'].forEach((tr, idx) => setTimeout(() => { cam.style.transform = tr; }, idx * 30)); }
 async function runFourBeatAttack(attackerSide, defenderSide, dmgAmount, tier, pitchFactor) {
-  const atkEl = document.getElementById('unit-' + attackerSide), defEl = document.getElementById('unit-' + defenderSide), defCanvas = document.getElementById(defenderSide === 'enemy' ? 'mw-enemy-cv' : 'mw-player-cv'), dirSign = attackerSide === 'player' ? -1 : 1;
-  if (atkEl) atkEl.style.transform = `translateX(${dirSign * 14}px)`; await waitMs(120);
-  if (atkEl) atkEl.style.transform = `translateX(${-dirSign * 28}px)`; await waitMs(100);
+  const atkEl = document.getElementById('unit-' + attackerSide), defEl = document.getElementById('unit-' + defenderSide), defCanvas = document.getElementById(defenderSide === 'enemy' ? 'mw-enemy-cv' : 'mw-player-cv'), dirSign = attackerSide === 'player' ? 1 : -1;
+  if (atkEl) atkEl.style.transform = `translateX(${-dirSign * 14}px)`; await waitMs(120);
+  if (atkEl) atkEl.style.transform = `translateX(${dirSign * 28}px)`; await waitMs(100);
   if (defCanvas) defCanvas.classList.add('hit-flash-white');
   spawnImpactSparks('frame-' + defenderSide); spawnFloatingDamage('frame-' + defenderSide, `-${dmgAmount}`, tier); playHitSound(pitchFactor); shakeCamera120ms();
   await waitMs(75); if (defCanvas) defCanvas.classList.remove('hit-flash-white');
-  if (atkEl) atkEl.style.transform = 'translateX(0px)'; if (defEl) defEl.style.transform = `translateX(${-dirSign * 9}px)`; await waitMs(90);
+  if (atkEl) atkEl.style.transform = 'translateX(0px)'; if (defEl) defEl.style.transform = `translateX(${dirSign * 9}px)`; await waitMs(90);
   if (defEl) defEl.style.transform = 'translateX(0px)'; await waitMs(90);
 }
 async function animateKnockoutSlideOff(side = 'enemy') { const unitEl = document.getElementById('unit-' + side); if (!unitEl) return; for (let i = 0; i < 3; i++) { unitEl.style.opacity = '0.15'; await waitMs(80); unitEl.style.opacity = '1'; await waitMs(80); } unitEl.style.transform = 'translateY(80px)'; unitEl.style.opacity = '0'; await waitMs(220); }
@@ -1111,26 +1250,28 @@ async function mwExecuteExchangeRound() {
     if (Math.random() < enemyDodgeChance) { await runDodgeAnimation('enemy'); mwAppendLog(`💨 ${escapeHtml(enemy.name)} ${lang === 'de' ? 'weicht aus!' : 'dodges!'}`); }
     else {
       const variance = 0.9 + Math.random() * 0.2, isWeaknessHit = eqWeapon && battleState.world && eqWeapon.art === battleState.world.weakArt;
-      const playerDmg = Math.max(1, Math.round(stats.str * variance * (isWeaknessHit ? 1 + battleState.world.weakBonusPct / 100 : 1.0)));
+      const godMult = state.godMode ? 12 : 1;
+      const playerDmg = Math.max(1, Math.round(stats.str * variance * godMult * (isWeaknessHit ? 1 + battleState.world.weakBonusPct / 100 : 1.0)));
       enemy.hp = Math.max(0, enemy.hp - playerDmg); updateEnemyHPVisuals(enemy);
       await runFourBeatAttack('player', 'enemy', playerDmg, isWeaknessHit || variance > 1.05 ? 'strong' : (variance < 0.95 ? 'weak' : 'normal'), isWeaknessHit ? 0.80 : 1.0);
       mwAppendLog(`🗡️ ${t('you')} → <b>${playerDmg}</b> DMG${isWeaknessHit ? ` <span style="color:#fde047;">(SCHWÄCHE +${battleState.world.weakBonusPct}%!)</span>` : ''}.`);
       if (enemy.hp > 0 && eqAcc && eqAcc.catalystPct && ELEMENTS[eqAcc.elementKey]) {
         const elem = ELEMENTS[eqAcc.elementKey]; await waitMs(elem.delayMs);
-        const secDmg = Math.max(1, Math.round(playerDmg * (eqAcc.catalystPct / 100)));
+        const catPct = Math.min(30, Math.max(15, eqAcc.catalystPct));
+        const secDmg = Math.max(1, Math.round(playerDmg * (catPct / 100)));
         enemy.hp = Math.max(0, enemy.hp - secDmg); updateEnemyHPVisuals(enemy);
         spawnImpactSparks('frame-enemy', elem.color); spawnFloatingDamage('frame-enemy', `-${secDmg} ${elem.de.split(' ')[0]}`, 'elem', elem.color); playHitSound(1.35);
-        mwAppendLog(`✨ <span style="color:${elem.color};">Second-Hit (${elem.de.split(' ')[0]} ${eqAcc.catalystPct}%) → <b>-${secDmg}</b> DMG!</span>`);
+        mwAppendLog(`✨ <span style="color:${elem.color};">Catalyst Second-Hit (${elem.de.split(' ')[0]} ${catPct}%) → <b>-${secDmg}</b> Extra DMG!</span>`);
       }
     }
     if (enemy.hp <= 0) { await animateKnockoutSlideOff('enemy'); await mwHandleEnemyDefeated(enemy); return; }
     await waitMs(350);
-    if (Math.random() < stats.dodgePct / 100) { await runDodgeAnimation('player'); mwAppendLog(`💨 ${lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`); await waitMs(250); }
+    if (!state.godMode && Math.random() < stats.dodgePct / 100) { await runDodgeAnimation('player'); mwAppendLog(`💨 ${lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`); await waitMs(250); }
     else {
-      const enemyDmg = Math.max(1, Math.round(enemy.atk * (0.9 + Math.random() * 0.2) * (1 - stats.resistPct / 100)));
-      battleState.playerHp = Math.max(0, battleState.playerHp - enemyDmg); updatePlayerHPVisuals();
-      await runFourBeatAttack('enemy', 'player', enemyDmg, enemyDmg >= Math.round(enemy.atk * 0.95) ? 'strong' : 'normal', 1.08);
-      mwAppendLog(`💥 ${escapeHtml(enemy.name)} → <b style="color:#fca5a5;">${enemyDmg}</b> DMG.`);
+      const rawEnemyDmg = state.godMode ? 0 : Math.max(1, Math.round(enemy.atk * (0.9 + Math.random() * 0.2) * (1 - stats.resistPct / 100)));
+      battleState.playerHp = Math.max(0, battleState.playerHp - rawEnemyDmg); updatePlayerHPVisuals();
+      await runFourBeatAttack('enemy', 'player', rawEnemyDmg, rawEnemyDmg >= Math.round(enemy.atk * 0.95) ? 'strong' : 'normal', 1.08);
+      mwAppendLog(`💥 ${escapeHtml(enemy.name)} → <b style="color:#fca5a5;">${rawEnemyDmg}</b> DMG.`);
     }
     if (battleState.playerHp <= 0) { await animateKnockoutSlideOff('player'); mwAppendLog(`<div style="color:var(--red); font-weight:800;">💀 ${lang === 'de' ? 'Niederlage!' : 'Defeated!'}</div>`); await waitMs(550); finishBattleWindow(false); return; }
     battleState.busy = false; if (btn) btn.disabled = false;
@@ -1138,8 +1279,10 @@ async function mwExecuteExchangeRound() {
 }
 
 async function mwHandleEnemyDefeated(enemy) {
-  const lang = getLang(); state.coins += enemy.coinDrop; grantXP(enemy.xpDrop);
-  mwAppendLog(`🏆 ${escapeHtml(enemy.name)} ${lang === 'de' ? 'besiegt' : 'defeated'}! +${enemy.coinDrop} 🪙, +${enemy.xpDrop} XP`);
+  const lang = getLang();
+  if (!state.godMode) state.coins += enemy.coinDrop;
+  grantXP(enemy.xpDrop);
+  mwAppendLog(`🏆 ${escapeHtml(enemy.name)} ${lang === 'de' ? 'besiegt' : 'defeated'}! +${state.godMode ? 0 : enemy.coinDrop} 🪙, +${enemy.xpDrop} XP`);
   await waitMs(500);
   if (battleState.waveIdx + 1 < battleState.enemies.length) { battleState.busy = false; mwSetupWave(battleState.waveIdx + 1); }
   else {
@@ -1153,7 +1296,7 @@ async function mwHandleEnemyDefeated(enemy) {
       let specialItem = null;
       if (Math.random() < (battleState.world.armorDropPct || 30) / 100) { specialItem = buildBossSetPieceDrop(finishedFloor); if (specialItem) state.inventory.push(specialItem); }
       let catalystItem = null;
-      if (Math.random() < (battleState.world.catalystDropPct || 10) / 100) { catalystItem = buildElementCatalystDrop(finishedFloor, battleState.world); if (catalystItem) state.inventory.push(catalystItem); }
+      if (Math.random() < (battleState.world.catalystDropPct || 14) / 100) { catalystItem = buildElementCatalystDrop(finishedFloor, battleState.world); if (catalystItem) state.inventory.push(catalystItem); }
       save(); battleState.busy = false; openBossVictoryModal(enemy.name, finishedFloor, enemy.coinDrop, enemy.xpDrop, chestEntry, specialItem, catalystItem); return;
     }
     mwAppendLog(`<div style="color:var(--green); font-weight:800;">✅ ${lang === 'de' ? `Sieg auf Ebene ${finishedFloor}!` : `Victory on Floor ${finishedFloor}!`}</div>`);
@@ -1163,204 +1306,245 @@ async function mwHandleEnemyDefeated(enemy) {
 
 function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry, specialItem, catalystItem = null) {
   const lang = getLang(), rar = specialItem ? getRarityMeta(specialItem.rarity) : null, catRar = catalystItem ? getRarityMeta(catalystItem.rarity) : null, setDef = BOSS_ARMOR_SETS[floor];
-  pushModal(lang === 'de' ? '🏆 BOSS BESIEGT' : '🏆 BOSS DEFEATED', `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 ${escapeHtml(bossName)} ${lang === 'de' ? 'besiegt!' : 'Defeated!'}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.84rem; font-weight:800;"><span style="color:var(--gold);">+${coinsEarned} 🪙</span> • <span style="color:var(--cyan);">+${xpEarned} XP</span></div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="vic-chest-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.72rem; color:var(--muted);">${lang === 'de' ? 'Im Truhen-Inventar abgelegt' : 'Added to Chest Inventory'}</div></div></div>${specialItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="vic-item-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:${rar.hex};">✨ ${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(rName(specialItem.rarity))} • ${escapeHtml(setDef ? setDef[lang] : specialItem.type)}</div><div style="font-size:0.74rem; margin-top:2px;">⚔️ +${specialItem.str} | 💨 ${specialItem.agi >= 0 ? '+' + specialItem.agi : specialItem.agi}</div></div></div>` : ''}${catalystItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${catRar.hex}; border-radius:12px; padding:10px; margin-bottom:14px; text-align:left;"><canvas id="vic-cat-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:${catRar.hex};">🔮 ${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.72rem; color:var(--cyan);">Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="closeBossVictoryAndBattle()">✅ ${lang === 'de' ? 'Belohnung einsammeln & fortfahren' : 'Claim Rewards & Continue'}</button></div>`, () => { drawChestPixelArt('vic-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('vic-item-cv', specialItem); if (catalystItem) drawItemPixelArt('vic-cat-cv', catalystItem); });
+  pushModal(lang === 'de' ? '🏆 BOSS BESIEGT' : '🏆 BOSS DEFEATED', `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 ${escapeHtml(bossName)} ${lang === 'de' ? 'besiegt!' : 'Defeated!'}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.84rem; font-weight:800;"><span style="color:var(--gold);">+${state.godMode ? 0 : coinsEarned} 🪙</span> • <span style="color:var(--cyan);">+${xpEarned} XP</span></div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="vic-chest-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.72rem; color:var(--muted);">${lang === 'de' ? 'Im Truhen-Inventar abgelegt' : 'Added to Chest Inventory'}</div></div></div>${specialItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="vic-item-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:${rar.hex};">✨ ${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.72rem; color:var(--muted);">${escapeHtml(rName(specialItem.rarity))} • ${escapeHtml(setDef ? setDef[lang] : specialItem.type)}</div><div style="font-size:0.74rem; margin-top:2px;">⚔️ +${specialItem.str} | 💨 ${specialItem.agi >= 0 ? '+' + specialItem.agi : specialItem.agi}</div></div></div>` : ''}${catalystItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${catRar.hex}; border-radius:12px; padding:10px; margin-bottom:14px; text-align:left;"><canvas id="vic-cat-cv" width="64" height="64" style="width:46px; height:46px;"></canvas><div><div style="font-weight:800; color:${catRar.hex};">🔮 ${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.72rem; color:var(--cyan);">Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="closeBossVictoryAndBattle()">✅ ${lang === 'de' ? 'Einsammeln & Weiter' : 'Claim & Continue'}</button></div>`, () => { drawChestPixelArt('vic-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('vic-item-cv', specialItem); if (catalystItem) drawItemPixelArt('vic-cat-cv', catalystItem); });
 }
-function closeBossVictoryAndBattle() { const floor = battleState.floor; stopBossIdleLoop(); battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor, won: true }; save(); }
-function finishBattleWindow(won) { const floor = battleState.floor; stopBossIdleLoop(); battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor, won }; save(); }
+function closeBossVictoryAndBattle() { stopBossIdleLoop(); state.lastBattleOutcome = { floor: battleState.floor, won: true }; battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); save(); }
+function finishBattleWindow(won) { stopBossIdleLoop(); state.lastBattleOutcome = { floor: battleState.floor, won }; battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); save(); }
 
 /* ==========================================================================
-   8. PIXEL-ART (BOSS-IDLE-EFFEKTE, TEXTUR-VARIATION & RENDERING)
+   8. PIXEL-ART RENDERER (CHARAKTER, ITEMS, TRUHEN & INDIVIDUELLE BOSSE/MOBS)
    ========================================================================== */
-function drawHeroPixelArt(canvasId) {
-  const c = document.getElementById(canvasId); if (!c) return;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); const px = 4;
-  const p = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm), eqChest = state.inventory.find(i => i.uid === state.equipped.chest), eqLegs = state.inventory.find(i => i.uid === state.equipped.legs), eqBoots = state.inventory.find(i => i.uid === state.equipped.boots), eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon), eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
-  p(5, 29, 14, 2, '#020617aa');
-  if (state.streak > 0) { p(6, 11, 1, 8, '#fbbf2466'); p(17, 11, 1, 8, '#fbbf2466'); }
-  if (eqHelm) {
-    const hCol = eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex;
-    if (eqHelm.art === 'bonehelm') { p(6, 2, 2, 3, '#f8fafc'); p(16, 2, 2, 3, '#f8fafc'); p(7, 3, 10, 7, '#e2e8f0'); p(8, 5, 3, 3, '#09070d'); p(13, 5, 3, 3, '#09070d'); p(9, 6, 1, 1, hCol); p(14, 6, 1, 1, hCol); p(8, 9, 8, 2, '#cbd5e1'); }
-    else if (eqHelm.art === 'hood') { p(6, 2, 12, 8, hCol); p(8, 5, 8, 5, '#0f172a'); p(9, 7, 2, 2, '#38bdf8'); p(13, 7, 2, 2, '#38bdf8'); }
-    else { p(9, 1, 5, 2, '#ef4444'); p(7, 3, 10, 4, '#050811'); p(7, 3, 10, 3, hCol); p(8, 6, 8, 5, '#fed7aa'); p(9, 8, 2, 2, '#050811'); p(13, 8, 2, 2, '#050811'); p(9, 8, 1, 1, '#38bdf8'); p(13, 8, 1, 1, '#38bdf8'); }
-  } else {
-    p(7, 2, 10, 2, '#050811'); p(7, 3, 10, 3, state.appearance.hair); p(6, 4, 2, 4, state.appearance.hair); p(8, 6, 8, 5, '#fed7aa'); p(9, 8, 2, 2, '#050811'); p(13, 8, 2, 2, '#050811'); p(9, 8, 1, 1, state.appearance.trim); p(13, 8, 1, 1, state.appearance.trim);
-  }
-  const chestCol = eqChest ? (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex) : state.appearance.outfit;
-  p(6, 11, 12, 9, '#050811'); p(7, 12, 10, 7, chestCol); p(11, 12, 2, 7, state.appearance.trim); p(3, 11, 4, 5, chestCol); p(17, 11, 4, 5, chestCol);
-  if (eqChest && eqChest.bossSetKey) { p(4, 10, 2, 1, '#f8fafc'); p(18, 10, 2, 1, '#f8fafc'); p(8, 14, 8, 1, '#09070d'); p(8, 16, 8, 1, '#09070d'); }
-  p(7, 18, 10, 2, '#78350f'); p(11, 18, 2, 2, '#fbbf24');
-  const legsCol = eqLegs ? (eqLegs.bossSetColor || getRarityMeta(eqLegs.rarity).hex) : '#0f172a';
-  p(7, 20, 4, 7, legsCol); p(13, 20, 4, 7, legsCol);
-  const bootsCol = eqBoots ? (eqBoots.bossSetColor || getRarityMeta(eqBoots.rarity).hex) : '#475569';
-  p(6, 27, 5, 3, bootsCol); p(13, 27, 5, 3, bootsCol);
-  if (eqWeapon) {
-    const wCol = getRarityMeta(eqWeapon.rarity).hex, art = eqWeapon.art;
-    if (art === 'hammer' || art === 'chainhammer' || art === 'morningstar') { p(20, 12, 2, 12, '#92400e'); p(17, 8, 8, 5, '#050811'); p(18, 9, 6, 3, wCol); }
-    else if (art === 'axe' || art === 'twinaxe') { p(20, 9, 2, 15, '#92400e'); p(18, 10, 2, 6, wCol); }
-    else if (art === 'bow' || art === 'daggerbow' || art === 'spearbow') { p(21, 7, 2, 15, wCol); p(20, 7, 1, 15, '#e2e8f0'); }
-    else if (art === 'magestaff') { p(20, 8, 2, 16, '#78350f'); p(19, 4, 4, 4, wCol); }
-    else if (art === 'spear') { p(20, 10, 2, 15, '#92400e'); p(19, 4, 4, 6, wCol); }
-    else if (art === 'dagger' || art === 'blade' || art === 'assassinsdagger') { p(20, 12, 2, 7, art === 'assassinsdagger' ? '#c084fc' : wCol); }
-    else { p(20, 4, 2, 16, wCol); p(18, 17, 6, 2, '#fbbf24'); }
-  }
-  if (eqAcc) {
-    const aCol = eqAcc.bossSetColor || getRarityMeta(eqAcc.rarity).hex;
-    if (eqAcc.art === 'shield') { p(1, 13, 4, 8, '#050811'); p(2, 14, 2, 6, aCol); }
-    else { p(2, 16, 3, 3, aCol); }
-  }
-}
-
 function drawItemPixelArt(canvasId, item, silhouette = false) {
-  const c = document.getElementById(canvasId); if (!c) return;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); const px = 4;
-  const p = (x, y, w, h, color) => { ctx.fillStyle = silhouette ? '#475569' : color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const col = item.bossSetColor || getRarityMeta(item.rarity).hex, art = item.art || 'sword';
-  if (art === 'catalyst') { p(6, 3, 4, 10, col); p(4, 5, 8, 6, '#e2e8f0'); p(7, 6, 2, 4, '#0f172a'); return; }
-  if (art === 'dagger' || art === 'blade' || art === 'assassinsdagger') { p(7, 3, 2, 8, col); p(6, 11, 4, 1, '#fbbf24'); p(7, 12, 2, 3, '#78350f'); }
-  else if (art === 'sword' || art === 'gsword') { const w = art === 'gsword' ? 3 : 2; p(7, 2, w, 10, col); p(5, 12, 6, 1, '#fbbf24'); p(7, 13, 2, 3, '#78350f'); }
-  else if (art === 'dualsword') { p(4, 3, 2, 9, col); p(10, 3, 2, 9, '#e2e8f0'); p(3, 12, 4, 1, '#fbbf24'); p(9, 12, 4, 1, '#fbbf24'); }
-  else if (art === 'hammer' || art === 'chainhammer' || art === 'morningstar') { p(7, 7, 2, 8, '#92400e'); p(4, 3, 8, 4, col); }
-  else if (art === 'axe' || art === 'twinaxe') { p(8, 2, 2, 13, '#92400e'); p(4, 4, 4, 6, col); }
-  else if (art === 'bow' || art === 'daggerbow' || art === 'spearbow') { p(10, 2, 2, 12, col); p(6, 2, 1, 12, '#cbd5e1'); }
-  else if (art === 'magestaff') { p(7, 6, 2, 9, '#78350f'); p(5, 2, 6, 4, col); }
-  else if (art === 'spear') { p(7, 6, 2, 9, '#92400e'); p(6, 2, 4, 4, col); }
-  else if (art === 'helm' || art === 'bonehelm' || art === 'hood') { p(4, 5, 8, 6, col); p(5, 4, 6, 2, col); p(6, 8, 4, 2, '#09070d'); }
-  else if (art === 'armor') { p(3, 4, 10, 9, col); p(6, 6, 4, 5, '#09070d'); }
-  else if (art === 'pants') { p(4, 3, 3, 10, col); p(9, 3, 3, 10, col); p(4, 3, 8, 3, '#78350f'); }
-  else if (art === 'boots') { p(4, 5, 4, 7, col); p(4, 10, 8, 3, col); }
-  else if (art === 'shield') { p(4, 3, 8, 10, col); p(6, 5, 4, 6, '#0f172a'); }
-  else { p(5, 4, 6, 8, col); p(7, 6, 2, 4, '#0f172a'); }
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, rar = getRarityMeta(item.rarity || 0), mainCol = silhouette ? '#1e293b' : (item.bossSetColor || rar.hex), accentCol = silhouette ? '#334155' : (item.rarity === 99 ? '#38bdf8' : '#e2e8f0');
+  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  switch (item.art) {
+    case 'hood': p(4, 3, 8, 9, mainCol); p(5, 6, 6, 5, '#0f172a'); p(6, 8, 1, 1, '#fff'); p(9, 8, 1, 1, '#fff'); break;
+    case 'bonehelm': p(4, 3, 8, 8, mainCol); p(3, 2, 2, 4, accentCol); p(11, 2, 2, 4, accentCol); p(5, 7, 6, 2, '#09070d'); break;
+    case 'helm': p(4, 3, 8, 8, mainCol); p(7, 1, 2, 2, accentCol); p(5, 7, 6, 2, '#0f172a'); break;
+    case 'armor': p(3, 4, 10, 9, mainCol); p(2, 4, 3, 4, accentCol); p(11, 4, 3, 4, accentCol); p(6, 6, 4, 4, accentCol); break;
+    case 'pants': p(4, 3, 3, 10, mainCol); p(9, 3, 3, 10, mainCol); p(4, 3, 8, 2, accentCol); break;
+    case 'boots': p(4, 4, 4, 8, mainCol); p(8, 7, 5, 5, accentCol); break;
+    case 'dagger': p(7, 2, 2, 8, accentCol); p(5, 10, 6, 2, mainCol); p(7, 12, 2, 3, '#78350f'); break;
+    case 'sword': p(7, 1, 2, 10, accentCol); p(4, 10, 8, 2, mainCol); p(7, 12, 2, 3, '#78350f'); break;
+    case 'gsword': p(6, 1, 4, 10, accentCol); p(3, 10, 10, 2, mainCol); p(7, 12, 2, 3, '#78350f'); break;
+    case 'hammer': p(4, 2, 8, 5, mainCol); p(7, 7, 2, 8, '#92400e'); break;
+    case 'morningstar': p(7, 9, 2, 6, '#92400e'); p(5, 3, 6, 6, mainCol); p(4, 5, 8, 2, accentCol); break;
+    case 'bow': p(4, 2, 2, 12, mainCol); p(6, 3, 4, 2, mainCol); p(6, 11, 4, 2, mainCol); p(10, 2, 1, 12, accentCol); break;
+    case 'crossbow': p(3, 4, 10, 2, mainCol); p(7, 4, 2, 10, '#78350f'); break;
+    case 'spear': p(7, 1, 2, 4, accentCol); p(6, 4, 4, 2, mainCol); p(7, 6, 2, 9, '#92400e'); break;
+    case 'axe': p(8, 2, 5, 7, mainCol); p(6, 2, 2, 13, '#92400e'); break;
+    case 'blade': p(9, 2, 3, 9, accentCol); p(6, 10, 6, 2, mainCol); p(5, 12, 3, 3, '#78350f'); break;
+    case 'dualsword': p(3, 2, 2, 9, accentCol); p(2, 9, 4, 2, mainCol); p(11, 3, 2, 9, mainCol); p(10, 10, 4, 2, accentCol); break;
+    case 'daggerbow': p(3, 2, 2, 12, mainCol); p(9, 3, 2, 8, accentCol); p(8, 9, 4, 2, '#fbbf24'); break;
+    case 'chainhammer': p(3, 2, 7, 5, mainCol); p(6, 7, 2, 3, accentCol); p(9, 10, 4, 4, '#f97316'); break;
+    case 'spearbow': p(3, 2, 2, 12, mainCol); p(8, 1, 2, 13, accentCol); break;
+    case 'twinaxe': p(2, 3, 4, 7, mainCol); p(10, 3, 4, 7, mainCol); p(7, 2, 2, 13, accentCol); break;
+    case 'magestaff': p(7, 5, 2, 10, '#78350f'); p(5, 2, 6, 4, mainCol); p(7, 3, 2, 2, '#fde047'); break;
+    case 'assassinsdagger': p(6, 1, 4, 9, '#0f172a'); p(7, 2, 2, 7, '#e879f9'); p(4, 10, 8, 2, mainCol); break;
+    case 'ring': p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, '#070c18'); p(7, 2, 2, 2, accentCol); break;
+    case 'rune': p(4, 3, 8, 10, mainCol); p(6, 6, 4, 4, accentCol); break;
+    case 'shield': p(4, 3, 8, 10, mainCol); p(6, 5, 4, 6, accentCol); break;
+    case 'potion': p(6, 2, 4, 3, accentCol); p(4, 5, 8, 8, mainCol); break;
+    case 'amulet': p(7, 2, 2, 3, accentCol); p(4, 5, 8, 8, mainCol); break;
+    case 'tome': p(3, 3, 10, 10, mainCol); p(5, 5, 6, 6, accentCol); break;
+    case 'lantern': p(6, 2, 4, 2, accentCol); p(4, 4, 8, 9, mainCol); p(6, 6, 4, 5, '#fef08a'); break;
+    case 'fang': p(5, 2, 6, 3, mainCol); p(6, 5, 4, 5, accentCol); p(7, 10, 2, 4, '#f8fafc'); break;
+    case 'catalyst': p(5, 3, 6, 10, mainCol); p(7, 1, 2, 14, accentCol); p(4, 6, 8, 4, '#fde047'); break;
+    default: p(4, 4, 8, 8, mainCol);
+  }
 }
 
 function drawChestPixelArt(canvasId, chestArt = 'wood') {
-  const c = document.getElementById(canvasId); if (!c) return;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height); const px = 4;
-  const p = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const palette = { wood: ['#92400e', '#fbbf24'], steel: ['#475569', '#38bdf8'], diamond: ['#0284c7', '#e0f2fe'], vault: ['#7e22ce', '#facc15'], monarch: ['#1e1b4b', '#e879f9'], gold: ['#b45309', '#fef08a'] }[chestArt] || ['#92400e', '#fbbf24'];
-  p(2, 5, 12, 9, '#09070d'); p(3, 6, 10, 7, palette[0]); p(3, 9, 10, 1, palette[1]); p(7, 8, 2, 3, palette[1]);
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, pal = ({ wood: ['#92400e', '#fbbf24'], steel: ['#64748b', '#38bdf8'], diamond: ['#0284c7', '#a5f3fc'], vault: ['#7e22ce', '#facc15'], gold: ['#d97706', '#fef08a'], monarch: ['#312e81', '#e879f9'] })[chestArt] || ['#92400e', '#fbbf24'];
+  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  p(2, 4, 12, 9, pal[0]); p(2, 4, 12, 2, pal[1]); p(7, 7, 2, 4, pal[1]);
 }
 
-function drawEnemyPixelArt(canvasId, world, kind = 'skeleton', silhouette = false, timeSec = 0) {
-  const c = document.getElementById(canvasId); if (!c) return;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
-  const w = world || DUNGEON_WORLDS[0], baseCol = silhouette ? '#05070d' : w.color, px = 4;
+function drawHeroPixelArt(canvasId) {
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, app = state.appearance || { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
+  const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm), eqChest = state.inventory.find(i => i.uid === state.equipped.chest), eqLegs = state.inventory.find(i => i.uid === state.equipped.legs), eqBoots = state.inventory.find(i => i.uid === state.equipped.boots), eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon), eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
+  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  const aura = document.getElementById('hero-aura');
+  if (aura) {
+    const highest = Object.values(state.equipped).map(uid => state.inventory.find(i => i.uid === uid)).filter(Boolean).sort((a, b) => (b.rarity === 99 ? 13 : b.rarity) - (a.rarity === 99 ? 13 : a.rarity))[0];
+    if (highest && (highest.rarity >= 5 || highest.rarity === 99)) { aura.classList.add('active'); aura.style.background = `radial-gradient(circle, ${getRarityMeta(highest.rarity).hex} 0%, transparent 72%)`; }
+    else aura.classList.remove('active');
+  }
+  p(9, 13, 3, 12, eqLegs ? (eqLegs.bossSetColor || getRarityMeta(eqLegs.rarity).hex) : '#334155');
+  p(13, 13, 3, 12, eqLegs ? (eqLegs.bossSetColor || getRarityMeta(eqLegs.rarity).hex) : '#334155');
+  p(8, 24, 4, 5, eqBoots ? (eqBoots.bossSetColor || getRarityMeta(eqBoots.rarity).hex) : '#475569');
+  p(13, 24, 4, 5, eqBoots ? (eqBoots.bossSetColor || getRarityMeta(eqBoots.rarity).hex) : '#475569');
+  p(8, 12, 9, 12, eqChest ? (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex) : app.outfit);
+  p(6, 13, 2, 9, app.outfit); p(17, 13, 2, 9, app.outfit);
+  p(9, 4, 7, 8, '#fed7aa'); p(10, 7, 1, 2, '#09070d'); p(14, 7, 1, 2, '#09070d');
+  if (eqHelm) { p(8, 2, 9, 4, eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex); if (eqHelm.art === 'bonehelm') { p(7, 0, 2, 4, '#f8fafc'); p(16, 0, 2, 4, '#f8fafc'); } }
+  else { p(8, 2, 9, 3, app.hair); p(8, 5, 2, 4, app.hair); }
+  if (eqWeapon) { const wCol = getRarityMeta(eqWeapon.rarity).hex; p(20, 4, 2, 18, '#e2e8f0'); p(18, 18, 6, 2, wCol); p(20, 20, 2, 5, '#78350f'); }
+  if (eqAcc) { const aCol = eqAcc.bossSetColor || getRarityMeta(eqAcc.rarity).hex; p(2, 13, 4, 8, aCol); p(3, 15, 2, 4, '#fde047'); }
+  if (state.godMode) { p(7, 1, 10, 1, '#e879f9'); p(4, 2, 1, 1, '#fde047'); p(19, 2, 1, 1, '#38bdf8'); }
+}
 
-  if (silhouette) {
-    ctx.fillStyle = '#05070d';
-    ctx.fillRect(5 * px, 4 * px, 14 * px, 16 * px);
-    ctx.fillRect(3 * px, 8 * px, 18 * px, 8 * px);
-    ctx.fillRect(6 * px, 2 * px, 3 * px, 4 * px);
-    ctx.fillRect(15 * px, 2 * px, 3 * px, 4 * px);
+function drawEnemyPixelArt(canvasId, world, kind, silhouette = false, timeSec = 0) {
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, wCol = silhouette ? '#1e293b' : (world.color || '#ef4444');
+  const elem = ELEMENTS[world.element] || ELEMENTS.frost;
+  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+
+  if (kind === 'boss') {
+    // Drehender Pixel-Aura-Ring hinter dem Boss (behalten + funkelnd)
+    const cx = 48, cy = 48, rot = timeSec * 1.15;
+    for (let i = 0; i < 12; i++) {
+      const ang = rot + (i * Math.PI * 2) / 12;
+      const sx = Math.round(cx + Math.cos(ang) * 35);
+      const sy = Math.round(cy + Math.sin(ang) * 35);
+      ctx.fillStyle = i % 2 === 0 ? (silhouette ? '#334155' : elem.color) : (silhouette ? '#1e293b' : '#fde047');
+      ctx.fillRect(sx - 3, sy - 3, 6, 6);
+    }
+    // Funkel-Partikel
+    if (!silhouette) {
+      const sp = Math.floor(timeSec * 6) % 4;
+      const sparks = [[14, 16], [80, 20], [18, 78], [78, 76]];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sparks[sp][0], sparks[sp][1], 4, 4);
+    }
+
+    const style = world.bossStyle || 'skeleton_king';
+    switch (style) {
+      case 'skeleton_king':
+        p(7, 2, 10, 3, '#facc15'); p(8, 5, 8, 7, '#f8fafc'); p(9, 7, 2, 2, '#ef4444'); p(13, 7, 2, 2, '#ef4444');
+        p(6, 12, 12, 8, '#334155'); p(4, 12, 3, 7, '#e2e8f0'); p(17, 12, 3, 7, '#e2e8f0'); p(9, 20, 6, 3, '#cbd5e1');
+        break;
+      case 'plague_behemoth':
+        p(5, 6, 14, 14, '#14532d'); p(7, 4, 10, 5, '#4ade80'); p(8, 9, 2, 2, '#fde047'); p(14, 9, 2, 2, '#fde047');
+        p(3, 12, 3, 8, '#84cc16'); p(18, 12, 3, 8, '#84cc16'); p(8, 20, 8, 3, '#166534');
+        break;
+      case 'forest_sovereign':
+        p(4, 2, 3, 7, '#a16207'); p(17, 2, 3, 7, '#a16207'); p(7, 6, 10, 7, '#15803d');
+        p(5, 13, 14, 9, '#365314'); p(9, 8, 2, 2, '#bef264'); p(13, 8, 2, 2, '#bef264');
+        break;
+      case 'blood_knight':
+        p(8, 2, 8, 3, '#dc2626'); p(7, 5, 10, 7, '#991b1b'); p(9, 8, 6, 2, '#fde047');
+        p(5, 12, 14, 10, '#7f1d1d'); p(3, 13, 2, 8, '#f87171'); p(19, 13, 2, 8, '#f87171');
+        break;
+      case 'frost_monarch':
+        p(6, 3, 12, 3, '#bae6fd'); p(8, 6, 8, 6, '#0284c7'); p(5, 12, 14, 10, '#0369a1');
+        p(4, 8, 2, 6, '#38bdf8'); p(18, 8, 2, 6, '#38bdf8');
+        break;
+      case 'ant_king':
+        p(7, 3, 10, 6, '#3b0764'); p(5, 11, 14, 10, '#581c87'); p(4, 4, 2, 4, '#e879f9'); p(18, 4, 2, 4, '#e879f9');
+        p(9, 6, 2, 2, '#f43f5e'); p(13, 6, 2, 2, '#f43f5e');
+        break;
+      case 'demon_lord':
+        p(5, 1, 3, 6, '#f97316'); p(16, 1, 3, 6, '#f97316'); p(7, 5, 10, 7, '#7f1d1d');
+        p(5, 12, 14, 10, '#450a0a'); p(9, 8, 6, 2, '#fde047');
+        break;
+      case 'architect':
+        p(6, 4, 12, 12, '#0f172a'); p(8, 6, 8, 8, '#facc15'); p(10, 8, 4, 4, '#38bdf8');
+        p(4, 17, 16, 5, '#475569');
+        break;
+      case 'void_lord':
+        p(6, 3, 12, 18, '#1e1b4b'); p(8, 6, 8, 8, '#09070d'); p(9, 9, 2, 2, '#f472b6'); p(13, 9, 2, 2, '#e879f9');
+        break;
+      case 'dragon_emperor':
+        p(5, 3, 14, 7, '#0891b2'); p(3, 11, 18, 10, '#164e63'); p(8, 5, 2, 2, '#fde047'); p(14, 5, 2, 2, '#fde047');
+        p(2, 6, 3, 10, '#22d3ee'); p(19, 6, 3, 10, '#22d3ee');
+        break;
+      default:
+        p(6, 3, 12, 6, wCol); p(5, 9, 14, 12, '#1e293b'); p(8, 6, 2, 2, '#fff'); p(14, 6, 2, 2, '#fff');
+    }
     return;
   }
 
-  const p = (x, y, wPx, hPx, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, wPx * px, hPx * px); };
-
-  /* Boss-spezifische Idle-Effekte (Orbit-Runen, Funken, Halo) */
-  if (kind === 'boss') {
-    const cx = c.width / 2, cy = c.height / 2;
-    ctx.save();
-    for (let i = 0; i < 4; i++) {
-      const ang = timeSec * 1.7 + (Math.PI * 0.5 * i);
-      const rx = cx + Math.cos(ang) * 34;
-      const ry = cy + Math.sin(ang) * 26;
-      ctx.fillStyle = i % 2 === 0 ? w.color : '#fbbf24';
-      ctx.fillRect(Math.round(rx - 3), Math.round(ry - 3), 6, 6);
-    }
-    ctx.restore();
-  }
-
-  /* Textur-Variation pro Biom/Kind */
-  const patternSeed = (w.min + kind.length * 7) % 3;
-  const accentCol = patternSeed === 0 ? '#fbbf24' : (patternSeed === 1 ? '#38bdf8' : '#f43f5e');
-
-  if (kind === 'slime') {
-    p(4, 14, 16, 10, baseCol); p(6, 11, 12, 3, baseCol);
-    p(7, 16, 2, 2, '#09070d'); p(15, 16, 2, 2, '#09070d');
-    p(9, 13, 6, 1, accentCol);
-  } else if (kind === 'spider') {
-    p(8, 12, 8, 8, baseCol); p(3, 10, 4, 2, accentCol); p(17, 10, 4, 2, accentCol);
-    p(2, 16, 4, 2, baseCol); p(18, 16, 4, 2, baseCol);
-    p(9, 14, 2, 2, '#ef4444'); p(13, 14, 2, 2, '#ef4444');
-  } else if (kind === 'serpent') {
-    p(5, 18, 14, 6, baseCol); p(8, 12, 10, 6, baseCol); p(12, 6, 8, 6, accentCol);
-    p(16, 8, 2, 2, '#fde047');
-  } else if (kind === 'construct') {
-    p(5, 5, 14, 20, '#334155'); p(7, 7, 10, 16, baseCol);
-    p(9, 10, 6, 3, accentCol); p(10, 16, 4, 4, '#0f172a');
-  } else if (kind === 'gargoyle' || kind === 'wyvern') {
-    p(2, 8, 5, 8, accentCol); p(17, 8, 5, 8, accentCol);
-    p(8, 6, 8, 16, baseCol); p(9, 9, 2, 2, '#fde047'); p(13, 9, 2, 2, '#fde047');
-  } else if (kind === 'boss') {
-    const bob = Math.round(Math.sin(timeSec * 3.1) * 2);
-    p(5, 3 + bob, 3, 4, accentCol); p(16, 3 + bob, 3, 4, accentCol);
-    p(6, 6 + bob, 12, 9, baseCol);
-    p(8, 9 + bob, 2, 2, '#09070d'); p(14, 9 + bob, 2, 2, '#09070d');
-    p(4, 15 + bob, 16, 10, '#1e293b'); p(7, 16 + bob, 10, 8, baseCol);
-    p(10, 17 + bob, 4, 6, accentCol);
-  } else {
-    p(7, 5, 10, 8, baseCol); p(6, 13, 12, 11, '#1e293b'); p(8, 14, 8, 9, baseCol);
-    p(9, 8, 2, 2, '#09070d'); p(13, 8, 2, 2, '#09070d');
-    p(10, 16, 4, 2, accentCol);
+  switch (kind) {
+    case 'skeleton':
+      p(8, 4, 8, 7, '#e2e8f0'); p(9, 6, 2, 2, '#0f172a'); p(13, 6, 2, 2, '#0f172a'); p(7, 12, 10, 7, wCol); p(9, 19, 2, 4, '#cbd5e1'); p(13, 19, 2, 4, '#cbd5e1');
+      break;
+    case 'slime':
+      p(5, 11, 14, 10, wCol); p(7, 8, 10, 4, wCol); p(8, 14, 2, 2, '#fff'); p(14, 14, 2, 2, '#fff');
+      break;
+    case 'spider':
+      p(8, 9, 8, 7, wCol); p(4, 10, 4, 2, '#475569'); p(16, 10, 4, 2, '#475569'); p(5, 15, 3, 5, '#475569'); p(16, 15, 3, 5, '#475569'); p(9, 11, 2, 2, '#ef4444'); p(13, 11, 2, 2, '#ef4444');
+      break;
+    case 'serpent':
+      p(12, 5, 6, 6, wCol); p(8, 11, 7, 5, wCol); p(5, 15, 7, 5, '#334155'); p(14, 7, 2, 2, '#fde047');
+      break;
+    case 'construct':
+      p(6, 5, 12, 14, '#475569'); p(8, 8, 8, 4, wCol); p(9, 14, 6, 3, '#94a3b8');
+      break;
+    case 'maw':
+      p(5, 6, 14, 13, '#3b0764'); p(7, 9, 10, 7, '#09070d'); p(8, 9, 2, 3, '#f8fafc'); p(14, 9, 2, 3, '#f8fafc');
+      break;
+    case 'wyvern':
+      p(3, 8, 5, 7, wCol); p(16, 8, 5, 7, wCol); p(8, 7, 8, 10, '#64748b'); p(10, 5, 4, 3, '#fde047');
+      break;
+    case 'stalker':
+      p(9, 4, 6, 6, '#0f172a'); p(7, 10, 10, 10, wCol); p(10, 6, 4, 2, '#38bdf8');
+      break;
+    case 'gargoyle':
+      p(3, 6, 4, 9, '#475569'); p(17, 6, 4, 9, '#475569'); p(7, 6, 10, 14, wCol); p(9, 9, 2, 2, '#fde047'); p(13, 9, 2, 2, '#fde047');
+      break;
+    default:
+      p(6, 6, 12, 14, wCol); p(8, 9, 2, 2, '#fff'); p(14, 9, 2, 2, '#fff');
   }
 }
 
 /* ==========================================================================
-   9. RENDERING & TABS
+   9. HAUPT-RENDERING & INITIALISIERUNG
    ========================================================================== */
-function applyTranslations() {
+function renderAll() {
+  const lang = getLang();
+  const godBadge = document.getElementById('god-badge');
+  if (godBadge) godBadge.style.display = state.godMode ? 'inline-flex' : 'none';
   setTextIfExists('hdr-sub', t('sub')); setTextIfExists('nav-lbl-quests', t('quests')); setTextIfExists('nav-lbl-char', t('char')); setTextIfExists('nav-lbl-dungeons', t('dungeons'));
-  setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest')); setTextIfExists('lbl-habits-title', t('habitsTitle'));
-  setTextIfExists('lbl-new-habit', t('newHabit')); setTextIfExists('lbl-rand-quest-title', t('randQuestTitle')); setTextIfExists('lbl-rand-quest-sub', t('randQuestSub'));
-  setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn')); setTextIfExists('lbl-auto-equip', t('autoEquip'));
-  setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn')); setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn'));
-  setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor'));
+  setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest')); setTextIfExists('lbl-habits-title', t('habitsTitle')); setTextIfExists('lbl-new-habit', t('newHabit'));
+  setTextIfExists('lbl-rand-quest-title', t('randQuestTitle')); setTextIfExists('lbl-rand-quest-sub', t('randQuestSub')); setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn'));
+  setTextIfExists('lbl-auto-equip', t('autoEquip')); setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn')); setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn'));
+  setTextIfExists('lbl-slot-helm', t('slotHelm')); setTextIfExists('lbl-slot-chest', t('slotChest')); setTextIfExists('lbl-slot-legs', t('slotLegs')); setTextIfExists('lbl-slot-boots', t('slotBoots'));
+  setTextIfExists('lbl-slot-weapon', t('slotWeapon')); setTextIfExists('lbl-slot-accessory', t('slotAcc')); setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor'));
   setTextIfExists('sub-hp', t('levelGrowth')); setTextIfExists('sub-str', t('dmgStat'));
-  setTextIfExists('lbl-slot-helm', t('slotHelm')); setTextIfExists('lbl-slot-chest', t('slotChest')); setTextIfExists('lbl-slot-legs', t('slotLegs'));
-  setTextIfExists('lbl-slot-boots', t('slotBoots')); setTextIfExists('lbl-slot-weapon', t('slotWeapon')); setTextIfExists('lbl-slot-accessory', t('slotAcc'));
-}
-
-function renderCharacter() {
-  const lang = getLang(), stats = computeStats();
-  setTextIfExists('coin-count', state.coins); setTextIfExists('char-lvl', state.level);
-  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LEVEL' : `${state.xp} / ${xpNeeded(state.level)} XP`);
-  const xpFill = document.getElementById('xp-bar'); if (xpFill) xpFill.style.width = (state.level >= MAX_LEVEL ? 100 : Math.min(100, (state.xp / xpNeeded(state.level)) * 100)) + '%';
-  setTextIfExists('char-streak-val', state.streak); setTextIfExists('char-streak-boost', stats.streakBoostPct > 0 ? `+${stats.streakBoostPct}% All Stats` : '+0% All Stats');
-  setTextIfExists('stat-hp', stats.hp); setTextIfExists('stat-def', stats.def); setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`);
-  setTextIfExists('stat-str', stats.str); setTextIfExists('stat-agi', stats.agi); setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
-  setTextIfExists('inv-count', state.inventory.length); setTextIfExists('chest-inv-count', (state.chestInventory || []).length);
-
-  const auraEl = document.getElementById('hero-aura');
-  if (auraEl) {
-    if (stats.setBonus) { auraEl.className = 'avatar-aura active'; auraEl.style.background = `radial-gradient(circle, ${stats.setBonus.color}88 0%, transparent 72%)`; }
-    else auraEl.className = 'avatar-aura';
-  }
+  setTextIfExists('coin-count', state.godMode ? '1.000.000 (∞)' : state.coins);
+  setTextIfExists('char-lvl', state.level); setTextIfExists('inv-count', state.inventory.length); setTextIfExists('chest-inv-count', state.chestInventory.length);
+  const need = xpNeeded(state.level);
+  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LVL' : `${state.xp} / ${need} XP`);
+  const xpBar = document.getElementById('xp-bar'); if (xpBar) xpBar.style.width = (state.level >= MAX_LEVEL ? 100 : Math.min(100, (state.xp / need) * 100)) + '%';
+  const stats = computeStats();
+  setTextIfExists('char-streak-val', state.streak); setTextIfExists('char-streak-boost', state.streak > 0 ? `+${stats.streakBoostPct}% All Stats` : '+0% All Stats');
+  setTextIfExists('stat-hp', stats.hp); setTextIfExists('stat-def', stats.def); setTextIfExists('stat-str', stats.str); setTextIfExists('stat-agi', stats.agi);
+  setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`); setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
   const setBox = document.getElementById('active-set-bonus-box');
   if (setBox) {
-    if (stats.setBonus) { setBox.style.display = 'block'; const b = stats.setBonus.bonus; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${b.hp}% HP, +${b.str}% STR, +${b.def}% DEF, +${b.agi}% AGI`; }
+    if (stats.setBonus) { setBox.style.display = 'block'; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`; }
     else setBox.style.display = 'none';
   }
-  ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(slot => {
-    const slotEl = document.getElementById('slot-' + slot), uid = state.equipped[slot], item = uid ? state.inventory.find(i => i.uid === uid) : null;
-    const cvId = 'slot-ico-' + slot, cv = document.getElementById(cvId);
-    if (cv) { if (item) drawItemPixelArt(cvId, item); else cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(sl => {
+    const slotEl = document.getElementById('slot-' + sl), it = state.inventory.find(i => i.uid === state.equipped[sl]);
+    drawItemPixelArt('slot-ico-' + sl, it || { art: sl, rarity: 0 }, !it);
     if (!slotEl) return;
     const valEl = slotEl.querySelector('.slot-val');
-    slotEl.className = 'equip-slot ' + (item ? getRarityMeta(item.rarity).cls : '');
-    if (valEl) valEl.textContent = item ? `${item.favorite ? '★ ' : ''}${tplName(item)}` : (lang === 'de' ? 'Leer' : 'Empty');
+    slotEl.className = 'equip-slot ' + (it ? getRarityMeta(it.rarity).cls : '');
+    if (valEl) valEl.textContent = it ? (it.catalystPct ? `${tplName(it)} (${it.catalystPct}%)` : tplName(it)) : (lang === 'de' ? 'Leer' : 'Empty');
   });
-  drawHeroPixelArt('hero-canvas');
+  drawHeroPixelArt('hero-canvas'); renderQuests(); renderDungeonPath();
 }
 
-function renderAll() { applyTranslations(); renderCharacter(); renderQuests(); renderDungeonPath(); }
 function switchTab(tabName) {
-  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + tabName)?.classList.add('active');
-  document.getElementById('nav-' + tabName)?.classList.add('active');
-  renderAll();
+  ['habits', 'char', 'dungeons'].forEach(k => {
+    document.getElementById('tab-' + k)?.classList.toggle('active', k === tabName);
+    document.getElementById('nav-' + k)?.classList.toggle('active', k === tabName);
+  });
+  if (tabName === 'dungeons') renderDungeonPath();
+  if (tabName === 'habits') renderQuests();
 }
+
+setInterval(() => {
+  if (document.getElementById('tab-habits')?.classList.contains('active')) renderQuests();
+}, 30000);
 
 renderAll();
-setInterval(() => { if (!activeBattleWindow && !animationLocked) renderQuests(); }, 30000);
