@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeUp // SYSTEM</title>
+  <title>LifeUp // SYSTEM Beta 1.2</title>
   <style>
     :root {
       --bg: #060a13;
@@ -232,10 +232,6 @@
       min-width: 0;
       position: relative;
     }
-    .avatar-box.aura-mode {
-      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35), 0 0 16px rgba(251, 191, 36, 0.2);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-    }
 
     @keyframes charIdleBob {
       0%, 100% { transform: translateY(0px); }
@@ -255,20 +251,6 @@
       color: #e9d5ff;
       font-weight: 700;
       display: none;
-    }
-
-    .set-progress-strip {
-      margin-top: 8px;
-      background: rgba(7, 12, 24, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.71rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
     }
 
     .stats-grid {
@@ -306,27 +288,6 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
-    }
-
-    .quest-filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
-
-    .cat-tag {
-      display: inline-block;
-      font-size: 0.62rem;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
-      margin-left: 6px;
-      vertical-align: middle;
     }
 
     .chest-banner {
@@ -510,7 +471,7 @@
     .path-node.locked { opacity: 0.45; cursor: not-allowed; }
     .path-node.boss-node { border-style: dashed; }
 
-    /* SCHMIEDE AMBOSS & SPRECHBLASE (NEU) */
+    /* SCHMIEDE AMBOSS & SPRECHBLASE */
     .forge-scene {
       background: radial-gradient(circle at 50% 80%, rgba(249, 115, 22, 0.25), #070c18 72%);
       border: 1px solid rgba(251, 191, 36, 0.45);
@@ -580,18 +541,7 @@
       border-color: var(--cyan);
     }
 
-    .forge-history-box {
-      background: #070c18;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 10px;
-      max-height: 140px;
-      overflow-y: auto;
-      font-size: 0.71rem;
-    }
-
-    /* BESTIARIUM (NEU) */
+    /* BESTIARIUM */
     .bestiary-page {
       background: linear-gradient(180deg, #161b2e 0%, #0b1020 100%);
       border: 2px solid #b45309;
@@ -616,7 +566,7 @@
       margin-top: 12px;
     }
 
-    /* OPEN ALL REWARDS DRAWER (NEU) */
+    /* OPEN ALL REWARDS DRAWER */
     .openall-rewards-box {
       background: #070c18;
       border: 2px solid var(--gold);
@@ -670,13 +620,6 @@
       padding: 12px;
       overflow: hidden;
     }
-
-    .tactic-bar {
-      display: flex;
-      gap: 5px;
-      margin-top: 8px;
-    }
-    .tactic-bar .btn { flex: 1; padding: 6px 6px; font-size: 0.7rem; }
 
     .fighters-stage {
       display: flex;
@@ -844,6 +787,29 @@
       white-space: nowrap;
     }
 
+    /* BETA 1.2: QUEST-FILTER, LOADOUTS & ACHIEVEMENTS */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .mini-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mini-kpi {
+      background: #070c18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .mini-kpi-val { font-size: 0.92rem; font-weight: 900; color: var(--cyan); }
+    .mini-kpi-lbl { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; }
+
     /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
@@ -919,7 +885,7 @@
       color: #fff;
       padding: 9px 11px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       margin-bottom: 10px;
     }
     label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
@@ -947,6 +913,7 @@
   <header class="sys-header">
     <div class="sys-brand">[SYSTEM] <span id="hdr-sub" style="color:#fff; font-weight:500; font-size:0.72rem;">LIFEUP</span></div>
     <div class="header-right">
+      <button class="icon-top-btn" onclick="openAchievementsModal()" title="Achievements">🏅</button>
       <button class="icon-top-btn" onclick="openAppearanceModal()" title="Appearance">🎨</button>
       <button class="icon-top-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
       <div class="coin-pill">🪙 <span id="coin-count">0</span></div>
@@ -959,7 +926,10 @@
     <section id="tab-habits" class="tab-view">
       <div class="quest-top-bar">
         <span style="font-weight:800; color:var(--cyan); font-size:0.84rem;" id="lbl-quest-hub">QUEST ZENTRALE</span>
-        <button class="btn btn-gold btn-sm" onclick="openShopModal()">🏪 <span id="lbl-shop-btn">Shop & Glücksrad</span></button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-purple btn-sm" onclick="openWeeklyContractModal()">📜 <span id="lbl-contracts-btn">Verträge</span></button>
+          <button class="btn btn-gold btn-sm" onclick="openShopModal()">🏪 <span id="lbl-shop-btn">Shop & Glücksrad</span></button>
+        </div>
       </div>
 
       <div class="streak-banner" id="streak-banner">
@@ -979,11 +949,10 @@
           <span id="lbl-habits-title">📋 Tägliche Gewohnheiten</span>
           <button class="btn btn-sm" onclick="openHabitModal()">✏️ <span id="lbl-new-habit">Neu</span></button>
         </div>
-        <div class="quest-filter-bar" id="habit-filter-bar">
-          <button class="btn btn-sm" data-cat="all" onclick="setHabitFilter('all')">Alle</button>
-          <button class="btn btn-sm btn-ghost" data-cat="alltag" onclick="setHabitFilter('alltag')">Alltag</button>
-          <button class="btn btn-sm btn-ghost" data-cat="fokus" onclick="setHabitFilter('fokus')">Fokus</button>
-          <button class="btn btn-sm btn-ghost" data-cat="fitness" onclick="setHabitFilter('fitness')">Fitness</button>
+        <div class="filter-row" id="habit-filter-row">
+          <button class="btn btn-sm" id="flt-all" onclick="setHabitFilter('all')">Alle</button>
+          <button class="btn btn-sm btn-ghost" id="flt-ready" onclick="setHabitFilter('ready')">Bereit</button>
+          <button class="btn btn-sm btn-ghost" id="flt-cd" onclick="setHabitFilter('cd')">Cooldown</button>
         </div>
         <div id="habit-list"></div>
       </div>
@@ -1038,7 +1007,7 @@
           </div>
 
           <!-- MITTE: PIXEL CHARAKTER MIT SICHTBARER AUSRÜSTUNG -->
-          <div class="avatar-box" id="hero-avatar-box" onclick="toggleHeroAuraMode()" title="Aura umschalten" style="cursor:pointer;">
+          <div class="avatar-box">
             <canvas id="hero-canvas" width="96" height="128" class="idle-bob" style="width:96px; height:128px;"></canvas>
             <span style="font-size:0.64rem; color:var(--cyan); margin-top:3px; font-weight:800;">HUNTER</span>
           </div>
@@ -1070,10 +1039,6 @@
         </div>
 
         <div class="set-bonus-pill" id="active-set-bonus-box"></div>
-        <div class="set-progress-strip" id="set-progress-strip">
-          <span>👑 Boss-Set-Fortschritt</span>
-          <b id="set-progress-txt" style="color:var(--cyan);">0/4</b>
-        </div>
 
         <!-- 4 STATS -->
         <div class="stats-grid">
@@ -1112,7 +1077,8 @@
           <button class="btn btn-gold" onclick="openChestInventoryModal()">📦 <span id="lbl-chest-inv-btn">Truhen</span> (<span id="chest-inv-count">0</span>)</button>
           <button class="btn btn-green" onclick="autoEquipBest()">⚡ <span id="lbl-auto-equip">Auto-Equip</span></button>
           <button class="btn btn-purple" onclick="openCatalogModal('all')">📖 <span id="lbl-catalog-btn">Katalog</span></button>
-          <button class="btn btn-gold" style="grid-column: span 2;" onclick="openForgeModal()">🔨 <span id="lbl-forge-btn">Schmiede (Fusion)</span></button>
+          <button class="btn btn-gold" onclick="openForgeModal()">🔨 <span id="lbl-forge-btn">Schmiede</span></button>
+          <button class="btn btn-ghost" onclick="openLoadoutsModal()">🛡️ <span id="lbl-loadouts-btn">Loadouts</span></button>
         </div>
       </div>
     </section>
@@ -1137,9 +1103,14 @@
         </div>
         <div id="sel-floor-info" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;"></div>
         <div id="post-battle-choice" style="display:none; margin-bottom:10px;"></div>
-        <button class="btn btn-red" style="width:100%;" id="btn-open-battle" onclick="openBattleWindow()">
-          ⚔️ <span id="lbl-enter-floor">Kampf starten</span>
-        </button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-red" style="flex:1;" id="btn-open-battle" onclick="openBattleWindow()">
+            ⚔️ <span id="lbl-enter-floor">Kampf starten</span>
+          </button>
+          <button class="btn btn-gold" id="btn-blitz-floor" onclick="blitzClearedFloor()">
+            ⚡ Blitz
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1178,11 +1149,13 @@
        ========================================================================== */
     const I18N = {
       de: {
-        sub: 'LIFEUP SYSTEM',
+        sub: 'LIFEUP BETA 1.2',
         quests: 'Quests',
         char: 'Charakter',
         dungeons: 'Dungeons',
         shopBtn: 'Shop & Glücksrad',
+        contractsBtn: 'Verträge',
+        loadoutsBtn: 'Loadouts',
         dailyChest: 'TÄGLICHE TRUHE (5h COOLDOWN)',
         habitsTitle: '📋 Tägliche Gewohnheiten',
         newHabit: 'Neu',
@@ -1223,11 +1196,13 @@
         streakLbl: 'Tägliche Streak'
       },
       en: {
-        sub: 'LIFEUP SYSTEM',
+        sub: 'LIFEUP BETA 1.2',
         quests: 'Quests',
         char: 'Character',
         dungeons: 'Dungeons',
         shopBtn: 'Shop & Lucky Spin',
+        contractsBtn: 'Contracts',
+        loadoutsBtn: 'Loadouts',
         dailyChest: 'DAILY CHEST (5h COOLDOWN)',
         habitsTitle: '📋 Daily Habits',
         newHabit: 'New',
@@ -1380,7 +1355,6 @@
       { id: 'f_assassinsdagger', aArt: 'tome', bArt: 'dagger', slot: 'weapon', type: 'Assassins Dagger', art: 'assassinsdagger', de: 'Assassins Dagger', en: 'Assassins Dagger', agiBonus: 18, enemyDodgeReducePct: 4 }
     ];
 
-    /* Angepasste Truhenpreise */
     const SHOP_CHESTS = [
       { id: 'c_wood', chestArt: 'wood', de: 'Holz-Truhe', en: 'Wooden Chest', price: 100, softPity: 10, hardPity: 18, pityMinRarity: 3, weights10k: [6199, 2400, 1000, 310, 70, 20, 0, 0, 0, 0, 1] },
       { id: 'c_metal', chestArt: 'steel', de: 'Metallkiste', en: 'Metal Crate', price: 250, softPity: 9, hardPity: 16, pityMinRarity: 4, weights10k: [1500, 4199, 2500, 1200, 420, 140, 30, 10, 0, 0, 1] },
@@ -1400,7 +1374,6 @@
       { id: 's8', de: 'Legendär/Weiß', en: 'Leg/Monarch', type: 'item', rarity: 5, weight: 2.0 }
     ];
 
-    /* 12 BIOME MIT SCHWÄCHEN (+30% BASISWAFFE / +50% FUSIONSWAFFE) & SET-EMPFEHLUNG */
     const DUNGEON_WORLDS = [
       { min: 1, max: 10, de: 'Die Grabstätte', en: 'The Catacombs', color: '#cbd5e1', weakArt: 'sword', weakName: { de: 'Ritterschwert', en: 'Sword' }, weakBonusPct: 30, setRec: { de: 'Start-Gear / Baruka-Knochenset', en: 'Starter Gear / Baruka Bone Set' }, mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
       { min: 11, max: 20, de: 'Die Apokalypse', en: 'The Apocalypse', color: '#4ade80', weakArt: 'dagger', weakName: { de: 'Giftdolch', en: 'Dagger' }, weakBonusPct: 30, setRec: { de: 'Baruka-Knochenset (4/4)', en: 'Baruka Bone Set (4/4)' }, mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
@@ -1425,11 +1398,20 @@
       { emoji: '🚶', de: 'Gehe 10 Minuten an die frische Luft', en: 'Take a 10-minute walk outside' }
     ];
 
+    /* BETA 1.2: MEILENSTEINE / ACHIEVEMENTS */
+    const ACHIEVEMENTS = [
+      { id: 'a_first_win', de: 'Erster Durchbruch', en: 'First Breach', descDe: 'Schalte Ebene 2 frei', descEn: 'Unlock Floor 2', rewardCoins: 120, check: (s) => s.maxDungeon >= 2 },
+      { id: 'a_boss10', de: 'Knochenbrecher', en: 'Bone Breaker', descDe: 'Besiege König Baruka (Ebene 10)', descEn: 'Defeat King Baruka (Floor 10)', rewardCoins: 350, check: (s) => s.maxDungeon >= 11 },
+      { id: 'a_streak3', de: 'Beständig', en: 'Consistent', descDe: 'Erreiche eine 3er-Streak', descEn: 'Reach a 3-day streak', rewardCoins: 250, check: (s) => s.streak >= 3 },
+      { id: 'a_fusion1', de: 'Funkenschlag', en: 'Spark of Forge', descDe: 'Schmiede 1 Fusionswaffe', descEn: 'Forge 1 fusion weapon', rewardCoins: 300, check: (s) => (s.discoveredFusions || []).length >= 1 },
+      { id: 'a_blitz10', de: 'Schnellräumer', en: 'Blitz Hunter', descDe: 'Nutze 10x Dungeon-Blitz', descEn: 'Use Dungeon Blitz 10 times', rewardCoins: 400, check: (s) => (s.statsMeta && s.statsMeta.blitzCount >= 10) },
+      { id: 'a_floor60', de: 'Schwarmjäger', en: 'Swarm Slayer', descDe: 'Erreiche Ebene 61', descEn: 'Reach Floor 61', rewardCoins: 900, check: (s) => s.maxDungeon >= 61 }
+    ];
+
     /* ==========================================================================
        3. SPIELSTAND, WOCHENTABELLE & STREAK-LOGIK
        ========================================================================== */
     const SAVE_KEY = 'lifeup_solo_v7_save';
-    const BACKUP_KEY = 'lifeup_solo_v7_backup_snapshot';
     const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
     const TEN_HOURS_MS = 10 * 60 * 60 * 1000;
 
@@ -1453,7 +1435,6 @@
         id: h.id || Date.now(),
         emoji: h.emoji || '⭐',
         title: h.title || 'Gewohnheit',
-        category: ['alltag', 'fokus', 'fitness'].includes(h.category) ? h.category : 'alltag',
         coins: h.coins || 30,
         cooldownUntil: h.cooldownUntil || 0,
         weekKey: h.weekKey || wkKey,
@@ -1484,9 +1465,9 @@
         streakAwardedTodayKey: '',
         chestPity: 0,
         habits: [
-          { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', category: 'alltag', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
-          { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', category: 'fitness', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
-          { id: 3, emoji: '🧠', title: '15 Min. konzentriert lernen', category: 'fokus', coins: 45, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 }
+          { id: 1, emoji: '💧', title: '2 Liter Wasser trinken', coins: 35, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
+          { id: 2, emoji: '🏃', title: '20 Min. Sport / Bewegung', coins: 50, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 },
+          { id: 3, emoji: '🧠', title: '15 Min. konzentriert lernen', coins: 45, cooldownUntil: 0, weekKey: wk, weekDays: [false, false, false, false, false, false, false], completedWeeks: 0 }
         ],
         lastDailyChestAt: 0,
         randomQuest: null,
@@ -1494,11 +1475,17 @@
         chestInventory: [],
         discoveredArts: [],
         discoveredFusions: [],
-        fusionHistory: [],
         discoveredSecret: false,
         equipped: { helm: null, chest: null, legs: null, boots: null, weapon: null, accessory: null },
-        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8', aura: false },
-        battleTactic: 'balanced',
+        loadouts: [
+          { name: 'Loadout 1', equip: null },
+          { name: 'Loadout 2', equip: null },
+          { name: 'Loadout 3', equip: null }
+        ],
+        claimedAchievements: [],
+        weeklyContract: { weekKey: wk, habitsDone: 0, floorsCleared: 0, claimed: false },
+        statsMeta: { blitzCount: 0, habitsDoneTotal: 0, battlesWon: 0 },
+        appearance: { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' },
         maxDungeon: 1,
         selectedDungeon: 1,
         lastBattleOutcome: null
@@ -1506,13 +1493,16 @@
     }
 
     let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || defaultState();
-    if (!state.appearance) state.appearance = { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8', aura: false };
-    if (typeof state.appearance.aura !== 'boolean') state.appearance.aura = false;
+    if (!state.appearance) state.appearance = { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
     if (!state.chestInventory) state.chestInventory = [];
     if (!state.discoveredArts) state.discoveredArts = [];
     if (!state.discoveredFusions) state.discoveredFusions = [];
-    if (!state.fusionHistory) state.fusionHistory = [];
-    if (!state.battleTactic) state.battleTactic = 'balanced';
+    if (!state.loadouts) state.loadouts = [{ name: 'Loadout 1', equip: null }, { name: 'Loadout 2', equip: null }, { name: 'Loadout 3', equip: null }];
+    if (!state.claimedAchievements) state.claimedAchievements = [];
+    if (!state.statsMeta) state.statsMeta = { blitzCount: 0, habitsDoneTotal: 0, battlesWon: 0 };
+    if (!state.weeklyContract || state.weeklyContract.weekKey !== getMondayWeekKey()) {
+      state.weeklyContract = { weekKey: getMondayWeekKey(), habitsDone: 0, floorsCleared: 0, claimed: false };
+    }
     if (!state.lang) state.lang = 'de';
     if (typeof state.streak !== 'number') state.streak = 0;
     if (typeof state.chestPity !== 'number') state.chestPity = 0;
@@ -1520,21 +1510,10 @@
     state.habits.forEach(syncHabitWeekIfNeeded);
 
     let activeHabitFilter = 'all';
-    let activeForgeRecipeFilter = 'all';
 
     function save() {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       renderAll();
-    }
-
-    function createBackupSnapshot() {
-      const payload = {
-        savedAt: new Date().toISOString(),
-        version: 'v7.1',
-        state
-      };
-      localStorage.setItem(BACKUP_KEY, JSON.stringify(payload));
-      return payload.savedAt;
     }
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
@@ -1654,26 +1633,14 @@
       return state.streak > 0 ? 1.10 : 1.0;
     }
 
-    function getEquippedSetSummary() {
-      const slots = ['helm', 'chest', 'legs', 'boots'];
-      const counts = {};
-      slots.forEach(sl => {
-        const it = state.inventory.find(i => i.uid === state.equipped[sl]);
-        if (it && it.bossSetKey) counts[it.bossSetKey] = (counts[it.bossSetKey] || 0) + 1;
-      });
-      let bestKey = null;
-      let bestCount = 0;
-      Object.entries(counts).forEach(([k, cnt]) => {
-        if (cnt > bestCount) { bestCount = cnt; bestKey = k; }
-      });
-      const entry = bestKey ? Object.values(BOSS_ARMOR_SETS).find(s => s.key === bestKey) : null;
-      return { entry, count: bestCount };
-    }
-
     function getEquippedBossSetBonus() {
-      const { entry, count } = getEquippedSetSummary();
-      if (!entry || count < 4) return null;
-      return entry;
+      const slots = ['helm', 'chest', 'legs', 'boots'];
+      const eq = slots.map(sl => state.inventory.find(i => i.uid === state.equipped[sl]));
+      if (eq.some(it => !it || !it.bossSetKey)) return null;
+      const key = eq[0].bossSetKey;
+      if (!eq.every(it => it.bossSetKey === key)) return null;
+      const entry = Object.values(BOSS_ARMOR_SETS).find(s => s.key === key);
+      return entry || null;
     }
 
     function computeStats() {
@@ -1721,29 +1688,6 @@
         streakBoostPct: state.streak > 0 ? 10 : 0,
         setBonus
       };
-    }
-
-    function getTacticModifiers(tactic = state.battleTactic) {
-      if (tactic === 'aggressive') return { dmgMult: 1.18, resistAdd: -8, dodgeAdd: -4, labelDe: 'Aggressiv (+18% DMG)', labelEn: 'Aggressive (+18% DMG)' };
-      if (tactic === 'defensive') return { dmgMult: 0.86, resistAdd: 12, dodgeAdd: 5, labelDe: 'Defensiv (+12% RES)', labelEn: 'Defensive (+12% RES)' };
-      return { dmgMult: 1.0, resistAdd: 0, dodgeAdd: 0, labelDe: 'Ausgewogen', labelEn: 'Balanced' };
-    }
-
-    function setBattleTactic(mode) {
-      if (!['balanced', 'aggressive', 'defensive'].includes(mode)) return;
-      state.battleTactic = mode;
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-      refreshBattleTacticUI();
-    }
-
-    function refreshBattleTacticUI() {
-      const tMod = getTacticModifiers();
-      const badge = document.getElementById('mw-tactic-label');
-      if (badge) badge.textContent = tMod[state.lang === 'de' ? 'labelDe' : 'labelEn'];
-      ['balanced', 'aggressive', 'defensive'].forEach(m => {
-        const b = document.getElementById('tactic-btn-' + m);
-        if (b) b.className = `btn btn-sm ${state.battleTactic === m ? 'btn-gold' : 'btn-ghost'}`;
-      });
     }
 
     function rollChestRarityWithPity(chestDef) {
@@ -1831,7 +1775,6 @@
       return item;
     }
 
-    /* Zufälliges Teil aus dem 4er-Boss-Set (Helm, Brustplatte, Hose, Schuhe) */
     function buildBossSetPieceDrop(floor) {
       const setDef = BOSS_ARMOR_SETS[floor];
       if (!setDef) return null;
@@ -1874,6 +1817,112 @@
       save();
     }
 
+    /* BETA 1.2: LOADOUTS (3 AUSGISTUNGSSPEICHER) */
+    function openLoadoutsModal() {
+      const rows = state.loadouts.map((ld, idx) => {
+        const eqCount = ld.equip ? Object.values(ld.equip).filter(Boolean).length : 0;
+        return `
+          <div class="habit-card">
+            <div class="habit-top-row">
+              <div>
+                <div class="habit-title">🛡️ ${ld.name}</div>
+                <div style="font-size:0.7rem; color:var(--muted);">${eqCount}/6 ${state.lang === 'de' ? 'Slots gespeichert' : 'slots saved'}</div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-sm" onclick="saveLoadout(${idx})">${state.lang === 'de' ? 'Speichern' : 'Save'}</button>
+                <button class="btn btn-green btn-sm" ${!ld.equip ? 'disabled' : ''} onclick="applyLoadout(${idx})">${state.lang === 'de' ? 'Laden' : 'Load'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      pushModal(`🛡️ ${t('loadoutsBtn')}`, rows);
+    }
+
+    function saveLoadout(idx) {
+      state.loadouts[idx].equip = { ...state.equipped };
+      save();
+      openLoadoutsModal();
+    }
+
+    function applyLoadout(idx) {
+      const ld = state.loadouts[idx];
+      if (!ld || !ld.equip) return;
+      const validEquip = { helm: null, chest: null, legs: null, boots: null, weapon: null, accessory: null };
+      Object.keys(validEquip).forEach(k => {
+        const uid = ld.equip[k];
+        if (uid && state.inventory.some(it => it.uid === uid)) validEquip[k] = uid;
+      });
+      state.equipped = validEquip;
+      save();
+      popModal();
+    }
+
+    /* BETA 1.2: WOCHENVERTRAG */
+    function openWeeklyContractModal() {
+      const wc = state.weeklyContract;
+      const hGoal = 10, fGoal = 5;
+      const done = wc.habitsDone >= hGoal && wc.floorsCleared >= fGoal;
+      const html = `
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          ${state.lang === 'de' ? 'Wochenvertrag (setzt sich jeden Montag zurück):' : 'Weekly Contract (resets every Monday):'}
+        </div>
+        <div class="habit-card">
+          <div class="habit-title">📋 Gewohnheiten: ${Math.min(hGoal, wc.habitsDone)} / ${hGoal}</div>
+          <div class="habit-title" style="margin-top:6px;">⚔️ Dungeons/Blitz: ${Math.min(fGoal, wc.floorsCleared)} / ${fGoal}</div>
+          <div style="margin-top:8px; color:var(--gold); font-weight:800; font-size:0.78rem;">
+            ${state.lang === 'de' ? 'Belohnung: +500 🪙 & 1 Episches Item' : 'Reward: +500 🪙 & 1 Epic Item'}
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%;" ${(!done || wc.claimed) ? 'disabled' : ''} onclick="claimWeeklyContract()">
+          ${wc.claimed ? (state.lang === 'de' ? '✓ Bereits abgeholt' : '✓ Claimed') : (state.lang === 'de' ? '🎁 Vertrag einlösen' : '🎁 Claim Contract')}
+        </button>
+      `;
+      pushModal(`📜 ${t('contractsBtn')}`, html);
+    }
+
+    function claimWeeklyContract() {
+      const wc = state.weeklyContract;
+      if (wc.claimed || wc.habitsDone < 10 || wc.floorsCleared < 5) return;
+      wc.claimed = true;
+      state.coins += 500;
+      const item = generateItem(3);
+      state.inventory.push(item);
+      save();
+      popModal();
+      showItemsRewardModal('📜 Wochenvertrag erfüllt!', [item]);
+    }
+
+    /* BETA 1.2: ACHIEVEMENTS */
+    function openAchievementsModal() {
+      const rows = ACHIEVEMENTS.map(a => {
+        const unlocked = a.check(state);
+        const claimed = state.claimedAchievements.includes(a.id);
+        return `
+          <div class="habit-card">
+            <div class="habit-top-row">
+              <div>
+                <div class="habit-title" style="color:${unlocked ? '#fde047' : 'var(--text)'};">${unlocked ? '🏅' : '🔒'} ${a[state.lang]}</div>
+                <div style="font-size:0.7rem; color:var(--muted);">${state.lang === 'de' ? a.descDe : a.descEn} • +${a.rewardCoins} 🪙</div>
+              </div>
+              <button class="btn btn-gold btn-sm" ${(!unlocked || claimed) ? 'disabled' : ''} onclick="claimAchievement('${a.id}', ${a.rewardCoins})">
+                ${claimed ? '✓' : (unlocked ? 'Claim' : 'Locked')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      pushModal('🏅 Achievements', rows);
+    }
+
+    function claimAchievement(id, coins) {
+      if (state.claimedAchievements.includes(id)) return;
+      state.claimedAchievements.push(id);
+      state.coins += coins;
+      save();
+      openAchievementsModal();
+    }
+
     /* KATALOG */
     function openCatalogModal(filter = 'all') {
       const isFusionTab = filter === 'fusions';
@@ -1884,14 +1933,6 @@
         { k: 'accessory', label: t('slotAcc') },
         { k: 'fusions', label: state.lang === 'de' ? 'Fusionen' : 'Fusions' }
       ];
-
-      const totalArts = ITEM_TEMPLATES.reduce((acc, it) => acc.add(it.art), new Set()).size;
-      const summaryBar = `
-        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between;">
-          <span>${state.lang === 'de' ? 'Entdeckte Formen' : 'Discovered Arts'}: <b style="color:var(--cyan);">${state.discoveredArts.length}/${totalArts}</b></span>
-          <span>${state.lang === 'de' ? 'Fusionen' : 'Fusions'}: <b style="color:var(--gold);">${state.discoveredFusions.length}/${FUSION_RECIPES.length}</b></span>
-        </div>
-      `;
 
       const tabBar = `
         <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px;">
@@ -1948,7 +1989,7 @@
         canvasesToDraw.forEach(c => drawItemPixelArt(c.id, c, c.silhouette));
       };
 
-      const body = summaryBar + tabBar + listHTML;
+      const body = tabBar + listHTML;
       if (modalStack.length > 0 && document.getElementById('modal-title').textContent === t('catalogBtn')) {
         replaceTopModal(t('catalogBtn'), body, drawCatalogCanvases);
       } else {
@@ -1956,9 +1997,7 @@
       }
     }
 
-    /* ==========================================================================
-       SCHMIEDE-UMBAU (AMBOSS, SCHMIED MIT SPRECHBLASE, SCHNELLAUSWAHL & HISTORIE)
-       ========================================================================== */
+    /* SCHMIEDE */
     function findValidFusionRecipe(w1, w2) {
       if (!w1 || !w2 || w1.uid === w2.uid) return null;
       return FUSION_RECIPES.find(r =>
@@ -2038,21 +2077,9 @@
           `</div>`;
       }
 
-      const filteredRecipes = FUSION_RECIPES.filter(r => {
-        if (activeForgeRecipeFilter === 'unlocked') return state.discoveredFusions.includes(r.id);
-        if (activeForgeRecipeFilter === 'bonus') return Boolean(r.enemyDodgeReducePct || r.rangedDefBonus);
-        return true;
-      });
-
-      const recipesHint = filteredRecipes.map(r =>
+      const recipesHint = FUSION_RECIPES.map(r =>
         `<div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">• <b>${r.aArt}</b> + <b>${r.bArt}</b> → <span style="color:var(--gold);">${r[state.lang]}</span></div>`
       ).join('');
-
-      const historyHTML = (state.fusionHistory || []).length === 0
-        ? `<div style="color:var(--muted);">Noch keine Fusionen geschmiedet.</div>`
-        : state.fusionHistory.slice(0, 8).map(entry =>
-            `<div style="padding:3px 0; border-bottom:1px dashed rgba(148,163,184,0.18);">• <b>${entry.name}</b> <span style="color:#4ade80;">(⚔️${entry.str})</span> <span style="color:var(--muted);">${entry.time}</span></div>`
-          ).join('');
 
       const u1 = preselectU1 || (possible[0] ? possible[0].w1.uid : (items[0] ? items[0].uid : ''));
       const u2 = preselectU2 || (possible[0] ? possible[0].w2.uid : (items[1] ? items[1].uid : ''));
@@ -2091,20 +2118,8 @@
         </button>
 
         <div style="background:#070c18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-            <span style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Rezepte' : 'Recipes'} (${filteredRecipes.length})</span>
-            <div style="display:flex; gap:4px;">
-              <button class="btn btn-sm ${activeForgeRecipeFilter === 'all' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('all')">Alle</button>
-              <button class="btn btn-sm ${activeForgeRecipeFilter === 'unlocked' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('unlocked')">Offen</button>
-              <button class="btn btn-sm ${activeForgeRecipeFilter === 'bonus' ? '' : 'btn-ghost'}" onclick="setForgeRecipeFilter('bonus')">Effekte</button>
-            </div>
-          </div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--cyan);">✨ ${state.lang === 'de' ? 'Alle Rezepte' : 'All Recipes'} (${FUSION_RECIPES.length})</div>
           ${recipesHint}
-        </div>
-
-        <div class="forge-history-box">
-          <div style="font-weight:800; color:var(--gold); margin-bottom:4px;">📜 Fusions-Historie (${(state.fusionHistory || []).length})</div>
-          ${historyHTML}
         </div>
       `;
 
@@ -2118,13 +2133,6 @@
       } else {
         pushModal(t('forgeBtn'), html, afterRender);
       }
-    }
-
-    function setForgeRecipeFilter(mode) {
-      activeForgeRecipeFilter = mode;
-      const u1 = document.getElementById('forge-w1')?.value || null;
-      const u2 = document.getElementById('forge-w2')?.value || null;
-      openForgeModal(u1, u2);
     }
 
     function quickSelectForgePair(u1, u2) {
@@ -2242,12 +2250,6 @@
 
       markDiscovered(fusedItem);
       state.inventory.push(fusedItem);
-      state.fusionHistory.unshift({
-        name: fusedItem.de,
-        str: finalStr,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      state.fusionHistory = state.fusionHistory.slice(0, 25);
       save();
       popModal();
       showItemsRewardModal(state.lang === 'de' ? '🔨 Verschmelzung geglückt!' : '🔨 Fusion Complete!', [fusedItem]);
@@ -2320,8 +2322,17 @@
     }
 
     /* ==========================================================================
-       7. QUESTS (7-TAGE WOCHENTABELLE, FARBWECHSEL & STREAK NUR BEI ALLEN AUFGABEN)
+       7. QUESTS (7-TAGE WOCHENTABELLE, FILTER, FARBWECHSEL & STREAK)
        ========================================================================== */
+    function setHabitFilter(flt) {
+      activeHabitFilter = flt;
+      ['all', 'ready', 'cd'].forEach(k => {
+        const el = document.getElementById('flt-' + k);
+        if (el) el.className = 'btn btn-sm ' + (k === flt ? '' : 'btn-ghost');
+      });
+      renderQuests();
+    }
+
     function formatRemainingHM(msLeft) {
       const mins = Math.max(1, Math.ceil(msLeft / 60000));
       const h = Math.floor(mins / 60);
@@ -2342,14 +2353,6 @@
         state.streak += 1;
         state.streakAwardedTodayKey = todayKey;
       }
-    }
-
-    function setHabitFilter(cat) {
-      activeHabitFilter = cat;
-      document.querySelectorAll('#habit-filter-bar .btn').forEach(b => {
-        b.className = `btn btn-sm ${b.dataset.cat === cat ? '' : 'btn-ghost'}`;
-      });
-      renderQuests();
     }
 
     function renderQuests() {
@@ -2380,13 +2383,14 @@
       const dayNames = WEEKDAY_LABELS[state.lang] || WEEKDAY_LABELS.de;
       const todayIdx = getTodayWeekdayIndex();
 
-      const visibleHabits = activeHabitFilter === 'all'
-        ? state.habits
-        : state.habits.filter(h => (h.category || 'alltag') === activeHabitFilter);
+      const visibleHabits = state.habits.filter(h => {
+        const onCd = ((h.cooldownUntil || 0) - now) > 0;
+        if (activeHabitFilter === 'ready') return !onCd;
+        if (activeHabitFilter === 'cd') return onCd;
+        return true;
+      });
 
-      document.getElementById('habit-list').innerHTML = visibleHabits.length === 0
-        ? `<div style="text-align:center; color:var(--muted); padding:12px; font-size:0.78rem;">Keine Aufgaben in dieser Kategorie.</div>`
-        : visibleHabits.map(h => {
+      document.getElementById('habit-list').innerHTML = visibleHabits.map(h => {
         const cdLeft = (h.cooldownUntil || 0) - now;
         const onCd = cdLeft > 0;
         const pal = WEEK_PALETTE[(h.completedWeeks || 0) % WEEK_PALETTE.length];
@@ -2411,7 +2415,7 @@
               <div class="habit-left ${onCd ? '' : 'clickable'}" ${onCd ? '' : `onclick="completeHabitWithCooldown(${h.id})"`}>
                 <span class="habit-emoji">${h.emoji}</span>
                 <div>
-                  <div class="habit-title">${h.title}<span class="cat-tag">${(h.category || 'alltag').toUpperCase()}</span></div>
+                  <div class="habit-title">${h.title}</div>
                   <div class="habit-reward">+${h.coins} 🪙 & +${Math.max(15, Math.round(h.coins * 0.75))} XP • W${(h.completedWeeks || 0) + 1} (${pal.name})</div>
                 </div>
               </div>
@@ -2426,7 +2430,7 @@
             <div class="week-grid-table">${weekCells}</div>
           </div>
         `;
-      }).join('');
+      }).join('') || `<div style="text-align:center; color:var(--muted); padding:10px; font-size:0.78rem;">${state.lang === 'de' ? 'Keine Aufgaben in diesem Filter.' : 'No habits in this filter.'}</div>`;
 
       const rqArea = document.getElementById('random-quest-area');
       if (!state.randomQuest) {
@@ -2467,6 +2471,8 @@
 
       state.coins += h.coins;
       grantXP(Math.max(15, Math.round(h.coins * 0.75)));
+      state.statsMeta.habitsDoneTotal = (state.statsMeta.habitsDoneTotal || 0) + 1;
+      state.weeklyContract.habitsDone = (state.weeklyContract.habitsDone || 0) + 1;
 
       evaluateFullHabitsStreak(now);
       save();
@@ -2474,18 +2480,11 @@
 
     function openHabitModal(editId = null) {
       const h = editId ? state.habits.find(x => x.id === editId) : null;
-      const curCat = h ? (h.category || 'alltag') : 'alltag';
       pushModal(h ? (state.lang === 'de' ? 'Aufgabe bearbeiten' : 'Edit Habit') : (state.lang === 'de' ? 'Neue Aufgabe' : 'New Habit'), `
         <label>Emoji</label>
         <input id="h-emoji" value="${h ? h.emoji : '⚡'}" maxlength="4" />
         <label>${state.lang === 'de' ? 'Name' : 'Title'}</label>
         <input id="h-title" value="${h ? h.title : ''}" />
-        <label>${state.lang === 'de' ? 'Kategorie' : 'Category'}</label>
-        <select id="h-cat">
-          <option value="alltag" ${curCat === 'alltag' ? 'selected' : ''}>Alltag</option>
-          <option value="fokus" ${curCat === 'fokus' ? 'selected' : ''}>Fokus</option>
-          <option value="fitness" ${curCat === 'fitness' ? 'selected' : ''}>Fitness</option>
-        </select>
         <label>Coins</label>
         <input id="h-coins" type="number" min="5" max="500" value="${h ? h.coins : 30}" />
         <button class="btn" style="width:100%;" onclick="saveHabit(${editId || 'null'})">💾 ${state.lang === 'de' ? 'Speichern' : 'Save'}</button>
@@ -2495,14 +2494,13 @@
     function saveHabit(editId) {
       const emoji = document.getElementById('h-emoji').value.trim() || '⭐';
       const title = document.getElementById('h-title').value.trim();
-      const category = document.getElementById('h-cat')?.value || 'alltag';
       const coins = Math.max(5, Math.min(1000, Number(document.getElementById('h-coins').value) || 25));
       if (!title) return;
       if (editId) {
         const h = state.habits.find(x => x.id === editId);
-        if (h) { h.emoji = emoji; h.title = title; h.category = category; h.coins = coins; }
+        if (h) { h.emoji = emoji; h.title = title; h.coins = coins; }
       } else {
-        state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, category, coins, cooldownUntil: 0 }));
+        state.habits.push(normalizeHabit({ id: Date.now(), emoji, title, coins, cooldownUntil: 0 }));
       }
       popModal();
       save();
@@ -2556,7 +2554,7 @@
       });
     }
 
-    /* TRUHEN-INVENTAR (+ ÖFFNE ALLE / OPEN ALL) */
+    /* TRUHEN-INVENTAR (+ ÖFFNE ALLE) */
     function openChestInventoryModal() {
       const list = state.chestInventory || [];
       const topBar = list.length > 0
@@ -3132,13 +3130,8 @@
     }
 
     /* ==========================================================================
-       8. AUSSEHEN, TELEMETRIE & EINSTELLUNGEN
+       8. AUSSEHEN, SAVE-BACKUP & EINSTELLUNGEN
        ========================================================================== */
-    function toggleHeroAuraMode() {
-      state.appearance.aura = !state.appearance.aura;
-      save();
-    }
-
     function openAppearanceModal() {
       const hairs = [
         { label: 'Braun', hex: '#92400e' },
@@ -3173,10 +3166,6 @@
         <select id="app-trim">
           ${trims.map(tr => `<option value="${tr.hex}" ${state.appearance.trim === tr.hex ? 'selected' : ''}>${tr.label}</option>`).join('')}
         </select>
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:12px;">
-          <input type="checkbox" id="app-aura" ${state.appearance.aura ? 'checked' : ''} style="width:auto; margin:0;" />
-          <span>✨ ${state.lang === 'de' ? 'System-Aura um Avatar aktivieren' : 'Enable System Aura around avatar'}</span>
-        </label>
         <button class="btn" style="width:100%;" onclick="saveAppearance()">💾 ${state.lang === 'de' ? 'Speichern' : 'Save'}</button>
       `);
     }
@@ -3185,45 +3174,32 @@
       state.appearance.hair = document.getElementById('app-hair').value;
       state.appearance.outfit = document.getElementById('app-outfit').value;
       state.appearance.trim = document.getElementById('app-trim').value;
-      state.appearance.aura = Boolean(document.getElementById('app-aura')?.checked);
       save();
       popModal();
     }
 
     function openSettingsModal() {
-      const backupRaw = localStorage.getItem(BACKUP_KEY);
-      let backupInfo = 'Kein Snapshot';
-      if (backupRaw) {
-        try {
-          const parsed = JSON.parse(backupRaw);
-          backupInfo = new Date(parsed.savedAt).toLocaleString();
-        } catch (_) {}
-      }
-
+      const m = state.statsMeta || {};
       pushModal(t('settingsTitle'), `
+        <div class="mini-kpi-grid">
+          <div class="mini-kpi"><div class="mini-kpi-val">${m.habitsDoneTotal || 0}</div><div class="mini-kpi-lbl">Quests</div></div>
+          <div class="mini-kpi"><div class="mini-kpi-val">${m.battlesWon || 0}</div><div class="mini-kpi-lbl">Siege</div></div>
+          <div class="mini-kpi"><div class="mini-kpi-val">${m.blitzCount || 0}</div><div class="mini-kpi-lbl">Blitz</div></div>
+        </div>
         <label>${t('langLabel')}</label>
         <select id="cfg-lang" onchange="changeLang(this.value)">
           <option value="de" ${state.lang === 'de' ? 'selected' : ''}>Deutsch (Standard)</option>
           <option value="en" ${state.lang === 'en' ? 'selected' : ''}>English</option>
         </select>
-
-        <div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:11px; margin-bottom:10px; font-size:0.75rem;">
-          <div style="font-weight:800; color:var(--cyan); margin-bottom:6px;">📊 System-Telemetrie & Backup</div>
-          <div>Items: <b>${state.inventory.length}</b> • Truhen: <b>${(state.chestInventory || []).length}</b> • Max Ebene: <b>${state.maxDungeon}/120</b></div>
-          <div style="color:var(--muted); margin-top:3px;">Snapshot: <span id="backup-info-txt">${backupInfo}</span></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
-            <button class="btn btn-sm btn-ghost" onclick="saveSnapshotNow()">💾 Snapshot</button>
-            <button class="btn btn-sm btn-ghost" onclick="restoreSnapshotNow()">♻️ Wiederherstellen</button>
-            <button class="btn btn-sm" onclick="exportSaveJSON()">📤 Export JSON</button>
-            <button class="btn btn-sm btn-purple" onclick="openImportSaveBox()">📥 Import JSON</button>
-          </div>
-          <div id="io-box-wrap" style="display:none; margin-top:8px;">
-            <textarea id="io-json-area" rows="4" placeholder="JSON-Spielstand hier einfügen..."></textarea>
-            <button class="btn btn-green btn-sm" style="width:100%;" onclick="applyImportedJSON()">✅ JSON laden</button>
+        <div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="font-weight:800; color:var(--cyan); margin-bottom:6px;">💾 Save-Backup (JSON)</div>
+          <textarea id="save-json-box" rows="3" placeholder="JSON Export / Import..."></textarea>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" style="flex:1;" onclick="exportSaveJSON()">Export</button>
+            <button class="btn btn-green btn-sm" style="flex:1;" onclick="importSaveJSON()">Import</button>
           </div>
         </div>
-
-        <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px; margin-top:10px;">
+        <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.4); border-radius:12px; padding:12px;">
           <div style="font-weight:800; color:#fca5a5; margin-bottom:4px;">${t('resetTitle')}</div>
           <div style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">${t('resetDesc')}</div>
           <button class="btn btn-red" style="width:100%;" onclick="resetProgressKeepHabits()">${t('resetBtn')}</button>
@@ -3231,57 +3207,21 @@
       `);
     }
 
-    function saveSnapshotNow() {
-      const ts = createBackupSnapshot();
-      const el = document.getElementById('backup-info-txt');
-      if (el) el.textContent = new Date(ts).toLocaleString();
-    }
-
-    function restoreSnapshotNow() {
-      const raw = localStorage.getItem(BACKUP_KEY);
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.state) {
-          state = { ...defaultState(), ...parsed.state };
-          save();
-          popModal();
-        }
-      } catch (_) {}
-    }
-
     function exportSaveJSON() {
-      const wrap = document.getElementById('io-box-wrap');
-      const area = document.getElementById('io-json-area');
-      if (wrap && area) {
-        wrap.style.display = 'block';
-        area.value = JSON.stringify(state);
-        area.select();
-      }
+      const box = document.getElementById('save-json-box');
+      if (box) box.value = JSON.stringify(state);
     }
 
-    function openImportSaveBox() {
-      const wrap = document.getElementById('io-box-wrap');
-      const area = document.getElementById('io-json-area');
-      if (wrap && area) {
-        wrap.style.display = 'block';
-        area.value = '';
-        area.focus();
-      }
-    }
-
-    function applyImportedJSON() {
-      const area = document.getElementById('io-json-area');
-      if (!area) return;
+    function importSaveJSON() {
+      const box = document.getElementById('save-json-box');
+      if (!box || !box.value.trim()) return;
       try {
-        const parsed = JSON.parse(area.value);
-        if (parsed && typeof parsed.coins === 'number' && Array.isArray(parsed.habits)) {
-          createBackupSnapshot();
-          state = { ...defaultState(), ...parsed };
-          state.habits = state.habits.map(normalizeHabit);
-          save();
-          popModal();
-        }
+        const parsed = JSON.parse(box.value.trim());
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.habits)) return;
+        state = { ...defaultState(), ...parsed };
+        state.habits = state.habits.map(normalizeHabit);
+        save();
+        popModal();
       } catch (_) {}
     }
 
@@ -3291,7 +3231,6 @@
     }
 
     function resetProgressKeepHabits() {
-      createBackupSnapshot();
       const savedHabits = state.habits.map(h => normalizeHabit({ ...h, cooldownUntil: 0 }));
       const keptLang = state.lang;
       const keptApp = { ...state.appearance };
@@ -3305,7 +3244,7 @@
     }
 
     /* ==========================================================================
-       9. BESTIARIUM (12 SEITEN / BIOME), BALANCING & KAMPF
+       9. BESTIARIUM (12 SEITEN / BIOME), BLITZ, BALANCING & KAMPF
        ========================================================================== */
     const MAX_FLOOR = 120;
     let bestiaryPageIdx = 0;
@@ -3385,7 +3324,6 @@
       return DUNGEON_WORLDS.find(w => floor >= w.min && floor <= w.max) || DUNGEON_WORLDS[0];
     }
 
-    /* ABGEFLACHTE GEGNER-SKALIERUNG AB EBENE 31+ (BALANCING-UPDATE) */
     function getEncounterList(floor) {
       const world = getWorldForFloor(floor);
       const unit = ((floor - 1) % 10) + 1;
@@ -3433,6 +3371,24 @@
         }
       }
       return { world, unit, isBoss: unit === 10, enemies };
+    }
+
+    function blitzClearedFloor() {
+      const floor = state.selectedDungeon;
+      if (floor >= state.maxDungeon || battleState.busy) return;
+      const enc = getEncounterList(floor);
+      let totalCoins = 0, totalXp = 0;
+      enc.enemies.forEach(e => { totalCoins += e.coinDrop; totalXp += e.xpDrop; });
+      const blitzCoins = Math.round(totalCoins * 0.65);
+      const blitzXp = Math.round(totalXp * 0.65);
+
+      state.coins += blitzCoins;
+      grantXP(blitzXp);
+      state.statsMeta.blitzCount = (state.statsMeta.blitzCount || 0) + 1;
+      state.statsMeta.battlesWon = (state.statsMeta.battlesWon || 0) + 1;
+      state.weeklyContract.floorsCleared = (state.weeklyContract.floorsCleared || 0) + 1;
+      save();
+      pushModal('⚡ Blitz', `<div style="text-align:center; padding:10px;"><div style="font-weight:900; color:var(--gold); font-size:1rem;">Ebene ${floor} geblitzt!</div><div style="margin-top:8px; color:var(--cyan); font-weight:800;">+${blitzCoins} 🪙 • +${blitzXp} XP</div><button class="btn" style="width:100%; margin-top:12px;" onclick="popModal()">OK</button></div>`);
     }
 
     function renderDungeonPath() {
@@ -3484,6 +3440,9 @@
         `${state.lang === 'de' ? 'Gegner' : 'Enemies'}: ${enc.enemies.length}`;
       document.getElementById('sel-floor-info').textContent =
         `${firstE.name} • ❤️ ${firstE.maxHp} • ⚔️ ${firstE.atk} • Schwäche: ${enc.world.weakName[state.lang]} (+${enc.world.weakBonusPct}%)${enc.isBoss && bossSet ? ` • 👑 ${bossSet[state.lang]} (4/4 Set) + Truhe` : ''}`;
+
+      const blitzBtn = document.getElementById('btn-blitz-floor');
+      if (blitzBtn) blitzBtn.disabled = state.selectedDungeon >= state.maxDungeon;
 
       const postBox = document.getElementById('post-battle-choice');
       if (state.lastBattleOutcome && state.lastBattleOutcome.floor === state.selectedDungeon) {
@@ -3595,13 +3554,6 @@
             <span style="color:var(--cyan); font-weight:700;">⚔️ ${stats.str} | 🛡️ ${stats.resistPct}% | 💨 ${stats.dodgePct}%</span>
           </div>
 
-          <div class="tactic-bar">
-            <button class="btn btn-sm" id="tactic-btn-balanced" onclick="setBattleTactic('balanced')">⚖️ Balanced</button>
-            <button class="btn btn-sm" id="tactic-btn-aggressive" onclick="setBattleTactic('aggressive')">🔥 Aggro</button>
-            <button class="btn btn-sm" id="tactic-btn-defensive" onclick="setBattleTactic('defensive')">🛡️ Guard</button>
-          </div>
-          <div id="mw-tactic-label" style="font-size:0.68rem; color:var(--gold); text-align:center; margin-top:4px; font-weight:700;"></div>
-
           <div class="fighters-stage">
             <div class="fighter-unit" id="unit-enemy">
               <div class="sprite-frame" id="frame-enemy">
@@ -3641,7 +3593,6 @@
       battleState.busy = false;
       pushModal(`${state.lang === 'de' ? 'Ebene' : 'Floor'} ${battleState.floor} • ${battleState.world[state.lang]}`, modalHTML, () => {
         drawHeroPixelArt('mw-player-cv');
-        refreshBattleTacticUI();
         updatePlayerHPVisuals();
         mwSetupWave(0);
       });
@@ -3818,11 +3769,9 @@
 
       try {
         const stats = computeStats();
-        const tMod = getTacticModifiers();
         const enemy = battleState.enemies[battleState.waveIdx];
         const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
 
-        // Assassins Dagger reduziert Gegner-Ausweichchance um 4%
         const dodgePenalty = (eqWeapon && (eqWeapon.enemyDodgeReducePct || eqWeapon.art === 'assassinsdagger')) ? 0.04 : 0;
         const enemyDodgeChance = Math.max(0, Math.min(0.12, 0.03 + battleState.floor * 0.0006) - dodgePenalty);
 
@@ -3833,7 +3782,7 @@
           const variance = 0.9 + Math.random() * 0.2;
           const isWeaknessHit = eqWeapon && battleState.world && eqWeapon.art === battleState.world.weakArt;
           const weaknessMult = isWeaknessHit ? (1 + battleState.world.weakBonusPct / 100) : 1.0;
-          const playerDmg = Math.max(1, Math.round(stats.str * variance * weaknessMult * tMod.dmgMult));
+          const playerDmg = Math.max(1, Math.round(stats.str * variance * weaknessMult));
           enemy.hp = Math.max(0, enemy.hp - playerDmg);
           updateEnemyHPVisuals(enemy);
 
@@ -3851,14 +3800,12 @@
 
         await waitMs(350);
 
-        const effDodgePct = Math.min(35, Math.max(0, stats.dodgePct + tMod.dodgeAdd));
-        if (Math.random() < effDodgePct / 100) {
+        if (Math.random() < stats.dodgePct / 100) {
           await runDodgeAnimation('player');
           mwAppendLog(`💨 ${state.lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`);
           await waitMs(250);
         } else {
-          const effResistPct = Math.min(75, Math.max(0, stats.resistPct + tMod.resistAdd));
-          const resistMult = 1 - (effResistPct / 100);
+          const resistMult = 1 - (stats.resistPct / 100);
           const eVar = 0.9 + Math.random() * 0.2;
           const enemyDmg = Math.max(1, Math.round(enemy.atk * eVar * resistMult));
           battleState.playerHp = Math.max(0, battleState.playerHp - enemyDmg);
@@ -3900,6 +3847,8 @@
         if (finishedFloor === state.maxDungeon && state.maxDungeon < MAX_FLOOR) {
           state.maxDungeon++;
         }
+        state.statsMeta.battlesWon = (state.statsMeta.battlesWon || 0) + 1;
+        state.weeklyContract.floorsCleared = (state.weeklyContract.floorsCleared || 0) + 1;
 
         if (finishedFloor % 10 === 0) {
           const bossChest = finishedFloor >= 100 ? SHOP_CHESTS[4] : (finishedFloor >= 50 ? SHOP_CHESTS[3] : (finishedFloor >= 20 ? SHOP_CHESTS[2] : SHOP_CHESTS[1]));
@@ -3997,7 +3946,7 @@
     }
 
     /* ==========================================================================
-       10. DETAILREICHE PIXEL-ART (Akkurate Waffe, Zweite Hand & Rüstung)
+       10. DETAILREICHE PIXEL-ART
        ========================================================================== */
     function drawHeroPixelArt(canvasId) {
       const c = document.getElementById(canvasId);
@@ -4018,11 +3967,10 @@
       const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
       const eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
 
-      // Boden-Schatten & Schulter-Aura
       p(5, 29, 14, 2, '#020617aa');
-      if (state.streak > 0 || state.appearance.aura) {
-        p(6, 11, 1, 8, state.appearance.aura ? '#38bdf888' : '#fbbf2466');
-        p(17, 11, 1, 8, state.appearance.aura ? '#38bdf888' : '#fbbf2466');
+      if (state.streak > 0) {
+        p(6, 11, 1, 8, '#fbbf2466');
+        p(17, 11, 1, 8, '#fbbf2466');
       }
 
       if (eqHelm) {
@@ -4071,7 +4019,6 @@
       p(6, 27, 5, 3, bootsCol);
       p(13, 27, 5, 3, bootsCol);
 
-      /* AKKURATE WAFFE IN DER HAND */
       if (eqWeapon) {
         const wCol = getRarityMeta(eqWeapon.rarity).hex;
         const art = eqWeapon.art;
@@ -4119,7 +4066,6 @@
         }
       }
 
-      /* AKKURATE ZWEITE HAND (KLEIN & DESIGNTREU) */
       if (eqAcc) {
         const aCol = getRarityMeta(eqAcc.rarity).hex;
         if (eqAcc.art === 'shield') {
@@ -4268,67 +4214,55 @@
         case 'chainhammer':
           p(7, 2, 2, 2, armorCol); p(7, 4, 2, 2, '#94a3b8'); p(4, 6, 8, 4, mainCol); p(7, 10, 2, 4, woodCol); break;
         case 'spearbow':
-          p(4, 3, 2, 10, mainCol); p(9, 2, 2, 12, woodCol); p(8, 2, 4, 3, mainCol); break;
+          p(4, 3, 2, 10, woodCol); p(7, 2, 2, 12, mainCol); p(6, 2, 4, 3, accentCol); break;
         case 'twinaxe':
           p(7, 2, 2, 12, woodCol); p(3, 4, 4, 5, mainCol); p(9, 4, 4, 5, mainCol); break;
         case 'sword':
-          p(7, 2, 2, 8, mainCol); p(4, 10, 8, 1, accentCol); p(7, 11, 2, 3, woodCol); break;
         case 'gsword':
-          p(6, 2, 4, 8, mainCol); p(3, 10, 10, 2, accentCol); p(7, 12, 2, 3, woodCol); break;
-        case 'hammer':
-          p(4, 3, 8, 4, mainCol); p(7, 7, 2, 7, woodCol); break;
-        case 'morningstar':
-          p(7, 8, 2, 6, woodCol); p(5, 3, 6, 5, mainCol); p(4, 5, 8, 1, accentCol); break;
-        case 'bow':
-          p(4, 3, 2, 10, woodCol); p(6, 2, 3, 2, woodCol); p(6, 12, 3, 2, woodCol); p(9, 3, 1, 10, armorCol); break;
-        case 'crossbow':
-          p(3, 4, 10, 2, woodCol); p(7, 3, 2, 11, armorCol); break;
         case 'spear':
-          p(7, 6, 2, 8, woodCol); p(6, 2, 4, 4, mainCol); break;
+          p(7, 2, 2, 8, mainCol); p(4, 10, 8, 2, accentCol); p(7, 12, 2, 3, woodCol); break;
+        case 'hammer':
+        case 'morningstar':
         case 'axe':
-          p(8, 2, 2, 12, woodCol); p(4, 3, 4, 6, mainCol); break;
-        case 'helm':
+          p(7, 5, 2, 9, woodCol); p(4, 2, 8, 4, mainCol); break;
+        case 'bow':
+        case 'crossbow':
+          p(5, 3, 2, 2, mainCol); p(4, 5, 2, 6, mainCol); p(5, 11, 2, 2, mainCol); p(7, 4, 1, 8, armorCol); p(8, 7, 4, 2, woodCol); break;
         case 'bonehelm':
+          p(4, 3, 8, 3, '#f8fafc'); p(3, 6, 10, 5, '#e2e8f0'); p(5, 8, 2, 2, '#09070d'); p(9, 8, 2, 2, '#09070d'); p(6, 11, 4, 2, mainCol); break;
         case 'hood':
-          p(4, 4, 8, 6, armorCol); p(5, 7, 6, 2, '#09070d'); p(7, 2, 2, 2, accentCol); break;
+        case 'helm':
+          p(4, 4, 8, 2, armorCol); p(3, 6, 10, 5, armorCol); p(5, 8, 6, 2, mainCol); p(3, 11, 2, 2, armorCol); p(11, 11, 2, 2, armorCol); break;
         case 'armor':
-          p(3, 4, 10, 9, armorCol); p(5, 5, 2, 6, mainCol); p(9, 5, 2, 6, mainCol); break;
+          p(3, 4, 10, 2, armorCol); p(2, 6, 12, 2, armorCol); p(4, 8, 8, 5, armorCol); p(7, 6, 2, 7, mainCol); break;
         case 'pants':
-          p(4, 3, 8, 3, armorCol); p(4, 6, 3, 7, armorCol); p(9, 6, 3, 7, armorCol); break;
+          p(4, 3, 8, 3, armorCol); p(4, 6, 3, 7, armorCol); p(9, 6, 3, 7, armorCol); p(6, 4, 4, 1, mainCol); break;
         case 'boots':
-          p(3, 9, 4, 4, armorCol); p(9, 9, 4, 4, armorCol); p(4, 4, 2, 5, armorCol); p(10, 4, 2, 5, armorCol); break;
-        case 'ring':
-          p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, '#070c18'); break;
+          p(4, 3, 3, 6, armorCol); p(4, 9, 5, 3, mainCol); p(9, 3, 3, 6, armorCol); p(9, 9, 5, 3, mainCol); break;
         case 'shield':
-          p(4, 3, 8, 9, armorCol); p(7, 5, 2, 5, mainCol); break;
+          p(4, 3, 8, 2, accentCol); p(3, 5, 10, 6, mainCol); p(5, 11, 6, 2, armorCol); p(7, 13, 2, 2, accentCol); break;
+        case 'ring':
+          p(4, 4, 8, 8, accentCol); p(6, 6, 4, 4, '#070c18'); p(7, 3, 2, 2, mainCol); break;
         case 'potion':
-          p(6, 3, 4, 2, armorCol); p(4, 6, 8, 7, mainCol); break;
+          p(6, 2, 4, 2, armorCol); p(5, 4, 6, 3, armorCol); p(4, 7, 8, 6, mainCol); break;
         case 'lantern':
-          p(5, 4, 6, 8, armorCol); p(6, 5, 4, 6, mainCol); break;
+          p(6, 2, 4, 2, armorCol); p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, silhouetteMode ? '#64748b' : '#fef08a'); break;
         default:
-          p(4, 4, 8, 8, mainCol); p(6, 6, 4, 4, accentCol);
+          p(4, 3, 8, 10, mainCol); p(6, 5, 4, 6, accentCol); break;
       }
     }
 
     /* ==========================================================================
-       11. RENDERING & INITIALISIERUNG
+       11. RENDER-KOORDINATOR
        ========================================================================== */
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab).classList.add('active');
-      if (tab === 'dungeons') renderDungeonPath();
-      if (tab === 'habits') renderQuests();
-      if (tab === 'char') renderCharacter();
-    }
-
-    function applyStaticLabels() {
+    function applyI18nLabels() {
       document.getElementById('hdr-sub').textContent = t('sub');
       document.getElementById('nav-lbl-quests').textContent = t('quests');
       document.getElementById('nav-lbl-char').textContent = t('char');
       document.getElementById('nav-lbl-dungeons').textContent = t('dungeons');
       document.getElementById('lbl-shop-btn').textContent = t('shopBtn');
+      document.getElementById('lbl-contracts-btn').textContent = t('contractsBtn');
+      document.getElementById('lbl-loadouts-btn').textContent = t('loadoutsBtn');
       document.getElementById('lbl-daily-chest').textContent = t('dailyChest');
       document.getElementById('lbl-habits-title').textContent = t('habitsTitle');
       document.getElementById('lbl-new-habit').textContent = t('newHabit');
@@ -4352,30 +4286,28 @@
     }
 
     function renderCharacter() {
-      const stats = computeStats();
+      document.getElementById('coin-count').textContent = state.coins;
       document.getElementById('char-lvl').textContent = state.level;
       const need = xpNeeded(state.level);
-      document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL ? 'MAX LVL 120' : `${state.xp} / ${need} XP`;
+      document.getElementById('xp-text').textContent = state.level >= MAX_LEVEL ? 'MAX (120)' : `${state.xp} / ${need} XP`;
       document.getElementById('xp-bar').style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
 
       document.getElementById('char-streak-val').textContent = state.streak;
       document.getElementById('char-streak-boost').textContent =
         state.streak > 0 ? `+10% ${state.lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats';
 
-      document.getElementById('sub-hp').textContent = t('levelGrowth');
-      document.getElementById('sub-str').textContent = t('dmgStat');
+      const stats = computeStats();
       document.getElementById('stat-hp').textContent = stats.hp;
+      document.getElementById('sub-hp').textContent = t('levelGrowth');
       document.getElementById('stat-def').textContent = stats.def;
-      document.getElementById('stat-str').textContent = stats.str;
-      document.getElementById('stat-agi').textContent = stats.agi;
       document.getElementById('stat-res-label').textContent = `${stats.resistPct}${t('resistSuffix')}`;
+      document.getElementById('stat-str').textContent = stats.str;
+      document.getElementById('sub-str').textContent = t('dmgStat');
+      document.getElementById('stat-agi').textContent = stats.agi;
       document.getElementById('stat-dodge-label').textContent = `${stats.dodgePct}${t('dodgeSuffix')}`;
 
       document.getElementById('inv-count').textContent = state.inventory.length;
       document.getElementById('chest-inv-count').textContent = (state.chestInventory || []).length;
-
-      const auraBox = document.getElementById('hero-avatar-box');
-      if (auraBox) auraBox.classList.toggle('aura-mode', Boolean(state.appearance && state.appearance.aura));
 
       const setBox = document.getElementById('active-set-bonus-box');
       if (stats.setBonus) {
@@ -4385,29 +4317,25 @@
         setBox.style.display = 'none';
       }
 
-      const setSum = getEquippedSetSummary();
-      const progTxt = document.getElementById('set-progress-txt');
-      if (progTxt) {
-        progTxt.textContent = setSum.entry
-          ? `${setSum.entry[state.lang]} (${setSum.count}/4)`
-          : '0/4';
-      }
-
       ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(sl => {
         const slotEl = document.getElementById('slot-' + sl);
         const valEl = slotEl.querySelector('.slot-val');
-        const cvId = 'slot-ico-' + sl;
-        const eq = state.inventory.find(i => i.uid === state.equipped[sl]);
-        const ctx = document.getElementById(cvId).getContext('2d');
-        ctx.clearRect(0, 0, 64, 64);
+        const uid = state.equipped[sl];
+        const it = uid ? state.inventory.find(i => i.uid === uid) : null;
+        const icoId = 'slot-ico-' + sl;
+        const icoCv = document.getElementById(icoId);
+        if (icoCv) icoCv.getContext('2d').clearRect(0, 0, icoCv.width, icoCv.height);
 
-        if (eq) {
-          valEl.textContent = tplName(eq);
-          valEl.style.color = getRarityMeta(eq.rarity).hex;
-          drawItemPixelArt(cvId, eq);
+        if (it) {
+          const rar = getRarityMeta(it.rarity);
+          valEl.textContent = tplName(it);
+          valEl.style.color = rar.hex;
+          slotEl.style.borderColor = rar.hex;
+          drawItemPixelArt(icoId, it);
         } else {
           valEl.textContent = state.lang === 'de' ? 'Leer' : 'Empty';
           valEl.style.color = 'var(--muted)';
+          slotEl.style.borderColor = 'var(--border)';
         }
       });
 
@@ -4415,11 +4343,18 @@
     }
 
     function renderAll() {
-      applyStaticLabels();
-      document.getElementById('coin-count').textContent = state.coins;
+      applyI18nLabels();
       renderCharacter();
       renderQuests();
       renderDungeonPath();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      renderAll();
     }
 
     setInterval(() => {
