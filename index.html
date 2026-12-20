@@ -52,7 +52,7 @@
       <div class="sys-box">
         <div class="sys-box-title">
           <span id="lbl-rand-quest-title">🎲 Zufalls-Quest</span>
-          <span style="font-size:0.68rem; color:var(--gold);" id="lbl-rand-quest-sub">1 Item (Ungewöhnlich–Legendär)</span>
+          <span style="font-size:0.68rem; color:var(--gold);" id="lbl-rand-quest-sub">1 Item (Alle Stufen inkl. Geheimnis)</span>
         </div>
         <div id="random-quest-area"></div>
       </div>
@@ -76,21 +76,21 @@
           <!-- LINKS: HELM, BRUSTPANZER, HOSE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-helm" onclick="openInventoryModal('helm')">
-              <canvas id="slot-ico-helm" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-helm" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-helm">Helm</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-chest" onclick="openInventoryModal('chest')">
-              <canvas id="slot-ico-chest" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-chest" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-chest">Brustpanzer</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-legs" onclick="openInventoryModal('legs')">
-              <canvas id="slot-ico-legs" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-legs" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-legs">Hose</span>
                 <span class="slot-val">Leer</span>
@@ -107,21 +107,21 @@
           <!-- RECHTS: WAFFE, ZWEITE HAND, SCHUHE -->
           <div class="equip-col">
             <div class="equip-slot" id="slot-weapon" onclick="openInventoryModal('weapon')">
-              <canvas id="slot-ico-weapon" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-weapon" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-weapon">Waffe</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-accessory" onclick="openInventoryModal('accessory')">
-              <canvas id="slot-ico-accessory" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-accessory" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-accessory">Zweite Hand</span>
                 <span class="slot-val">Leer</span>
               </div>
             </div>
             <div class="equip-slot" id="slot-boots" onclick="openInventoryModal('boots')">
-              <canvas id="slot-ico-boots" width="64" height="64" style="width:36px; height:36px; flex-shrink:0;"></canvas>
+              <canvas id="slot-ico-boots" width="64" height="64" class="slot-ico-cv"></canvas>
               <div class="slot-text">
                 <span class="slot-label" id="lbl-slot-boots">Schuhe</span>
                 <span class="slot-val">Leer</span>
@@ -178,10 +178,10 @@
     <section id="tab-dungeons" class="tab-view">
       <div class="sys-box">
         <div class="sys-box-title">
-          <span id="lbl-dungeon-path-title">🗺️ Dungeon-Pfad (Ebene 1–120)</span>
+          <span id="lbl-dungeon-path-title">🗺️ Dungeon-Pfad (Ebene 1–150)</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <button class="btn btn-purple btn-sm" onclick="openBestiaryModal()">📕 <span id="lbl-bestiary-btn">Bestiarium</span></button>
-            <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/120</span>
+            <span style="font-size:0.72rem; color:var(--gold);" id="dungeon-progress-txt">Frei: 1/150</span>
           </div>
         </div>
         <div class="dungeon-path-wrap" id="dungeon-path"></div>
