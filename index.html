@@ -8,27 +8,30 @@
   <title>LifeUp // SYSTEM</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-  <script>
-  window.addEventListener('error', function (e) {
-    document.body.insertAdjacentHTML('afterbegin',
-      '<div style="position:fixed;inset:12px;z-index:99999;background:#450a0a;color:#fecaca;padding:14px;border:2px solid #f87171;border-radius:10px;font-family:monospace;font-size:13px;white-space:pre-wrap;">'
-      + 'FEHLER: ' + e.message + '\nDatei: ' + e.filename + '\nZeile: ' + e.lineno + '</div>');
-  });
-</script>
 <body>
-<script>
-  window.addEventListener('error', function (e) {
-    document.body.insertAdjacentHTML('afterbegin',
-      '<div style="position:fixed;inset:12px;z-index:99999;background:#450a0a;color:#fecaca;padding:14px;border:2px solid #f87171;border-radius:10px;font-family:monospace;font-size:13px;white-space:pre-wrap;">'
-      + 'FEHLER: ' + e.message + '\nDatei: ' + (e.filename || '?') + '\nZeile: ' + (e.lineno || '?') + '</div>');
-  });
-  window.addEventListener('unhandledrejection', function (e) {
-    document.body.insertAdjacentHTML('afterbegin',
-      '<div style="position:fixed;inset:12px;z-index:99999;background:#450a0a;color:#fecaca;padding:14px;border:2px solid #f87171;border-radius:10px;font-family:monospace;font-size:13px;white-space:pre-wrap;">'
-      + 'PROMISE-FEHLER: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)) + '</div>');
-  });
-</script>
-  
+  <script>
+    window.addEventListener('error', function (e) {
+      var targetSrc = (e && e.target && (e.target.src || e.target.href)) || '';
+      var msg = (e && e.message) || (targetSrc ? 'Ladefehler: ' + targetSrc : 'Unbekannter Fehler');
+      var file = (e && e.filename) || targetSrc || '?';
+      var line = (e && e.lineno) || '?';
+      if (document.body) {
+        document.body.insertAdjacentHTML('afterbegin',
+          '<div style="position:fixed;inset:12px;z-index:99999;background:#450a0a;color:#fecaca;padding:14px;border:2px solid #f87171;border-radius:10px;font-family:monospace;font-size:13px;white-space:pre-wrap;">'
+          + 'FEHLER: ' + msg + '\nDatei: ' + file + '\nZeile: ' + line + '</div>');
+      }
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      var reason = e && e.reason;
+      var msg = (reason && reason.message) ? reason.message : String(reason || 'Promise error');
+      if (document.body) {
+        document.body.insertAdjacentHTML('afterbegin',
+          '<div style="position:fixed;inset:12px;z-index:99999;background:#450a0a;color:#fecaca;padding:14px;border:2px solid #f87171;border-radius:10px;font-family:monospace;font-size:13px;white-space:pre-wrap;">'
+          + 'PROMISE-FEHLER: ' + msg + '</div>');
+      }
+    });
+  </script>
+
   <!-- TOP BAR -->
   <header class="sys-header">
     <div class="sys-brand">[SYSTEM] <span id="hdr-sub" style="color:#fff; font-weight:500; font-size:0.72rem;">LIFEUP</span></div>
