@@ -92,8 +92,6 @@ function hydrateState(raw) {
   if (typeof s.chestPity !== 'number' || Number.isNaN(s.chestPity)) s.chestPity = 0;
   if (typeof s.maxDungeon !== 'number' || Number.isNaN(s.maxDungeon)) s.maxDungeon = 1;
   if (typeof s.selectedDungeon !== 'number' || Number.isNaN(s.selectedDungeon)) s.selectedDungeon = 1;
-  s.maxDungeon = Math.max(1, Math.min(MAX_FLOOR, Math.floor(s.maxDungeon)));
-  s.selectedDungeon = Math.max(1, Math.min(MAX_FLOOR, Math.floor(s.selectedDungeon)));
   s.habits = (Array.isArray(safeRaw.habits) ? safeRaw.habits : base.habits).map(normalizeHabit);
   s.habits.forEach(syncHabitWeekIfNeeded);
   return s;
@@ -299,8 +297,7 @@ function handleCloseButton() {
   if (activeBattleWindow && battleState.busy) return;
   if (activeBattleWindow) {
     stopBossIdleLoop();
-    battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-    activeBattleWindow = false; modalStack = [];
+    battleState.active = false; activeBattleWindow = false; modalStack = [];
     document.getElementById('modal-backdrop')?.classList.remove('open');
     renderAll(); return;
   }
@@ -992,84 +989,21 @@ function resetProgressKeepHabits() {
 }
 
 /* ==========================================================================
-   7. ANTIKES BESTIARIUM (OHNE FAHRPLAN, MIT AUFKLAPPBAREN BOSS-DROPS),
-      DUNGEONS (150) & KAMPF (CHAR LINKS / GEGNER RECHTS)
+   7. ANTIKES BESTIARIUM, DUNGEONS (150) & KAMPF (CHAR LINKS / GEGNER RECHTS)
    ========================================================================== */
 let bestiaryPageIdx = 0;
-let bestiaryDropsOpen = false;
 function getWorldForFloor(floor) { return DUNGEON_WORLDS.find(w => floor >= w.min && floor <= w.max) || DUNGEON_WORLDS[0]; }
-
-function toggleBestiaryDrops() {
-  const w = DUNGEON_WORLDS[bestiaryPageIdx];
-  const bossKnown = Boolean(w && (hasDefeatedBossFloor(w.max) || state.godMode));
-  if (!bossKnown) return;
-  bestiaryDropsOpen = !bestiaryDropsOpen;
-  openBestiaryModal(bestiaryPageIdx);
-}
-
-function buildBossDropListHTML(world, lang) {
-  const setDef = BOSS_ARMOR_SETS[world.max];
-  const elem = ELEMENTS[world.element] || ELEMENTS.frost;
-  const catName = `${elem[lang].split(' ')[0]} Catalyst`;
-  const perPartPct = ((world.armorDropPct || 25) / 4).toFixed(1);
-  const catPct = (world.catalystDropPct || 14).toFixed(1);
-  const slotOrder = [
-    { key: 'helm', label: t('slotHelm') },
-    { key: 'chest', label: t('slotChest') },
-    { key: 'legs', label: t('slotLegs') },
-    { key: 'boots', label: t('slotBoots') }
-  ];
-  const partRows = setDef
-    ? slotOrder.map(s => {
-        const partTuple = setDef.parts[s.key] || [s.label, s.label, 'armor'];
-        const partName = lang === 'en' ? partTuple[1] : partTuple[0];
-        return `<div class="bestiary-drop-row"><span>🛡️ <b>${escapeHtml(s.label)}</b>: ${escapeHtml(partName)}</span><span style="color:#fde68a; font-weight:800;">${perPartPct}%</span></div>`;
-      }).join('')
-    : '';
-  return `
-    <div class="bestiary-drops-panel">
-      <div style="font-size:0.7rem; font-weight:900; color:var(--gold); margin-bottom:6px;">
-        🎁 ${lang === 'de' ? `Boss-Drop-Liste (${setDef ? escapeHtml(setDef[lang]) : 'Set'} • Gesamt ${world.armorDropPct}%)` : `Boss Drop Table (${setDef ? escapeHtml(setDef[lang]) : 'Set'} • Total ${world.armorDropPct}%)`}
-      </div>
-      ${partRows}
-      <div class="bestiary-drop-row" style="border:1px solid ${elem.color}66;">
-        <span style="color:${elem.color}; font-weight:800;">🔮 ${escapeHtml(catName)} (Second-Hit ${elem.secondHitPct}%)</span>
-        <span style="color:${elem.color}; font-weight:900;">${catPct}%</span>
-      </div>
-    </div>
-  `;
-}
 
 function openBestiaryModal(pageIdx = null) {
   const lang = getLang();
-  if (pageIdx !== null) {
-    if (pageIdx !== bestiaryPageIdx) bestiaryDropsOpen = false;
-    bestiaryPageIdx = Math.max(0, Math.min(DUNGEON_WORLDS.length - 1, pageIdx));
-  } else {
-    bestiaryPageIdx = Math.max(0, DUNGEON_WORLDS.indexOf(getWorldForFloor(state.selectedDungeon)));
-    bestiaryDropsOpen = false;
-  }
+  if (pageIdx !== null) bestiaryPageIdx = Math.max(0, Math.min(DUNGEON_WORLDS.length - 1, pageIdx));
+  else bestiaryPageIdx = Math.max(0, DUNGEON_WORLDS.indexOf(getWorldForFloor(state.selectedDungeon)));
   const w = DUNGEON_WORLDS[bestiaryPageIdx], elem = ELEMENTS[w.element] || ELEMENTS.frost, weakColor = w.weakBonusPct >= 50 ? '#e879f9' : '#4ade80';
-  const bossKnown = hasDefeatedBossFloor(w.max) || state.godMode;
+  const bossKnown = hasDefeatedBossFloor(w.max);
   const bossLabel = bossKnown ? (w.boss[lang] || w.boss.de) : '???';
-  const dropsAccordionHTML = bossKnown && bestiaryDropsOpen ? buildBossDropListHTML(w, lang) : '';
-
-  const mobRows = w.mobs.map((m, idx) => `<div class="bestiary-mob-row"><canvas id="best-mob-${idx}" width="80" height="80" class="bestiary-mob-thumb"></canvas><div style="font-size:0.8rem; font-weight:700;">${escapeHtml(m[lang] || m.de)}</div></div>`).join('')
-    + `<div class="bestiary-boss-accordion">
-        <button type="button" class="bestiary-boss-trigger ${bossKnown ? '' : 'locked'}" onclick="toggleBestiaryDrops()" ${bossKnown ? '' : 'disabled'}>
-          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <canvas id="best-boss-cv" width="96" height="96" class="bestiary-mob-thumb ${bossKnown ? '' : 'boss-silhouette-lock'}"></canvas>
-            <div style="min-width:0;">
-              <div style="font-size:0.82rem; font-weight:900; color:#fca5a5;">👑 Boss: ${escapeHtml(bossLabel)}</div>
-              <div style="font-size:0.68rem; color:#d6c39c;">${bossKnown ? (lang === 'de' ? 'Tippen für Boss-Drops (4 Rüstungsteile + Catalyst)' : 'Tap for Boss Drops (4 Armor Parts + Catalyst)') : (lang === 'de' ? 'Noch nicht besiegt — Drops gesperrt' : 'Not defeated yet — Drops locked')}</div>
-            </div>
-          </div>
-          <span class="bestiary-arrow ${bossKnown && bestiaryDropsOpen ? 'open' : ''}">${bossKnown ? '▸' : '🔒'}</span>
-        </button>
-        ${dropsAccordionHTML}
-      </div>`;
-
-  const body = `<div class="bestiary-page"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span class="bestiary-badge" style="color:${w.color}; border-color:${w.color};">${lang === 'de' ? 'Seite' : 'Page'} ${bestiaryPageIdx + 1} / ${DUNGEON_WORLDS.length}</span><span style="font-size:0.74rem; color:#fde68a; font-weight:800;">${lang === 'de' ? 'Ebene' : 'Floor'} ${w.min}–${w.max}</span></div><div style="font-size:1.12rem; font-weight:900; color:${w.color}; margin-bottom:10px;">${escapeHtml(w[lang] || w.de)}</div><div style="margin-bottom:10px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:5px;">👾 ${lang === 'de' ? 'GEGNER & BOSS' : 'ENEMIES & BOSS'}</div>${mobRows}</div><div style="background:rgba(10,7,4,0.52); border:1px solid rgba(217,119,6,0.35); border-radius:10px; padding:9px; margin-bottom:8px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:3px;">📜 ${lang === 'de' ? 'BIOM-DROP-TABELLE & ELEMENT' : 'BIOME DROP TABLE & ELEMENT'}</div><div style="font-size:0.78rem; color:${elem.color}; font-weight:800;">✨ ${escapeHtml(elem[lang])} (Second-Hit ${elem.secondHitPct}%)</div><div style="font-size:0.74rem; color:#f5ebd6; margin-top:2px;">🛡️ Rüstung: <b>${w.armorDropPct}%</b> • 🔮 Catalyst: <b>${w.catalystDropPct}%</b></div></div><div style="background:rgba(10,7,4,0.52); border:1px solid ${weakColor}; border-radius:10px; padding:9px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:2px;">⚔️ ${lang === 'de' ? 'SCHWÄCHE' : 'WEAKNESS'}</div><div style="font-size:0.86rem; font-weight:900; color:${weakColor};">${escapeHtml(w.weakName[lang] || w.weakName.de)} (+${w.weakBonusPct}% DMG)</div></div></div><div class="bestiary-nav-row"><button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === 0 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx - 1})">◀ ${lang === 'de' ? 'Zurück' : 'Prev'}</button><span style="font-size:0.74rem; color:var(--muted); font-weight:800;">${bestiaryPageIdx + 1} / ${DUNGEON_WORLDS.length}</span><button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === DUNGEON_WORLDS.length - 1 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx + 1})">${lang === 'de' ? 'Weiter' : 'Next'} ▶</button></div>`;
+  const mobRows = w.mobs.map((m, idx) => `<div class="bestiary-mob-row"><canvas id="best-mob-${idx}" width="80" height="80" class="bestiary-mob-thumb"></canvas><div style="font-size:0.8rem; font-weight:700;">${escapeHtml(m[lang] || m.de)}</div></div>`).join('') + `<div class="bestiary-mob-row" style="border-color:rgba(248,113,113,0.65);"><canvas id="best-boss-cv" width="96" height="96" class="bestiary-mob-thumb ${bossKnown ? '' : 'boss-silhouette-lock'}"></canvas><div style="font-size:0.82rem; font-weight:900; color:#fca5a5;">👑 Boss: ${escapeHtml(bossLabel)}</div></div>`;
+  const roadmapRows = ARMOR_ROADMAP.map(r => { const setObj = Object.values(BOSS_ARMOR_SETS).find(s => s.key === r.setKey); return `<div style="font-size:0.74rem; margin-top:4px;"><b>${r.floors}:</b> <span style="color:#fde68a;">${escapeHtml(setObj ? setObj[lang] : r.de)}</span> • <span style="color:#93c5fd;">${escapeHtml(r[lang])}</span></div>`; }).join('');
+  const body = `<div class="bestiary-page"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span class="bestiary-badge" style="color:${w.color}; border-color:${w.color};">${lang === 'de' ? 'Seite' : 'Page'} ${bestiaryPageIdx + 1} / ${DUNGEON_WORLDS.length}</span><span style="font-size:0.74rem; color:#fde68a; font-weight:800;">${lang === 'de' ? 'Ebene' : 'Floor'} ${w.min}–${w.max}</span></div><div style="font-size:1.12rem; font-weight:900; color:${w.color}; margin-bottom:10px;">${escapeHtml(w[lang] || w.de)}</div><div style="margin-bottom:10px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:5px;">👾 ${lang === 'de' ? 'GEGNER & BOSS' : 'ENEMIES & BOSS'}</div>${mobRows}</div><div style="background:rgba(10,7,4,0.52); border:1px solid rgba(217,119,6,0.35); border-radius:10px; padding:9px; margin-bottom:8px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:3px;">📜 ${lang === 'de' ? 'BIOM-DROP-TABELLE & ELEMENT' : 'BIOME DROP TABLE & ELEMENT'}</div><div style="font-size:0.78rem; color:${elem.color}; font-weight:800;">✨ ${escapeHtml(elem[lang])} (Second-Hit ${elem.secondHitPct}%)</div><div style="font-size:0.74rem; color:#f5ebd6; margin-top:2px;">🛡️ Rüstung: <b>${w.armorDropPct}%</b> • 🔮 Catalyst: <b>${w.catalystDropPct}%</b></div></div><div style="background:rgba(10,7,4,0.52); border:1px solid ${weakColor}; border-radius:10px; padding:9px; margin-bottom:8px;"><div style="font-size:0.7rem; color:#d6c39c; font-weight:800; margin-bottom:2px;">⚔️ ${lang === 'de' ? 'SCHWÄCHE' : 'WEAKNESS'}</div><div style="font-size:0.86rem; font-weight:900; color:${weakColor};">${escapeHtml(w.weakName[lang] || w.weakName.de)} (+${w.weakBonusPct}% DMG)</div></div><div style="background:rgba(10,7,4,0.45); border:1px solid rgba(217,119,6,0.28); border-radius:10px; padding:9px;"><div style="font-size:0.7rem; color:#fde68a; font-weight:800;">🧭 ${lang === 'de' ? 'RÜSTUNGS-FAHRPLAN (100–150)' : 'ARMOR ROADMAP (100–150)'}</div>${roadmapRows}</div></div><div class="bestiary-nav-row"><button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === 0 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx - 1})">◀ ${lang === 'de' ? 'Zurück' : 'Prev'}</button><span style="font-size:0.74rem; color:var(--muted); font-weight:800;">${bestiaryPageIdx + 1} / ${DUNGEON_WORLDS.length}</span><button class="btn btn-ghost btn-sm" ${bestiaryPageIdx === DUNGEON_WORLDS.length - 1 ? 'disabled' : ''} onclick="openBestiaryModal(${bestiaryPageIdx + 1})">${lang === 'de' ? 'Weiter' : 'Next'} ▶</button></div>`;
   const drawBestiaryThumbs = () => { w.mobs.forEach((m, idx) => drawEnemyPixelArt('best-mob-' + idx, w, m.kind)); drawEnemyPixelArt('best-boss-cv', w, 'boss', !bossKnown); };
   if (modalStack.length > 0 && document.getElementById('modal-title')?.textContent.includes(t('bestiaryBtn'))) replaceTopModal(`📕 ${t('bestiaryBtn')} (${DUNGEON_WORLDS.length})`, body, drawBestiaryThumbs);
   else pushModal(`📕 ${t('bestiaryBtn')} (${DUNGEON_WORLDS.length})`, body, drawBestiaryThumbs);
@@ -1095,8 +1029,7 @@ function getEncounterList(floor) {
 
 function renderDungeonPath() {
   const lang = getLang(), pathEl = document.getElementById('dungeon-path');
-  const maxAllowed = state.godMode ? MAX_FLOOR : Math.max(1, Math.min(MAX_FLOOR, Number(state.maxDungeon) || 1));
-  if (state.selectedDungeon > maxAllowed) state.selectedDungeon = maxAllowed;
+  const maxAllowed = state.godMode ? MAX_FLOOR : state.maxDungeon;
   setTextIfExists('dungeon-progress-txt', `${lang === 'de' ? 'Frei' : 'Unlocked'}: ${maxAllowed}/${MAX_FLOOR}`);
   if (!pathEl) return;
   let html = '';
@@ -1108,13 +1041,9 @@ function renderDungeonPath() {
   renderSelectedFloorSummary();
 }
 function selectFloor(f) {
-  const maxAllowed = state.godMode ? MAX_FLOOR : Math.max(1, Math.min(MAX_FLOOR, Number(state.maxDungeon) || 1));
-  if (f > maxAllowed) return;
-  battleState.busy = false;
-  battleState.bossIntroCharging = false;
-  state.selectedDungeon = f;
-  state.lastBattleOutcome = null;
-  renderDungeonPath();
+  const maxAllowed = state.godMode ? MAX_FLOOR : state.maxDungeon;
+  if (f > maxAllowed || battleState.busy) return;
+  state.selectedDungeon = f; state.lastBattleOutcome = null; renderDungeonPath();
 }
 
 function renderSelectedFloorSummary() {
@@ -1132,31 +1061,9 @@ function renderSelectedFloorSummary() {
     else if (!state.lastBattleOutcome.won) postBox.innerHTML = `<button class="btn btn-ghost" style="width:100%;" onclick="retreatFromFloor()">↩️ ${lang === 'de' ? 'Rückzug' : 'Retreat'}</button>`;
     else postBox.style.display = 'none';
   } else postBox.style.display = 'none';
-  const openBtn = document.getElementById('btn-open-battle');
-  if (openBtn) openBtn.disabled = false;
 }
-function advanceToNextFloor() {
-  battleState.busy = false;
-  battleState.bossIntroCharging = false;
-  animationLocked = false;
-  if (state.selectedDungeon < MAX_FLOOR) {
-    const nextFloor = state.selectedDungeon + 1;
-    if (!state.godMode && nextFloor > state.maxDungeon) state.maxDungeon = nextFloor;
-    state.selectedDungeon = nextFloor;
-    state.lastBattleOutcome = null;
-    save();
-  }
-}
-function retreatFromFloor() {
-  battleState.busy = false;
-  battleState.bossIntroCharging = false;
-  animationLocked = false;
-  state.lastBattleOutcome = null;
-  if (state.selectedDungeon > 1 && state.selectedDungeon === state.maxDungeon) {
-    state.selectedDungeon = state.selectedDungeon - 1;
-  }
-  save();
-}
+function advanceToNextFloor() { if (state.selectedDungeon < MAX_FLOOR) { state.selectedDungeon++; state.lastBattleOutcome = null; save(); } }
+function retreatFromFloor() { state.lastBattleOutcome = null; renderSelectedFloorSummary(); }
 
 let battleState = { active: false, busy: false, bossIntroCharging: false, bossRevealed: true, floor: 1, world: null, isBoss: false, enemies: [], waveIdx: 0, playerHp: 100, playerMaxHp: 100 };
 let bossIdleRafId = null;
@@ -1178,9 +1085,7 @@ function startBossIdleLoop(world, kind, silhouette = false) {
 }
 
 function openBattleWindow() {
-  const lang = getLang();
-  if (battleState.busy && battleState.active) return;
-  battleState.busy = false;
+  const lang = getLang(); if (battleState.busy) return;
   const stats = computeStats(), enc = getEncounterList(state.selectedDungeon);
   const bossNeedsCharge = enc.isBoss && !hasDefeatedBossFloor(state.selectedDungeon) && !state.godMode;
   battleState = {
@@ -1209,6 +1114,7 @@ function renderBattleArenaModal(withBossCharge = false) {
     ? ''
     : `<div class="hp-bar-stack"><div class="hp-trail" id="mw-enemy-trail" style="width:100%;"></div><div class="hp-current enemy" id="mw-enemy-hp-bar" style="width:100%;"></div></div>`;
 
+  // Links: Charakter + Stats | Rechts: Gegner + Wellenanzeige (3/3)
   pushModal(`${lang === 'de' ? 'Ebene' : 'Floor'} ${battleState.floor} • ${battleState.world[lang]}`, `
     <div class="battle-stage-box" id="arena-camera-box">
       ${bossBannerHTML}
@@ -1376,352 +1282,407 @@ async function mwExecuteExchangeRound() {
         const secDmg = Math.max(1, Math.round(playerDmg * (catPct / 100)));
         enemy.hp = Math.max(0, enemy.hp - secDmg); updateEnemyHPVisuals(enemy);
         spawnImpactSparks('frame-enemy', elem.color); spawnFloatingDamage('frame-enemy', `-${secDmg} ${elem.de.split(' ')[0]}`, 'elem', elem.color); playHitSound(1.35);
-        mwAppendLog(`✨ <span style="color:${elem.color};">Catalyst Second-Hit (${elem.de.split(' ')[0]} ${catPct}%): -${secDmg} DMG!</span>`);
+        mwAppendLog(`✨ <span style="color:${elem.color};">Catalyst Second-Hit (${elem.de.split(' ')[0]} ${catPct}%) → <b>-${secDmg}</b> Extra DMG!</span>`);
       }
     }
-    if (enemy.hp <= 0) {
-      await animateKnockoutSlideOff('enemy'); state.coins += enemy.coinDrop; grantXP(enemy.xpDrop);
-      if (battleState.waveIdx + 1 < battleState.enemies.length) {
-        battleState.playerHp = Math.min(battleState.playerMaxHp, battleState.playerHp + Math.round(battleState.playerMaxHp * 0.14));
-        updatePlayerHPVisuals(); mwSetupWave(battleState.waveIdx + 1, false); battleState.busy = false; return;
-      }
-      await handleBattleVictory(); return;
+    if (enemy.hp <= 0) { await animateKnockoutSlideOff('enemy'); await mwHandleEnemyDefeated(enemy); return; }
+    await waitMs(350);
+    if (!state.godMode && Math.random() < stats.dodgePct / 100) { await runDodgeAnimation('player'); mwAppendLog(`💨 ${lang === 'de' ? 'Ausgewichen! (Agility)' : 'Dodged! (Agility)'}`); await waitMs(250); }
+    else {
+      const rawEnemyDmg = state.godMode ? 0 : Math.max(1, Math.round(enemy.atk * (0.9 + Math.random() * 0.2) * (1 - stats.resistPct / 100)));
+      battleState.playerHp = Math.max(0, battleState.playerHp - rawEnemyDmg); updatePlayerHPVisuals();
+      await runFourBeatAttack('enemy', 'player', rawEnemyDmg, rawEnemyDmg >= Math.round(enemy.atk * 0.95) ? 'strong' : 'normal', 1.08);
+      mwAppendLog(`💥 ${escapeHtml(enemy.name)} → <b style="color:#fca5a5;">${rawEnemyDmg}</b> DMG.`);
     }
-    if (state.godMode) {
-      await runDodgeAnimation('player');
-      mwAppendLog(`⚡ GOD-MODE: ${escapeHtml(enemy.name)} ${lang === 'de' ? 'verfehlt!' : 'misses!'}`);
-    } else if (Math.random() < stats.dodgePct / 100) {
-      await runDodgeAnimation('player');
-      mwAppendLog(`💨 ${t('you')} ${lang === 'de' ? 'weichst aus!' : 'dodge!'}`);
-    } else {
-      const eDmg = Math.max(1, Math.round(enemy.atk * (1 - stats.resistPct / 100) * (0.9 + Math.random() * 0.2)));
-      battleState.playerHp = Math.max(0, battleState.playerHp - eDmg); updatePlayerHPVisuals();
-      await runFourBeatAttack('enemy', 'player', eDmg, 'normal', 1.25);
-      mwAppendLog(`👾 ${escapeHtml(enemy.name)} → <b>-${eDmg}</b> HP.`);
-      if (battleState.playerHp <= 0) { await animateKnockoutSlideOff('player'); await handleBattleDefeat(); return; }
-    }
+    if (battleState.playerHp <= 0) { await animateKnockoutSlideOff('player'); mwAppendLog(`<div style="color:var(--red); font-weight:800;">💀 ${lang === 'de' ? 'Niederlage!' : 'Defeated!'}</div>`); await waitMs(550); finishBattleWindow(false); return; }
     battleState.busy = false; if (btn) btn.disabled = false;
-  } catch (err) {
-    battleState.busy = false;
-    if (btn) btn.disabled = false;
-    mwAppendLog(`<span style="color:#f87171;">⚠️ ${escapeHtml(err && err.message ? err.message : 'Kampffehler')}</span>`);
+  } catch (_) { battleState.busy = false; if (btn) btn.disabled = false; }
+}
+
+async function mwHandleEnemyDefeated(enemy) {
+  const lang = getLang();
+  if (!state.godMode) state.coins += enemy.coinDrop;
+  grantXP(enemy.xpDrop);
+  mwAppendLog(`🏆 ${escapeHtml(enemy.name)} ${lang === 'de' ? 'besiegt' : 'defeated'}! +${state.godMode ? 0 : enemy.coinDrop} 🪙, +${enemy.xpDrop} XP`);
+  await waitMs(500);
+  if (battleState.waveIdx + 1 < battleState.enemies.length) { battleState.busy = false; mwSetupWave(battleState.waveIdx + 1); }
+  else {
+    const finishedFloor = battleState.floor;
+    if (finishedFloor === state.maxDungeon && state.maxDungeon < MAX_FLOOR) state.maxDungeon++;
+    if (finishedFloor % 10 === 0) {
+      markBossFloorDefeated(finishedFloor);
+      const bossChest = finishedFloor >= 100 ? SHOP_CHESTS[4] : (finishedFloor >= 50 ? SHOP_CHESTS[3] : (finishedFloor >= 20 ? SHOP_CHESTS[2] : SHOP_CHESTS[1]));
+      const chestEntry = { chestId: bossChest.id, chestArt: bossChest.chestArt, de: bossChest.de, en: bossChest.en, floor: finishedFloor };
+      state.chestInventory.push(chestEntry);
+      let specialItem = null;
+      if (Math.random() < (battleState.world.armorDropPct || 30) / 100) { specialItem = buildBossSetPieceDrop(finishedFloor); if (specialItem) state.inventory.push(specialItem); }
+      let catalystItem = null;
+      if (Math.random() < (battleState.world.catalystDropPct || 14) / 100) { catalystItem = buildElementCatalystDrop(finishedFloor, battleState.world); if (catalystItem) state.inventory.push(catalystItem); }
+      save(); battleState.busy = false; openBossVictoryModal(enemy.name, finishedFloor, enemy.coinDrop, enemy.xpDrop, chestEntry, specialItem, catalystItem); return;
+    }
+    mwAppendLog(`<div style="color:var(--green); font-weight:800;">✅ ${lang === 'de' ? `Sieg auf Ebene ${finishedFloor}!` : `Victory on Floor ${finishedFloor}!`}</div>`);
+    await waitMs(650); finishBattleWindow(true);
   }
 }
 
-async function handleBattleVictory() {
-  const lang = getLang(), floor = battleState.floor, world = battleState.world;
-  stopBossIdleLoop();
-  const bonusCoins = battleState.isBoss ? 120 + floor * 2 : 25 + floor;
-  state.coins += bonusCoins; grantXP(battleState.isBoss ? 120 + floor * 2 : 35);
-  const droppedItems = [];
-  if (battleState.isBoss) {
-    markBossFloorDefeated(floor);
-    const chestDef = SHOP_CHESTS[Math.min(SHOP_CHESTS.length - 1, Math.floor(floor / 30) + 1)];
-    state.chestInventory.push({ chestId: chestDef.id, chestArt: chestDef.chestArt, de: chestDef.de, en: chestDef.en, floor });
-    if (BOSS_ARMOR_SETS[floor] && Math.random() * 100 < (world.armorDropPct || 25)) { const setPiece = buildBossSetPieceDrop(floor); if (setPiece) { state.inventory.push(setPiece); droppedItems.push(setPiece); } }
-    if (Math.random() * 100 < (world.catalystDropPct || 14)) { const catItem = buildElementCatalystDrop(floor, world); state.inventory.push(catItem); droppedItems.push(catItem); }
-  }
-  if (floor >= state.maxDungeon && floor < MAX_FLOOR) state.maxDungeon = floor + 1;
-  state.lastBattleOutcome = { floor, won: true };
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  save();
-  const dropSummary = droppedItems.length > 0 ? `<div style="margin-top:6px; color:var(--gold); font-size:0.78rem;">🎁 ${droppedItems.map(d => escapeHtml(tplName(d))).join(', ')}</div>` : '';
-  const body = `<div style="text-align:center; padding:8px 0;"><div style="font-size:1.25rem; font-weight:900; color:#4ade80;">🏆 ${lang === 'de' ? 'Ebene gesäubert!' : 'Floor Cleared!'}</div><div style="font-size:0.86rem; margin-top:8px;">+${bonusCoins} 🪙${battleState.isBoss ? (lang === 'de' ? ' + 1 Boss-Truhe!' : ' + 1 Boss Chest!') : ''}</div>${dropSummary}<div style="display:flex; gap:8px; margin-top:14px;">${floor < MAX_FLOOR ? `<button class="btn btn-green" style="flex:1;" onclick="closeBossVictoryAndAdvance()">➡️ ${lang === 'de' ? 'Advance' : 'Advance'}</button>` : ''}<button class="btn btn-ghost" style="flex:1;" onclick="finishBattleWindow()">${lang === 'de' ? 'Schließen' : 'Close'}</button></div></div>`;
-  replaceTopModal(lang === 'de' ? 'Sieg!' : 'Victory!', body);
+function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry, specialItem, catalystItem = null) {
+  const lang = getLang(), rar = specialItem ? getRarityMeta(specialItem.rarity) : null, catRar = catalystItem ? getRarityMeta(catalystItem.rarity) : null, setDef = BOSS_ARMOR_SETS[floor];
+  pushModal(lang === 'de' ? '🏆 BOSS BESIEGT' : '🏆 BOSS DEFEATED', `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 ${escapeHtml(bossName)} ${lang === 'de' ? 'besiegt!' : 'Defeated!'}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.84rem; font-weight:800;"><span style="color:var(--gold);">+${state.godMode ? 0 : coinsEarned} 🪙</span> • <span style="color:var(--cyan);">+${xpEarned} XP</span></div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-chest-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.72rem; color:var(--muted);">${lang === 'de' ? 'Gespeichert im Truhen-Inventar!' : 'Saved in Chest Inventory!'}</div></div></div>${specialItem && rar ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-set-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:900; color:${rar.hex};">${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.72rem; color:#e9d5ff;">${setDef ? escapeHtml(setDef[lang]) : 'Boss-Set'} • ⚔️ +${specialItem.str}</div></div></div>` : ''}${catalystItem && catRar ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${catRar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-cat-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:900; color:${catRar.hex};">${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.72rem; color:#bae6fd;">✨ Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="closeBossVictoryAndFinish(${floor})">✅ ${lang === 'de' ? 'Weiter' : 'Continue'}</button></div>`, () => { drawChestPixelArt('boss-rew-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('boss-rew-set-cv', specialItem); if (catalystItem) drawItemPixelArt('boss-rew-cat-cv', catalystItem); });
 }
-async function handleBattleDefeat() {
-  const lang = getLang();
-  stopBossIdleLoop();
-  state.lastBattleOutcome = { floor: battleState.floor, won: false };
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  save();
-  replaceTopModal(lang === 'de' ? 'Niederlage' : 'Defeat', `<div style="text-align:center; padding:8px 0;"><div style="font-size:1.15rem; font-weight:900; color:#f87171;">💀 ${lang === 'de' ? 'Du wurdest besiegt' : 'You were defeated'}</div><div style="display:flex; gap:8px; margin-top:14px;"><button class="btn btn-red" style="flex:1;" onclick="retryBattleWindow()">🔁 ${lang === 'de' ? 'Nochmal' : 'Retry'}</button><button class="btn btn-ghost" style="flex:1;" onclick="retreatFromBattleWindow()">↩️ ${lang === 'de' ? 'Rückzug' : 'Retreat'}</button></div></div>`);
-}
-function closeBossVictoryAndAdvance() {
-  stopBossIdleLoop();
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  animationLocked = false;
-  activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop')?.classList.remove('open');
-  advanceToNextFloor();
-}
-function retryBattleWindow() {
-  stopBossIdleLoop();
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop')?.classList.remove('open');
-  openBattleWindow();
-}
-function retreatFromBattleWindow() {
-  stopBossIdleLoop();
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  animationLocked = false;
-  activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop')?.classList.remove('open');
-  retreatFromFloor();
-}
-function finishBattleWindow() {
-  stopBossIdleLoop();
-  battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false;
-  animationLocked = false;
-  activeBattleWindow = false; modalStack = [];
-  document.getElementById('modal-backdrop')?.classList.remove('open');
-  renderAll();
-}
+function closeBossVictoryAndFinish(floor) { stopBossIdleLoop(); battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor, won: true }; save(); }
+function finishBattleWindow(won) { stopBossIdleLoop(); battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor: battleState.floor, won }; save(); }
 
 /* ==========================================================================
-   8. PIXEL-ART ENGINE (CHARAKTER, 15 BOSS-DESIGNS, MOBS, ITEMS & TRUHEN)
+   8. HOCHAUFLÖSENDES PIXEL-ART SYSTEM (OUTLINES, TEXTUREN, BOSSE UNVERÄNDERT)
    ========================================================================== */
-function drawHeroPixelArt(canvasId) {
-  const cv = document.getElementById(canvasId); if (!cv) return;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const px = 4, app = state.appearance || { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
-  const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm), eqChest = state.inventory.find(i => i.uid === state.equipped.chest), eqLegs = state.inventory.find(i => i.uid === state.equipped.legs), eqBoots = state.inventory.find(i => i.uid === state.equipped.boots), eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon), eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c'); p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c'); p(x, y, w, h, col); };
-  const helmCol = eqHelm ? (eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex) : app.hair, chestCol = eqChest ? (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex) : app.outfit, legsCol = eqLegs ? (eqLegs.bossSetColor || '#1e293b') : '#1e293b', bootsCol = eqBoots ? (eqBoots.bossSetColor || '#334155') : '#334155', bladeCol = eqWeapon ? (eqWeapon.bossSetColor || getRarityMeta(eqWeapon.rarity).hex) : app.trim;
-
-  p(6, 35, 20, 4, 'rgba(2, 6, 23, 0.65)');
-  po(10, 26, 5, 8, legsCol); po(17, 26, 5, 8, legsCol);
-  po(9, 33, 6, 4, bootsCol); po(17, 33, 6, 4, bootsCol);
-  po(9, 15, 14, 11, chestCol);
-  p(10, 15, 12, 2, app.trim);
-  po(11, 5, 10, 9, '#fed7aa');
-  p(13, 8, 2, 2, '#09070d'); p(18, 8, 2, 2, '#09070d');
-  if (eqHelm) {
-    po(10, 2, 12, 5, helmCol);
-    if (eqHelm.art === 'bonehelm') { po(9, 1, 3, 4, '#f8fafc'); po(20, 1, 3, 4, '#f8fafc'); }
-  } else { po(10, 2, 12, 4, app.hair); }
-  po(5, 16, 4, 8, chestCol); po(23, 16, 4, 8, chestCol);
-
-  if (eqWeapon) {
-    if (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow' || eqWeapon.art === 'daggerbow') {
-      ctx.strokeStyle = bladeCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(27, 20, 9, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-    } else if (eqWeapon.art === 'magestaff') {
-      po(26, 5, 2, 28, '#7c3aed'); po(24, 3, 6, 5, '#38bdf8');
-    } else {
-      po(26, 5, 3, 19, bladeCol); p(23, 21, 9, 2, '#fbbf24'); po(26, 23, 3, 5, '#451a03');
-      if (eqWeapon.art === 'dualsword' || eqWeapon.art === 'twinaxe') { po(3, 9, 2, 15, bladeCol); }
-    }
-  } else { po(26, 9, 2, 15, app.trim); p(24, 21, 6, 2, '#fbbf24'); }
-
-  if (eqAcc) {
-    const acCol = eqAcc.bossSetColor || getRarityMeta(eqAcc.rarity).hex;
-    if (eqAcc.art === 'catalyst') { po(3, 16, 5, 6, acCol); p(4, 17, 3, 4, '#ffffff'); }
-    else if (eqAcc.art === 'shield') { po(2, 15, 6, 10, acCol); p(4, 17, 2, 6, '#fbbf24'); }
-    else { po(4, 18, 4, 4, acCol); }
-  }
-}
-
-function drawEnemyPixelArt(canvasId, world, kind, silhouette = false, animTime = 0) {
-  const cv = document.getElementById(canvasId); if (!cv) return;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const px = 4, baseCol = silhouette ? '#05070c' : (world ? world.color : '#ef4444'), eyeCol = silhouette ? '#05070c' : '#fde047';
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const po = (x, y, w, h, col) => {
-    const out = silhouette ? '#000000' : '#05070c';
-    p(x - 1, y, 1, h, out); p(x + w, y, 1, h, out); p(x, y - 1, w, 1, out); p(x, y + h, w, 1, out);
-    p(x, y, w, h, col);
-  };
-
-  const bob = Math.round(Math.sin(animTime * 3.2) * 1.4);
-  const pulse = Math.round((Math.sin(animTime * 5) + 1) * 0.5);
-
-  if (kind === 'boss') {
-    const style = (world && world.bossStyle) || 'skeleton_king';
-    p(4, 24, 20, 3, silhouette ? 'rgba(0,0,0,0.9)' : 'rgba(2, 6, 23, 0.72)');
-
-    switch (style) {
-      case 'skeleton_king': // Baruka: Knochenkrone + Umhang + Sense
-        po(8, 3 + bob, 12, 7, '#f8fafc');
-        po(7, 1 + bob, 3, 3, '#fbbf24'); po(13, 0 + bob, 2, 4, '#fbbf24'); po(18, 1 + bob, 3, 3, '#fbbf24');
-        p(10, 6 + bob, 2, 2, eyeCol); p(16, 6 + bob, 2, 2, eyeCol);
-        po(6, 10 + bob, 16, 13, '#334155');
-        po(22, 2 + bob, 2, 22, '#94a3b8'); po(17, 2 + bob, 9, 4, '#e2e8f0');
-        break;
-      case 'plague_behemoth': // Necros: Breiter Mutanten-Koloss mit Giftblasen
-        po(4, 7 + bob, 20, 17, '#166534');
-        po(9, 3 + bob, 10, 6, '#4ade80');
-        p(11, 5 + bob, 2, 2, '#fde047'); p(16, 5 + bob, 2, 2, '#fde047');
-        po(2, 11 + bob, 4, 9, '#84cc16'); po(22, 11 + bob, 4, 9, '#84cc16');
-        break;
-      case 'forest_sovereign': // Antler-Wächter mit Geweih
-        po(5, 1 + bob, 3, 6, '#a16207'); po(20, 1 + bob, 3, 6, '#a16207');
-        po(8, 5 + bob, 12, 8, '#365314');
-        p(11, 8 + bob, 2, 2, '#a3e635'); p(15, 8 + bob, 2, 2, '#a3e635');
-        po(6, 13 + bob, 16, 11, '#14532d');
-        break;
-      case 'blood_knight': // Igris: Federbusch-Helm + Karmesin-Rüstung + Großschwert
-        po(12, 0 + bob, 4, 4, '#ef4444');
-        po(8, 4 + bob, 12, 8, '#991b1b');
-        p(10, 7 + bob, 8, 2, '#fef08a');
-        po(6, 12 + bob, 16, 12, '#7f1d1d');
-        po(23, 3 + bob, 3, 18, '#f87171');
-        break;
-      case 'frost_monarch': // Sillad: Kristall-Diadem + Eismantel
-        po(7, 2 + bob, 14, 4, '#bae6fd');
-        po(8, 5 + bob, 12, 7, '#0284c7');
-        p(10, 8 + bob, 2, 2, '#ffffff'); p(16, 8 + bob, 2, 2, '#ffffff');
-        po(5, 12 + bob, 18, 12, '#0369a1');
-        break;
-      case 'ant_king': // Beru: Chitin-Mandibeln + Flügel
-        po(3, 10 + bob, 5, 6, '#581c87'); po(20, 10 + bob, 5, 6, '#581c87');
-        po(8, 4 + bob, 12, 8, '#3b0764');
-        p(10, 6 + bob, 2, 3, '#f0abfc'); p(16, 6 + bob, 2, 3, '#f0abfc');
-        po(6, 12 + bob, 16, 12, '#4c1d95');
-        break;
-      case 'demon_lord': // Baran: Geschwungene Hörner + Flammenbrust
-        po(5, 1 + bob, 4, 6, '#dc2626'); po(19, 1 + bob, 4, 6, '#dc2626');
-        po(8, 5 + bob, 12, 7, '#7f1d1d');
-        p(11, 7 + bob, 2, 2, '#fde047'); p(15, 7 + bob, 2, 2, '#fde047');
-        po(5, 12 + bob, 18, 12, '#450a0a'); p(11, 15 + bob, 6, 5, '#fb923c');
-        break;
-      case 'architect': // System-Architekt: Geometrischer Halo + Kern
-        po(6, 3 + bob, 16, 18, '#1e293b');
-        p(9, 6 + bob, 10, 12, '#0f172a');
-        po(11, 9 + bob, 6, 6, '#facc15');
-        po(12, 1 + bob, 4, 2, '#38bdf8');
-        break;
-      case 'void_lord': // Leerenfürst: Schwebende Riss-Schultern
-        po(4, 9 + bob, 5, 8, '#be185d'); po(19, 9 + bob, 5, 8, '#be185d');
-        po(8, 4 + bob, 12, 19, '#311042');
-        p(11, 8 + bob, 6, 3, '#f472b6');
-        break;
-      case 'dragon_emperor': // Antares: Drachenkopf + Feuerkamm
-        po(5, 2 + bob, 18, 9, '#0e7490');
-        po(7, 0 + bob, 14, 3, '#22d3ee');
-        p(9, 6 + bob, 3, 2, '#fde047'); p(16, 6 + bob, 3, 2, '#fde047');
-        po(4, 11 + bob, 20, 13, '#164e63');
-        break;
-      case 'abyss_warden': // Abyss-Hüter: Kapuze + Kettenlaterne
-        po(7, 3 + bob, 14, 9, '#431407');
-        p(11, 7 + bob, 6, 2, '#fb923c');
-        po(5, 12 + bob, 18, 12, '#1c1917');
-        po(23, 14 + bob, 3, 5, '#f97316');
-        break;
-      case 'solarex_titan': // Solarex-Titan: Sonnenkranz + Goldpanzer
-        po(4, 2 + bob, 20, 4, '#fde047');
-        po(7, 6 + bob, 14, 18, '#65a30d');
-        p(10, 9 + bob, 8, 3, '#fef08a');
-        break;
-      case 'nebular_oracle': // Nebular-Orakel: Sternenkrone + Robe
-        po(9, 1 + bob, 10, 4, '#5eead4');
-        po(7, 5 + bob, 14, 19, '#115e59');
-        p(12, 10 + bob, 4, 4, '#99f6e4');
-        break;
-      case 'celestial_seraph': // Celestial-Seraph: Engelsflügel + Halo
-        po(1, 7 + bob, 6, 11, '#e0e7ff'); po(21, 7 + bob, 6, 11, '#e0e7ff');
-        po(9, 4 + bob, 10, 20, '#4f46e5');
-        p(10, 1 + bob, 8, 2, '#a5b4fc');
-        break;
-      case 'monarch_ashborn': // Ewiger Monarch Ashborn: Schatten-Monarch-Krone + Aura
-      default:
-        po(7, 1 + bob, 2, 5, '#e879f9'); po(13, 0 + bob, 2, 6, '#ffffff'); po(19, 1 + bob, 2, 5, '#e879f9');
-        po(8, 5 + bob, 12, 8, '#1e1b4b');
-        p(10, 8 + bob, 2, 2, '#e879f9'); p(16, 8 + bob, 2, 2, '#38bdf8');
-        po(5, 13 + bob, 18, 11, '#090d16');
-        p(12, 15 + bob, 4, 6, pulse ? '#e879f9' : '#38bdf8');
-        break;
-    }
-    return;
-  }
-
-  p(5, 23, 18, 3, silhouette ? 'rgba(0,0,0,0.9)' : 'rgba(2, 6, 23, 0.65)');
-  if (kind === 'slime') { po(5, 11, 18, 12, baseCol); p(9, 14, 3, 3, eyeCol); p(16, 14, 3, 3, eyeCol); }
-  else if (kind === 'spider') { po(7, 10, 14, 9, baseCol); p(10, 12, 2, 2, eyeCol); p(16, 12, 2, 2, eyeCol); p(3, 12, 4, 8, baseCol); p(21, 12, 4, 8, baseCol); }
-  else if (kind === 'serpent') { po(9, 5, 10, 18, baseCol); p(11, 8, 2, 2, eyeCol); p(15, 8, 2, 2, eyeCol); }
-  else if (kind === 'gargoyle' || kind === 'wyvern') { po(1, 7, 6, 10, baseCol); po(21, 7, 6, 10, baseCol); po(8, 6, 12, 16, baseCol); p(11, 9, 2, 2, eyeCol); p(15, 9, 2, 2, eyeCol); }
-  else if (kind === 'construct') { po(6, 5, 16, 18, '#475569'); p(10, 10, 8, 4, eyeCol); }
-  else if (kind === 'maw') { po(6, 6, 16, 17, baseCol); p(8, 13, 12, 5, '#09070d'); p(10, 12, 2, 2, '#f8fafc'); p(16, 12, 2, 2, '#f8fafc'); }
-  else if (kind === 'stalker') { po(9, 4, 10, 8, baseCol); p(11, 7, 2, 2, eyeCol); p(15, 7, 2, 2, eyeCol); po(7, 12, 14, 11, '#1e293b'); }
-  else { po(8, 4, 12, 8, baseCol); p(10, 7, 2, 2, eyeCol); p(16, 7, 2, 2, eyeCol); po(6, 12, 16, 11, '#1e293b'); }
-}
-
 function drawItemPixelArt(canvasId, item, silhouette = false) {
   const cv = document.getElementById(canvasId); if (!cv) return;
-  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const px = 4, rar = getRarityMeta(item.rarity), mainCol = silhouette ? '#1e293b' : (item.bossSetColor || rar.hex), accentCol = silhouette ? '#334155' : '#fef08a';
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c'); p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c'); p(x, y, w, h, col); };
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
   const art = item.art || 'sword';
-  if (art === 'catalyst') { po(8, 4, 8, 16, mainCol); p(10, 7, 4, 10, '#ffffff'); }
-  else if (art === 'helm' || art === 'bonehelm' || art === 'hood') { po(6, 7, 12, 11, mainCol); p(8, 12, 8, 3, '#09070d'); if (art === 'bonehelm') { po(5, 4, 3, 5, accentCol); po(16, 4, 3, 5, accentCol); } }
-  else if (art === 'armor') { po(5, 6, 14, 13, mainCol); p(10, 6, 4, 13, accentCol); }
-  else if (art === 'pants') { po(6, 6, 12, 5, mainCol); po(6, 11, 5, 9, mainCol); po(13, 11, 5, 9, mainCol); }
-  else if (art === 'boots') { po(6, 6, 5, 11, mainCol); po(6, 14, 9, 4, mainCol); po(14, 10, 5, 8, accentCol); }
-  else if (art === 'bow' || art === 'spearbow' || art === 'daggerbow') { ctx.strokeStyle = mainCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(10, 12, 8, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke(); }
-  else if (art === 'magestaff') { po(11, 5, 2, 16, '#7c3aed'); po(9, 2, 6, 5, mainCol); }
-  else { po(11, 3, 3, 14, mainCol); p(7, 15, 11, 2, accentCol); po(11, 17, 3, 4, '#451a03'); }
+  const rar = getRarityMeta(item.rarity);
+  const isSecret = item.rarity === 99;
+  const col = silhouette ? '#334155' : (item.bossSetColor || (isSecret ? '#e879f9' : rar.hex));
+  const shade = silhouette ? '#1e293b' : '#0f172a';
+  const hi = silhouette ? '#64748b' : '#f8fafc';
+  const g = Math.max(24, Math.floor(cv.width / 4));
+  const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
+  const po = (x, y, w, h, c) => {
+    p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c');
+    p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c');
+    p(x, y, w, h, c);
+  };
+
+  if (art === 'catalyst') {
+    po(14, 4, 4, 24, col); po(4, 14, 24, 4, col);
+    po(9, 9, 14, 14, shade); p(11, 11, 10, 10, col); p(13, 13, 4, 4, hi);
+    return;
+  }
+  if (art === 'hood' || art === 'helm' || art === 'bonehelm') {
+    po(8, 7, 16, 15, col);
+    p(10, 9, 12, 3, hi);
+    p(10, 15, 4, 3, '#05070c'); p(18, 15, 4, 3, '#05070c');
+    p(11, 16, 2, 1, '#38bdf8'); p(19, 16, 2, 1, '#38bdf8');
+    if (art === 'bonehelm') { po(5, 5, 4, 8, '#f8fafc'); po(23, 5, 4, 8, '#f8fafc'); }
+    if (art === 'helm') { po(14, 3, 4, 4, '#fbbf24'); }
+    if (art === 'hood') { po(6, 21, 20, 4, shade); }
+    return;
+  }
+  if (art === 'armor') {
+    po(7, 7, 18, 17, col);
+    po(3, 8, 5, 7, col); po(24, 8, 5, 7, col);
+    p(10, 10, 12, 2, hi);
+    p(13, 12, 6, 9, shade);
+    p(15, 13, 2, 7, '#fbbf24');
+    return;
+  }
+  if (art === 'pants') {
+    po(8, 6, 16, 5, '#fbbf24');
+    po(8, 11, 7, 14, col); po(17, 11, 7, 14, col);
+    p(10, 13, 2, 9, hi); p(19, 13, 2, 9, hi);
+    return;
+  }
+  if (art === 'boots') {
+    po(7, 6, 7, 13, col); po(7, 18, 12, 6, col);
+    po(18, 11, 6, 8, col); po(15, 18, 11, 6, col);
+    p(9, 8, 2, 9, hi); p(20, 13, 2, 5, hi);
+    return;
+  }
+  if (art === 'shield') {
+    po(7, 5, 18, 15, col); po(10, 20, 12, 5, col); po(13, 25, 6, 3, col);
+    p(10, 8, 12, 10, shade); p(15, 7, 2, 18, '#fbbf24'); p(9, 13, 14, 2, '#fbbf24');
+    return;
+  }
+  if (art === 'ring' || art === 'amulet') {
+    po(8, 9, 16, 14, '#fbbf24'); p(11, 12, 10, 8, '#070c18');
+    po(13, 5, 6, 5, col); p(15, 6, 2, 2, hi);
+    return;
+  }
+  if (art === 'rune' || art === 'tome') {
+    po(7, 5, 18, 22, shade); p(10, 8, 12, 16, col);
+    p(12, 11, 8, 2, hi); p(15, 11, 2, 9, hi); p(12, 18, 8, 2, hi);
+    return;
+  }
+  if (art === 'potion' || art === 'lantern') {
+    po(12, 4, 8, 4, '#cbd5e1'); po(10, 8, 12, 4, '#94a3b8');
+    po(7, 12, 18, 14, col); p(10, 15, 4, 7, hi);
+    return;
+  }
+  if (art === 'fang') {
+    po(9, 5, 14, 6, '#92400e'); po(11, 11, 10, 8, '#f8fafc'); po(13, 19, 6, 5, '#e2e8f0'); po(15, 24, 2, 4, hi);
+    return;
+  }
+  // Waffen mit Outline + Glanzkante
+  po(14, 3, 4, 17, col); p(15, 4, 1, 15, hi);
+  po(9, 19, 14, 3, '#fbbf24');
+  po(14, 22, 4, 7, '#78350f');
+  if (art === 'gsword' || art === 'twinaxe' || art === 'chainhammer') { po(12, 3, 8, 16, col); po(6, 18, 20, 4, '#fbbf24'); }
+  if (art === 'hammer' || art === 'axe' || art === 'morningstar') { po(7, 4, 18, 8, col); p(9, 6, 14, 3, hi); }
+  if (art === 'bow' || art === 'crossbow' || art === 'spearbow' || art === 'daggerbow') { po(6, 5, 4, 22, '#b45309'); p(10, 6, 2, 20, col); }
+  if (art === 'dualsword' || art === 'assassinsdagger') { po(8, 5, 3, 15, col); po(21, 5, 3, 15, col); }
+  if (art === 'magestaff') { po(10, 3, 12, 7, '#e879f9'); p(14, 5, 4, 3, hi); }
 }
 
 function drawChestPixelArt(canvasId, chestArt = 'wood') {
   const cv = document.getElementById(canvasId); if (!cv) return;
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const px = 4, pal = { wood: ['#92400e', '#fbbf24'], steel: ['#64748b', '#38bdf8'], diamond: ['#0284c7', '#e0f2fe'], vault: ['#6d28d9', '#facc15'], monarch: ['#1e1b4b', '#e879f9'], gold: ['#b45309', '#fef08a'] }[chestArt] || ['#92400e', '#fbbf24'];
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
-  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c'); p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c'); p(x, y, w, h, col); };
-  po(4, 6, 16, 13, pal[0]); p(4, 11, 16, 2, pal[1]); po(10, 9, 4, 6, pal[1]);
+  const g = Math.max(3, Math.floor(cv.width / 24));
+  const pal = {
+    wood:    { body: '#92400e', lid: '#b45309', trim: '#fbbf24', hi: '#fde68a' },
+    steel:   { body: '#475569', lid: '#64748b', trim: '#cbd5e1', hi: '#f8fafc' },
+    diamond: { body: '#0284c7', lid: '#38bdf8', trim: '#bae6fd', hi: '#ffffff' },
+    vault:   { body: '#581c87', lid: '#7e22ce', trim: '#facc15', hi: '#fae8ff' },
+    monarch: { body: '#1e1b4b', lid: '#4338ca', trim: '#e879f9', hi: '#ffffff' },
+    gold:    { body: '#b45309', lid: '#d97706', trim: '#fde047', hi: '#ffffff' }
+  }[chestArt] || { body: '#92400e', lid: '#b45309', trim: '#fbbf24', hi: '#fde68a' };
+  const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
+  const po = (x, y, w, h, c) => {
+    p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c');
+    p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c');
+    p(x, y, w, h, c);
+  };
+  po(3, 5, 18, 6, pal.lid);
+  p(5, 6, 14, 2, pal.hi);
+  po(3, 11, 18, 9, pal.body);
+  p(3, 10, 18, 2, pal.trim);
+  p(6, 5, 2, 15, pal.trim); p(16, 5, 2, 15, pal.trim);
+  po(10, 9, 4, 5, pal.trim); p(11, 10, 2, 2, '#05070c');
+}
+
+function drawHeroPixelArt(canvasId) {
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const g = 4;
+  const app = state.appearance || { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
+  const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm);
+  const eqChest = state.inventory.find(i => i.uid === state.equipped.chest);
+  const eqLegs = state.inventory.find(i => i.uid === state.equipped.legs);
+  const eqBoots = state.inventory.find(i => i.uid === state.equipped.boots);
+  const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
+  const eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
+  const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
+  const po = (x, y, w, h, c) => {
+    p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c');
+    p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c');
+    p(x, y, w, h, c);
+  };
+
+  // Umhang mit Kontur
+  po(6, 13, 16, 17, '#0f172a');
+  p(8, 15, 12, 13, app.trim + '44');
+
+  // Kopf & Haare
+  po(10, 5, 10, 9, '#fed7aa');
+  p(12, 9, 2, 2, '#09070d'); p(17, 9, 2, 2, '#09070d');
+  p(12, 9, 1, 1, '#ffffff'); p(17, 9, 1, 1, '#ffffff');
+  if (eqHelm) {
+    const hc = eqHelm.rarity === 99 ? '#e879f9' : (eqHelm.bossSetColor || getRarityMeta(eqHelm.rarity).hex);
+    po(9, 3, 12, 6, hc); p(11, 4, 8, 2, '#f8fafc');
+    if (eqHelm.art === 'bonehelm') { po(7, 2, 2, 5, '#f8fafc'); po(21, 2, 2, 5, '#f8fafc'); }
+  } else {
+    po(9, 3, 12, 4, app.hair); p(9, 6, 2, 5, app.hair);
+  }
+
+  // Torso / Brustpanzer
+  const chestCol = eqChest ? (eqChest.rarity === 99 ? '#e879f9' : (eqChest.bossSetColor || getRarityMeta(eqChest.rarity).hex)) : app.outfit;
+  po(9, 14, 12, 9, chestCol);
+  p(11, 15, 8, 2, '#f8fafc');
+  p(14, 16, 2, 6, app.trim);
+  // Schulterplatten
+  po(6, 14, 3, 5, chestCol); po(21, 14, 3, 5, chestCol);
+
+  // Arme
+  po(6, 19, 3, 6, '#fed7aa'); po(21, 19, 3, 6, '#fed7aa');
+
+  // Hose / Beine
+  const legCol = eqLegs ? (eqLegs.rarity === 99 ? '#e879f9' : (eqLegs.bossSetColor || getRarityMeta(eqLegs.rarity).hex)) : '#1e293b';
+  po(10, 23, 4, 8, legCol); po(16, 23, 4, 8, legCol);
+
+  // Stiefel
+  const bootCol = eqBoots ? (eqBoots.rarity === 99 ? '#e879f9' : (eqBoots.bossSetColor || getRarityMeta(eqBoots.rarity).hex)) : '#334155';
+  po(9, 31, 5, 5, bootCol); po(16, 31, 5, 5, bootCol);
+
+  // Waffe (rechts)
+  if (eqWeapon) {
+    const wc = eqWeapon.rarity === 99 ? '#e879f9' : getRarityMeta(eqWeapon.rarity).hex;
+    po(25, 5, 2, 20, wc); p(25, 6, 1, 16, '#ffffff');
+    po(23, 24, 6, 2, '#fbbf24');
+  }
+  // Zweite Hand / Catalyst (links)
+  if (eqAcc) {
+    const ac = eqAcc.elementKey && ELEMENTS[eqAcc.elementKey] ? ELEMENTS[eqAcc.elementKey].color : (eqAcc.rarity === 99 ? '#e879f9' : getRarityMeta(eqAcc.rarity).hex);
+    po(2, 16, 4, 8, ac); p(3, 18, 2, 4, '#ffffff');
+  }
 }
 
 /* ==========================================================================
-   9. HAUPT-RENDERING & TAB-NAVIGATION
+   GEGNER-SPRITES (BOSSE UNVERÄNDERT, NORMALE GEGNER MIT DETAIL & OUTLINES)
+   ========================================================================== */
+function drawEnemyPixelArt(canvasId, world, kind = 'skeleton', silhouette = false, animTimeSec = 0) {
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const wCol = (world && world.color) || '#94a3b8';
+
+  // BOSSE: EXAKT UNVERÄNDERT BEHALTEN (inkl. Aura-Ring & Funken)
+  if (kind === 'boss') {
+    const g = 4;
+    const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
+    const cx = 14 * g, cy = 14 * g, rot = animTimeSec * 1.4;
+    for (let i = 0; i < 16; i++) {
+      const ang = rot + (i * Math.PI * 2) / 16;
+      const rx = Math.round(cx + Math.cos(ang) * 11 * g), ry = Math.round(cy + Math.sin(ang) * 11 * g);
+      ctx.fillStyle = silhouette ? '#1e293b' : (i % 2 === 0 ? wCol : '#fde047');
+      ctx.fillRect(rx - 3, ry - 3, 6, 6);
+    }
+    const bodyCol = silhouette ? '#0f172a' : '#1e1b4b', trimCol = silhouette ? '#1e293b' : wCol, eyeCol = silhouette ? '#0f172a' : '#ef4444';
+    p(6, 3, 3, 5, trimCol); p(19, 3, 3, 5, trimCol); p(11, 2, 6, 3, '#fbbf24');
+    p(8, 6, 12, 8, bodyCol); p(10, 9, 3, 2, eyeCol); p(15, 9, 3, 2, eyeCol);
+    p(5, 14, 18, 9, bodyCol); p(13, 15, 2, 7, trimCol);
+    p(2, 13, 3, 8, trimCol); p(23, 13, 3, 8, trimCol);
+    p(8, 23, 4, 4, bodyCol); p(16, 23, 4, 4, bodyCol);
+    if (!silhouette) {
+      const sp = Math.sin(animTimeSec * 5) * 4;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(3 * g, (7 * g) + sp, 5, 5);
+      ctx.fillRect(23 * g, (9 * g) - sp, 5, 5);
+    }
+    return;
+  }
+
+  // NORMALE GEGNER: Feineres Grid, dunkle Outlines & Textur-Details
+  const g = 3;
+  const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
+  const po = (x, y, w, h, c) => {
+    p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c');
+    p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c');
+    p(x, y, w, h, c);
+  };
+  const body = silhouette ? '#1e293b' : wCol;
+  const dark = silhouette ? '#0f172a' : '#1e293b';
+  const eye  = silhouette ? '#0f172a' : '#ef4444';
+  const hi   = silhouette ? '#334155' : '#f8fafc';
+
+  if (kind === 'slime') {
+    po(7, 14, 20, 13, body);
+    p(10, 16, 8, 3, hi);
+    p(11, 20, 3, 3, eye); p(20, 20, 3, 3, eye);
+    p(15, 24, 4, 1, dark);
+    return;
+  }
+  if (kind === 'spider') {
+    po(11, 13, 12, 9, dark); p(13, 15, 8, 4, body);
+    p(13, 17, 2, 2, eye); p(19, 17, 2, 2, eye);
+    for (let i = 0; i < 4; i++) {
+      const yOff = 12 + i * 3;
+      p(5, yOff, 6, 2, body); p(23, yOff, 6, 2, body);
+      p(3, yOff + 2, 2, 4, dark); p(29, yOff + 2, 2, 4, dark);
+    }
+    return;
+  }
+  if (kind === 'serpent') {
+    po(6, 20, 10, 7, dark); po(13, 14, 10, 7, body); po(18, 7, 10, 8, body);
+    p(23, 9, 2, 2, eye); p(28, 11, 3, 1, '#ef4444');
+    return;
+  }
+  if (kind === 'wyvern') {
+    po(12, 11, 10, 10, body); po(19, 8, 8, 6, dark);
+    p(23, 10, 2, 2, eye);
+    po(2, 12, 10, 5, dark); po(22, 12, 10, 5, dark);
+    p(13, 21, 3, 5, hi); p(18, 21, 3, 5, hi);
+    return;
+  }
+  if (kind === 'construct' || kind === 'gargoyle') {
+    po(8, 5, 18, 21, dark);
+    p(11, 8, 12, 14, body);
+    p(12, 10, 3, 3, eye); p(19, 10, 3, 3, eye);
+    p(15, 14, 4, 5, '#fbbf24');
+    po(4, 9, 4, 10, body); po(26, 9, 4, 10, body);
+    return;
+  }
+  if (kind === 'maw') {
+    po(7, 8, 20, 18, dark);
+    p(10, 11, 14, 12, '#450a0a');
+    p(11, 11, 3, 4, hi); p(16, 11, 3, 4, hi); p(21, 11, 3, 4, hi);
+    p(11, 19, 3, 4, hi); p(16, 19, 3, 4, hi); p(21, 19, 3, 4, hi);
+    return;
+  }
+  // skeleton / mutant / stalker
+  po(10, 4, 14, 10, hi);
+  p(12, 7, 3, 3, eye); p(19, 7, 3, 3, eye);
+  p(13, 12, 8, 2, dark);
+  po(8, 14, 18, 10, body);
+  p(12, 16, 10, 2, hi); p(12, 20, 10, 2, hi);
+  po(5, 15, 3, 8, dark); po(26, 15, 3, 8, dark);
+  po(11, 24, 4, 5, dark); po(19, 24, 4, 5, dark);
+}
+
+/* ==========================================================================
+   9. RENDER-LOOP & START
    ========================================================================== */
 function renderCharacter() {
   const lang = getLang(), stats = computeStats();
   setTextIfExists('char-lvl', state.level);
   const needed = xpNeeded(state.level);
-  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LEVEL' : `${state.xp} / ${needed} XP`);
-  const xpBar = document.getElementById('xp-bar'); if (xpBar) xpBar.style.width = (state.level >= MAX_LEVEL ? 100 : Math.min(100, (state.xp / needed) * 100)) + '%';
+  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LVL' : `${state.xp} / ${needed} XP`);
+  const xpBar = document.getElementById('xp-bar'); if (xpBar) xpBar.style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / needed) * 100)}%`;
   setTextIfExists('char-streak-val', state.streak);
   setTextIfExists('char-streak-boost', stats.streakBoostPct > 0 ? `+${stats.streakBoostPct}% All Stats` : '+0% All Stats');
-  setTextIfExists('sub-hp', t('levelGrowth')); setTextIfExists('sub-str', t('dmgStat'));
   setTextIfExists('stat-hp', stats.hp); setTextIfExists('stat-def', stats.def); setTextIfExists('stat-str', stats.str); setTextIfExists('stat-agi', stats.agi);
+  setTextIfExists('sub-hp', t('levelGrowth')); setTextIfExists('sub-str', t('dmgStat'));
   setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`); setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
   setTextIfExists('inv-count', state.inventory.length); setTextIfExists('chest-inv-count', (state.chestInventory || []).length);
 
   const auraEl = document.getElementById('hero-aura');
   if (auraEl) {
     const eqItems = Object.values(state.equipped).map(uid => state.inventory.find(i => i.uid === uid)).filter(Boolean);
-    const hasSecret = eqItems.some(i => i.rarity === 99), maxR = eqItems.reduce((m, i) => Math.max(m, i.rarity === 99 ? 13 : i.rarity), 0);
-    if (hasSecret || maxR >= 5) { auraEl.classList.add('active'); auraEl.style.background = hasSecret ? 'radial-gradient(circle, rgba(232,121,249,0.75) 0%, rgba(56,189,248,0.35) 55%, transparent 75%)' : `radial-gradient(circle, ${getRarityMeta(maxR).hex}88 0%, transparent 75%)`; }
-    else auraEl.classList.remove('active');
+    const hasSecret = eqItems.some(i => i.rarity === 99);
+    const highestR = eqItems.reduce((m, i) => Math.max(m, i.rarity === 99 ? 13 : i.rarity), -1);
+    if (hasSecret || highestR >= 5) {
+      const aCol = hasSecret ? '#e879f9' : getRarityMeta(highestR).hex;
+      auraEl.style.background = `radial-gradient(circle, ${aCol} 0%, transparent 72%)`;
+      auraEl.classList.add('active');
+    } else {
+      auraEl.classList.remove('active');
+    }
   }
 
+  const slots = ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'];
+  slots.forEach(sl => {
+    const slotEl = document.getElementById('slot-' + sl), cvId = 'slot-ico-' + sl, item = state.inventory.find(i => i.uid === state.equipped[sl]);
+    if (slotEl) {
+      slotEl.className = 'equip-slot ' + (item ? getRarityMeta(item.rarity).cls : '');
+      const valEl = slotEl.querySelector('.slot-val');
+      if (valEl) valEl.textContent = item ? tplName(item) : (lang === 'de' ? 'Leer' : 'Empty');
+    }
+    if (item) drawItemPixelArt(cvId, item);
+    else { const cv = document.getElementById(cvId); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  });
   const setBox = document.getElementById('active-set-bonus-box');
   if (setBox) {
-    if (stats.setBonus) { const b = stats.setBonus.bonus; setBox.style.display = 'block'; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${b.hp}% HP, +${b.str}% STR, +${b.def}% DEF, +${b.agi}% AGI`; }
+    if (stats.setBonus) { setBox.style.display = 'block'; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`; }
     else setBox.style.display = 'none';
   }
-  ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(sl => {
-    const slotEl = document.getElementById('slot-' + sl), it = state.inventory.find(i => i.uid === state.equipped[sl]), cvId = 'slot-ico-' + sl;
-    if (!slotEl) return;
-    const valEl = slotEl.querySelector('.slot-val');
-    if (it) { const rar = getRarityMeta(it.rarity); slotEl.style.borderColor = rar.hex; if (valEl) { valEl.textContent = tplName(it); valEl.style.color = rar.hex; } drawItemPixelArt(cvId, it); }
-    else { slotEl.style.borderColor = 'var(--border)'; if (valEl) { valEl.textContent = lang === 'de' ? 'Leer' : 'Empty'; valEl.style.color = 'var(--muted)'; } const cv = document.getElementById(cvId); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
-  });
   drawHeroPixelArt('hero-canvas');
 }
 
-function applyStaticLabels() {
-  setTextIfExists('hdr-sub', t('sub')); setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest'));
-  setTextIfExists('lbl-habits-title', t('habitsTitle')); setTextIfExists('lbl-new-habit', t('newHabit')); setTextIfExists('lbl-rand-quest-title', t('randQuestTitle'));
-  setTextIfExists('lbl-rand-quest-sub', t('randQuestSub')); setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn'));
-  setTextIfExists('lbl-auto-equip', t('autoEquip')); setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn'));
-  setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn')); setTextIfExists('lbl-slot-helm', t('slotHelm')); setTextIfExists('lbl-slot-chest', t('slotChest'));
-  setTextIfExists('lbl-slot-legs', t('slotLegs')); setTextIfExists('lbl-slot-boots', t('slotBoots')); setTextIfExists('lbl-slot-weapon', t('slotWeapon'));
-  setTextIfExists('lbl-slot-accessory', t('slotAcc')); setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor'));
-  setTextIfExists('nav-lbl-quests', t('quests')); setTextIfExists('nav-lbl-char', t('char')); setTextIfExists('nav-lbl-dungeons', t('dungeons'));
+function applyStaticTranslations() {
+  setTextIfExists('hdr-sub', t('sub')); setTextIfExists('nav-lbl-quests', t('quests')); setTextIfExists('nav-lbl-char', t('char')); setTextIfExists('nav-lbl-dungeons', t('dungeons'));
+  setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest')); setTextIfExists('lbl-habits-title', t('habitsTitle'));
+  setTextIfExists('lbl-new-habit', t('newHabit')); setTextIfExists('lbl-rand-quest-title', t('randQuestTitle')); setTextIfExists('lbl-rand-quest-sub', t('randQuestSub'));
+  setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn')); setTextIfExists('lbl-auto-equip', t('autoEquip'));
+  setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn')); setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn'));
+  setTextIfExists('lbl-slot-helm', t('slotHelm')); setTextIfExists('lbl-slot-chest', t('slotChest')); setTextIfExists('lbl-slot-legs', t('slotLegs'));
+  setTextIfExists('lbl-slot-boots', t('slotBoots')); setTextIfExists('lbl-slot-weapon', t('slotWeapon')); setTextIfExists('lbl-slot-accessory', t('slotAcc'));
+  setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor'));
   const godBadge = document.getElementById('god-badge');
   if (godBadge) godBadge.style.display = state.godMode ? 'inline-flex' : 'none';
 }
-function renderAll() { setTextIfExists('coin-count', state.coins); applyStaticLabels(); renderCharacter(); renderQuests(); renderDungeonPath(); }
+function renderAll() { setTextIfExists('coin-count', state.coins); applyStaticTranslations(); renderCharacter(); renderQuests(); renderDungeonPath(); }
 function switchTab(tabName) {
-  battleState.busy = false;
-  battleState.bossIntroCharging = false;
-  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + tabName)?.classList.add('active');
-  document.getElementById('nav-' + tabName)?.classList.add('active');
+  ['habits', 'char', 'dungeons'].forEach(k => {
+    document.getElementById('tab-' + k)?.classList.toggle('active', k === tabName);
+    document.getElementById('nav-' + k)?.classList.toggle('active', k === tabName);
+  });
   renderAll();
 }
 setInterval(() => { if (document.getElementById('tab-habits')?.classList.contains('active')) renderQuests(); }, 30000);
