@@ -108,9 +108,6 @@ const WEEK_PALETTE = [
   { bg: '#7c3aed', border: '#c084fc', text: '#ffffff', name: 'Violett' }
 ];
 
-/* ==========================================================================
-   2. ELEMENTE & CATALYSTS (GEBUFFT: 15-30% EXTRA DAMAGE SECOND-HIT)
-   ========================================================================== */
 const ELEMENTS = {
   heat:      { key: 'heat',      de: 'Feuer (Heat)',     en: 'Heat',      color: '#f97316', secondHitPct: 22, delayMs: 360 },
   frost:     { key: 'frost',     de: 'Eis (Frost)',      en: 'Frost',     color: '#38bdf8', secondHitPct: 18, delayMs: 390 },
@@ -122,9 +119,6 @@ const ELEMENTS = {
   sunfire:   { key: 'sunfire',   de: 'Sonnenglut',       en: 'Sunfire',   color: '#fb7185', secondHitPct: 30, delayMs: 340 }
 };
 
-/* ==========================================================================
-   3. SELTENHEITEN (INKL. 3 NEUER STUFEN + 0,9% GEHEIMNIS)
-   ========================================================================== */
 const RARITIES = [
   { id: 0,  de: 'Gewöhnlich',   en: 'Common',       mult: 1.0,   sell: 15,    cls: 'r-0',  hex: '#9ca3af' },
   { id: 1,  de: 'Ungewöhnlich', en: 'Uncommon',     mult: 1.35,  sell: 35,    cls: 'r-1',  hex: '#22c55e' },
@@ -153,18 +147,18 @@ const SECRET_RARITY = {
 };
 
 const ITEM_TEMPLATES = [
-  { id: 'h_light',  slot: 'helm', type: 'Light',  de: 'Kapuze der Schatten',   en: 'Shadow Hood',        art: 'hood',   str: 2,  agi: 9 },
-  { id: 'h_med',    slot: 'helm', type: 'Medium', de: 'Kettenhaube',           en: 'Chain Coif',         art: 'helm',   str: 5,  agi: 3 },
-  { id: 'h_heavy',  slot: 'helm', type: 'Heavy',  de: 'Eisen-Vollhelm',        en: 'Iron Greathelm',     art: 'helm',   str: 10, agi: -4 },
-  { id: 'c_light',  slot: 'chest', type: 'Light',  de: 'Lederwams',            en: 'Leather Tunic',      art: 'armor',  str: 3,  agi: 10 },
-  { id: 'c_med',    slot: 'chest', type: 'Medium', de: 'Kettenhemd',           en: 'Mail Hauberk',       art: 'armor',  str: 7,  agi: 3 },
-  { id: 'c_heavy',  slot: 'chest', type: 'Heavy',  de: 'Plattenpanzer',        en: 'Plate Cuirass',      art: 'armor',  str: 15, agi: -6 },
-  { id: 'l_light',  slot: 'legs', type: 'Light',  de: 'Späherhose',           en: 'Scout Breeches',     art: 'pants',  str: 1,  agi: 9 },
-  { id: 'l_med',    slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz',     en: 'Mail Leggings',      art: 'pants',  str: 5,  agi: 2 },
-  { id: 'l_heavy',  slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 11, agi: -5 },
-  { id: 'b_light',  slot: 'boots', type: 'Light',  de: 'Leichtstiefel',        en: 'Light Boots',        art: 'boots',  str: 1,  agi: 12 },
-  { id: 'b_med',    slot: 'boots', type: 'Medium', de: 'Reiterstiefel',        en: 'Rider Boots',        art: 'boots',  str: 4,  agi: 5 },
-  { id: 'b_heavy',  slot: 'boots', type: 'Heavy',  de: 'Eisenstiefel',         en: 'Iron Sabatons',      art: 'boots',  str: 9,  agi: -4 },
+  { id: 'h_light',  slot: 'helm', type: 'Light',  de: 'Kapuze der Schatten',   en: 'Shadow Hood',        art: 'hood',        str: 2,  agi: 9 },
+  { id: 'h_med',    slot: 'helm', type: 'Medium', de: 'Kettenhaube',           en: 'Chain Coif',         art: 'coif',        str: 5,  agi: 3 },
+  { id: 'h_heavy',  slot: 'helm', type: 'Heavy',  de: 'Eisen-Vollhelm',        en: 'Iron Greathelm',     art: 'helm',        str: 10, agi: -4 },
+  { id: 'c_light',  slot: 'chest', type: 'Light',  de: 'Lederwams',            en: 'Leather Tunic',      art: 'tunic',       str: 3,  agi: 10 },
+  { id: 'c_med',    slot: 'chest', type: 'Medium', de: 'Kettenhemd',           en: 'Mail Hauberk',       art: 'chainmail',   str: 7,  agi: 3 },
+  { id: 'c_heavy',  slot: 'chest', type: 'Heavy',  de: 'Plattenpanzer',        en: 'Plate Cuirass',      art: 'plate',       str: 15, agi: -6 },
+  { id: 'l_light',  slot: 'legs', type: 'Light',  de: 'Späherhose',           en: 'Scout Breeches',     art: 'pants_light', str: 1,  agi: 9 },
+  { id: 'l_med',    slot: 'legs', type: 'Medium', de: 'Kettenbeinschutz',     en: 'Mail Leggings',      art: 'pants_mail',  str: 5,  agi: 2 },
+  { id: 'l_heavy',  slot: 'legs', type: 'Heavy',  de: 'Beinpanzer',           en: 'Heavy Greaves',      art: 'greaves',     str: 11, agi: -5 },
+  { id: 'b_light',  slot: 'boots', type: 'Light',  de: 'Leichtstiefel',        en: 'Light Boots',        art: 'boots_light', str: 1,  agi: 12 },
+  { id: 'b_med',    slot: 'boots', type: 'Medium', de: 'Reiterstiefel',        en: 'Rider Boots',        art: 'boots_rider', str: 4,  agi: 5 },
+  { id: 'b_heavy',  slot: 'boots', type: 'Heavy',  de: 'Eisenstiefel',         en: 'Iron Sabatons',      art: 'boots_heavy', str: 9,  agi: -4 },
   { id: 'w_dagger', slot: 'weapon', type: 'Dolch',       de: 'Giftdolch',        en: 'Dagger',       art: 'dagger',      str: 9,  agi: 16 },
   { id: 'w_sword',  slot: 'weapon', type: 'Schwert',     de: 'Ritterschwert',    en: 'Sword',        art: 'sword',       str: 16, agi: 6 },
   { id: 'w_gsword', slot: 'weapon', type: 'Großschwert', de: 'Großschwert',      en: 'Greatsword',   art: 'gsword',      str: 28, agi: -8 },
@@ -186,21 +180,21 @@ const ITEM_TEMPLATES = [
 ];
 
 const BOSS_ARMOR_SETS = {
-  10:  { key: 'set_baruka',    de: 'Baruka-Knochenset',    en: 'Baruka Bone Set',     rarity: 2,  bonus: { hp: 6, str: 6, def: 6, agi: 4 },    color: '#e2e8f0', parts: { helm: ['Knochenhelm', 'Bone Helm', 'bonehelm'], chest: ['Knochenbrustplatte', 'Bone Chestplate', 'armor'], legs: ['Knochenhose', 'Bone Greaves', 'pants'], boots: ['Knochenschuhe', 'Bone Boots', 'boots'] } },
-  20:  { key: 'set_necros',    de: 'Seuchenkoloss-Set',    en: 'Blight Set',          rarity: 3,  bonus: { hp: 8, str: 8, def: 7, agi: 5 },    color: '#4ade80', parts: { helm: ['Seuchenhelm', 'Blight Helm', 'bonehelm'], chest: ['Seuchenbrustplatte', 'Blight Chestplate', 'armor'], legs: ['Seuchenhose', 'Blight Greaves', 'pants'], boots: ['Seuchenschuhe', 'Blight Boots', 'boots'] } },
-  30:  { key: 'set_forest',    de: 'Waldwächter-Set',      en: 'Forest Set',          rarity: 3,  bonus: { hp: 9, str: 7, def: 8, agi: 9 },    color: '#a3e635', parts: { helm: ['Waldhelm', 'Forest Helm', 'hood'], chest: ['Waldbrustplatte', 'Forest Chestplate', 'armor'], legs: ['Waldhose', 'Forest Greaves', 'pants'], boots: ['Waldschuhe', 'Forest Boots', 'boots'] } },
-  40:  { key: 'set_igris',     de: 'Blutritter-Set',       en: 'Blood Knight Set',    rarity: 4,  bonus: { hp: 11, str: 12, def: 10, agi: 7 },  color: '#ef4444', parts: { helm: ['Bluthelm', 'Blood Helm', 'helm'], chest: ['Blutbrustplatte', 'Blood Chestplate', 'armor'], legs: ['Bluthose', 'Blood Greaves', 'pants'], boots: ['Blutschuhe', 'Blood Boots', 'boots'] } },
-  50:  { key: 'set_sillad',    de: 'Frostmonarch-Set',     en: 'Frost Monarch Set',   rarity: 4,  bonus: { hp: 12, str: 11, def: 13, agi: 9 },  color: '#38bdf8', parts: { helm: ['Frosthelm', 'Frost Helm', 'helm'], chest: ['Frostkristall-Brustplatte', 'Frost Plate', 'armor'], legs: ['Frosthose', 'Frost Greaves', 'pants'], boots: ['Frostschuhe', 'Frost Boots', 'boots'] } },
-  60:  { key: 'set_beru',      de: 'Chitinkönig-Set',      en: 'Chitin King Set',     rarity: 5,  bonus: { hp: 14, str: 14, def: 12, agi: 12 }, color: '#c084fc', parts: { helm: ['Chitinhelm', 'Chitin Helm', 'bonehelm'], chest: ['Chitin-Brustplatte', 'Chitin Plate', 'armor'], legs: ['Chitinhose', 'Chitin Greaves', 'pants'], boots: ['Chitinschuhe', 'Chitin Boots', 'boots'] } },
-  70:  { key: 'set_baran',     de: 'Höllenfürst-Set',      en: 'Demon Lord Set',      rarity: 5,  bonus: { hp: 15, str: 16, def: 14, agi: 11 }, color: '#f87171', parts: { helm: ['Dämonenhelm', 'Demon Helm', 'bonehelm'], chest: ['Dämonen-Brustplatte', 'Demon Plate', 'armor'], legs: ['Dämonenhose', 'Demon Greaves', 'pants'], boots: ['Dämonenschuhe', 'Demon Boots', 'boots'] } },
-  80:  { key: 'set_arch',      de: 'Architekten-Set',      en: 'Architect Set',       rarity: 6,  bonus: { hp: 17, str: 16, def: 17, agi: 16 }, color: '#facc15', parts: { helm: ['Architekten-Helm', 'Architect Helm', 'helm'], chest: ['Architekten-Brustplatte', 'Architect Plate', 'armor'], legs: ['Architekten-Hose', 'Architect Greaves', 'pants'], boots: ['Architekten-Schuhe', 'Architect Boots', 'boots'] } },
-  90:  { key: 'set_void',      de: 'Leerenfürst-Set',      en: 'Void Lord Set',       rarity: 6,  bonus: { hp: 18, str: 19, def: 17, agi: 18 }, color: '#f472b6', parts: { helm: ['Leerenhelm', 'Void Helm', 'hood'], chest: ['Leeren-Brustplatte', 'Void Plate', 'armor'], legs: ['Leerenhose', 'Void Greaves', 'pants'], boots: ['Leerenschuhe', 'Void Boots', 'boots'] } },
-  100: { key: 'set_antares',   de: 'Drachenkaiser-Set',    en: 'Dragon Emperor Set',  rarity: 7,  bonus: { hp: 21, str: 22, def: 20, agi: 19 }, color: '#06b6d4', parts: { helm: ['Drachenkaiser-Helm', 'Dragon Helm', 'bonehelm'], chest: ['Drachenkaiser-Brustplatte', 'Dragon Plate', 'armor'], legs: ['Drachenkaiser-Hose', 'Dragon Greaves', 'pants'], boots: ['Drachenkaiser-Schuhe', 'Dragon Boots', 'boots'] } },
-  110: { key: 'set_abyss',     de: 'Abyss-Set',            en: 'Abyss Set',           rarity: 8,  bonus: { hp: 24, str: 25, def: 23, agi: 22 }, color: '#f97316', parts: { helm: ['Abyss-Helm', 'Abyss Helm', 'hood'], chest: ['Abyss-Brustplatte', 'Abyss Plate', 'armor'], legs: ['Abyss-Hose', 'Abyss Greaves', 'pants'], boots: ['Abyss-Schuhe', 'Abyss Boots', 'boots'] } },
-  120: { key: 'set_solarex',   de: 'Solarex-Set',          en: 'Solarex Set',         rarity: 9,  bonus: { hp: 26, str: 28, def: 25, agi: 24 }, color: '#84cc16', parts: { helm: ['Solarex-Helm', 'Solarex Helm', 'bonehelm'], chest: ['Solarex-Brustplatte', 'Solarex Plate', 'armor'], legs: ['Solarex-Hose', 'Solarex Greaves', 'pants'], boots: ['Solarex-Schuhe', 'Solarex Boots', 'boots'] } },
-  130: { key: 'set_nebular',   de: 'Nebular-Set',          en: 'Nebular Set',         rarity: 10, bonus: { hp: 28, str: 31, def: 28, agi: 27 }, color: '#14b8a6', parts: { helm: ['Nebular-Helm', 'Nebular Helm', 'hood'], chest: ['Nebular-Brustplatte', 'Nebular Plate', 'armor'], legs: ['Nebular-Hose', 'Nebular Greaves', 'pants'], boots: ['Nebular-Schuhe', 'Nebular Boots', 'boots'] } },
-  140: { key: 'set_celestial', de: 'Celestial-Set',        en: 'Celestial Set',       rarity: 11, bonus: { hp: 31, str: 34, def: 31, agi: 30 }, color: '#6366f1', parts: { helm: ['Celestial-Helm', 'Celestial Helm', 'bonehelm'], chest: ['Celestial-Brustplatte', 'Celestial Plate', 'armor'], legs: ['Celestial-Hose', 'Celestial Greaves', 'pants'], boots: ['Celestial-Schuhe', 'Celestial Boots', 'boots'] } },
-  150: { key: 'set_ashborn',   de: 'Monarchen-Set',        en: 'Monarch Set',         rarity: 12, bonus: { hp: 36, str: 40, def: 36, agi: 34 }, color: '#ffffff', parts: { helm: ['Monarchen-Helm', 'Monarch Helm', 'bonehelm'], chest: ['Monarchen-Brustplatte', 'Monarch Plate', 'armor'], legs: ['Monarchen-Hose', 'Monarch Greaves', 'pants'], boots: ['Monarchen-Schuhe', 'Monarch Boots', 'boots'] } }
+  10:  { key: 'set_baruka',    de: 'Baruka-Knochenset',    en: 'Baruka Bone Set',     rarity: 2,  bonus: { hp: 6, str: 6, def: 6, agi: 4 },    color: '#e2e8f0', parts: { helm: ['Knochenhelm', 'Bone Helm', 'bonehelm'], chest: ['Knochenbrustplatte', 'Bone Chestplate', 'plate'], legs: ['Knochenhose', 'Bone Greaves', 'greaves'], boots: ['Knochenschuhe', 'Bone Boots', 'boots_heavy'] } },
+  20:  { key: 'set_necros',    de: 'Seuchenkoloss-Set',    en: 'Blight Set',          rarity: 3,  bonus: { hp: 8, str: 8, def: 7, agi: 5 },    color: '#4ade80', parts: { helm: ['Seuchenhelm', 'Blight Helm', 'bonehelm'], chest: ['Seuchenbrustplatte', 'Blight Chestplate', 'plate'], legs: ['Seuchenhose', 'Blight Greaves', 'greaves'], boots: ['Seuchenschuhe', 'Blight Boots', 'boots_heavy'] } },
+  30:  { key: 'set_forest',    de: 'Waldwächter-Set',      en: 'Forest Set',          rarity: 3,  bonus: { hp: 9, str: 7, def: 8, agi: 9 },    color: '#a3e635', parts: { helm: ['Waldhelm', 'Forest Helm', 'hood'], chest: ['Waldbrustplatte', 'Forest Chestplate', 'chainmail'], legs: ['Waldhose', 'Forest Greaves', 'pants_mail'], boots: ['Waldschuhe', 'Forest Boots', 'boots_rider'] } },
+  40:  { key: 'set_igris',     de: 'Blutritter-Set',       en: 'Blood Knight Set',    rarity: 4,  bonus: { hp: 11, str: 12, def: 10, agi: 7 },  color: '#ef4444', parts: { helm: ['Bluthelm', 'Blood Helm', 'helm'], chest: ['Blutbrustplatte', 'Blood Chestplate', 'plate'], legs: ['Bluthose', 'Blood Greaves', 'greaves'], boots: ['Blutschuhe', 'Blood Boots', 'boots_heavy'] } },
+  50:  { key: 'set_sillad',    de: 'Frostmonarch-Set',     en: 'Frost Monarch Set',   rarity: 4,  bonus: { hp: 12, str: 11, def: 13, agi: 9 },  color: '#38bdf8', parts: { helm: ['Frosthelm', 'Frost Helm', 'helm'], chest: ['Frostkristall-Brustplatte', 'Frost Plate', 'plate'], legs: ['Frosthose', 'Frost Greaves', 'greaves'], boots: ['Frostschuhe', 'Frost Boots', 'boots_heavy'] } },
+  60:  { key: 'set_beru',      de: 'Chitinkönig-Set',      en: 'Chitin King Set',     rarity: 5,  bonus: { hp: 14, str: 14, def: 12, agi: 12 }, color: '#c084fc', parts: { helm: ['Chitinhelm', 'Chitin Helm', 'bonehelm'], chest: ['Chitin-Brustplatte', 'Chitin Plate', 'plate'], legs: ['Chitinhose', 'Chitin Greaves', 'greaves'], boots: ['Chitinschuhe', 'Chitin Boots', 'boots_heavy'] } },
+  70:  { key: 'set_baran',     de: 'Höllenfürst-Set',      en: 'Demon Lord Set',      rarity: 5,  bonus: { hp: 15, str: 16, def: 14, agi: 11 }, color: '#f87171', parts: { helm: ['Dämonenhelm', 'Demon Helm', 'bonehelm'], chest: ['Dämonen-Brustplatte', 'Demon Plate', 'plate'], legs: ['Dämonenhose', 'Demon Greaves', 'greaves'], boots: ['Dämonenschuhe', 'Demon Boots', 'boots_heavy'] } },
+  80:  { key: 'set_arch',      de: 'Architekten-Set',      en: 'Architect Set',       rarity: 6,  bonus: { hp: 17, str: 16, def: 17, agi: 16 }, color: '#facc15', parts: { helm: ['Architekten-Helm', 'Architect Helm', 'helm'], chest: ['Architekten-Brustplatte', 'Architect Plate', 'plate'], legs: ['Architekten-Hose', 'Architect Greaves', 'greaves'], boots: ['Architekten-Schuhe', 'Architect Boots', 'boots_heavy'] } },
+  90:  { key: 'set_void',      de: 'Leerenfürst-Set',      en: 'Void Lord Set',       rarity: 6,  bonus: { hp: 18, str: 19, def: 17, agi: 18 }, color: '#f472b6', parts: { helm: ['Leerenhelm', 'Void Helm', 'hood'], chest: ['Leeren-Brustplatte', 'Void Plate', 'chainmail'], legs: ['Leerenhose', 'Void Greaves', 'pants_mail'], boots: ['Leerenschuhe', 'Void Boots', 'boots_rider'] } },
+  100: { key: 'set_antares',   de: 'Drachenkaiser-Set',    en: 'Dragon Emperor Set',  rarity: 7,  bonus: { hp: 21, str: 22, def: 20, agi: 19 }, color: '#06b6d4', parts: { helm: ['Drachenkaiser-Helm', 'Dragon Helm', 'bonehelm'], chest: ['Drachenkaiser-Brustplatte', 'Dragon Plate', 'plate'], legs: ['Drachenkaiser-Hose', 'Dragon Greaves', 'greaves'], boots: ['Drachenkaiser-Schuhe', 'Dragon Boots', 'boots_heavy'] } },
+  110: { key: 'set_abyss',     de: 'Abyss-Set',            en: 'Abyss Set',           rarity: 8,  bonus: { hp: 24, str: 25, def: 23, agi: 22 }, color: '#f97316', parts: { helm: ['Abyss-Helm', 'Abyss Helm', 'hood'], chest: ['Abyss-Brustplatte', 'Abyss Plate', 'chainmail'], legs: ['Abyss-Hose', 'Abyss Greaves', 'pants_mail'], boots: ['Abyss-Schuhe', 'Abyss Boots', 'boots_rider'] } },
+  120: { key: 'set_solarex',   de: 'Solarex-Set',          en: 'Solarex Set',         rarity: 9,  bonus: { hp: 26, str: 28, def: 25, agi: 24 }, color: '#84cc16', parts: { helm: ['Solarex-Helm', 'Solarex Helm', 'bonehelm'], chest: ['Solarex-Brustplatte', 'Solarex Plate', 'plate'], legs: ['Solarex-Hose', 'Solarex Greaves', 'greaves'], boots: ['Solarex-Schuhe', 'Solarex Boots', 'boots_heavy'] } },
+  130: { key: 'set_nebular',   de: 'Nebular-Set',          en: 'Nebular Set',         rarity: 10, bonus: { hp: 28, str: 31, def: 28, agi: 27 }, color: '#14b8a6', parts: { helm: ['Nebular-Helm', 'Nebular Helm', 'hood'], chest: ['Nebular-Brustplatte', 'Nebular Plate', 'chainmail'], legs: ['Nebular-Hose', 'Nebular Greaves', 'pants_mail'], boots: ['Nebular-Schuhe', 'Nebular Boots', 'boots_rider'] } },
+  140: { key: 'set_celestial', de: 'Celestial-Set',        en: 'Celestial Set',       rarity: 11, bonus: { hp: 31, str: 34, def: 31, agi: 30 }, color: '#6366f1', parts: { helm: ['Celestial-Helm', 'Celestial Helm', 'bonehelm'], chest: ['Celestial-Brustplatte', 'Celestial Plate', 'plate'], legs: ['Celestial-Hose', 'Celestial Greaves', 'greaves'], boots: ['Celestial-Schuhe', 'Celestial Boots', 'boots_heavy'] } },
+  150: { key: 'set_ashborn',   de: 'Monarchen-Set',        en: 'Monarch Set',         rarity: 12, bonus: { hp: 36, str: 40, def: 36, agi: 34 }, color: '#ffffff', parts: { helm: ['Monarchen-Helm', 'Monarch Helm', 'bonehelm'], chest: ['Monarchen-Brustplatte', 'Monarch Plate', 'plate'], legs: ['Monarchen-Hose', 'Monarch Greaves', 'greaves'], boots: ['Monarchen-Schuhe', 'Monarch Boots', 'boots_heavy'] } }
 };
 
 const FUSION_RECIPES = [
