@@ -1349,415 +1349,397 @@ async function mwHandleEnemyDefeated(enemy) {
 }
 
 function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry, specialItem, catalystItem = null) {
-  const lang = getLang(), rar = specialItem ? getRarityMeta(specialItem.rarity) : null, catRar = catalystItem ? getRarityMeta(catalystItem.rarity) : null, setDef = BOSS_ARMOR_SETS[floor];
-  pushModal(lang === 'de' ? '🏆 BOSS BESIEGT' : '🏆 BOSS DEFEATED', `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 ${escapeHtml(bossName)} ${lang === 'de' ? 'besiegt!' : 'Defeated!'}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.84rem; font-weight:800;"><span style="color:var(--gold);">+${state.godMode ? 0 : coinsEarned} 🪙</span> • <span style="color:var(--cyan);">+${xpEarned} XP</span></div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-chest-cv" width="96" height="96" style="width:52px; height:52px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.74rem; color:var(--muted);">${lang === 'de' ? 'Im Truhen-Inventar gespeichert.' : 'Saved in Chest Inventory.'}</div></div></div>${specialItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-item-cv" width="96" height="96" style="width:52px; height:52px;"></canvas><div><div style="font-weight:800; color:${rar.hex};">👑 ${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.74rem; color:#e9d5ff;">${escapeHtml(setDef ? setDef[lang] : 'Boss-Set')} • ⚔️ +${specialItem.str}</div></div></div>` : ''}${catalystItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${catRar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-cat-cv" width="96" height="96" style="width:52px; height:52px;"></canvas><div><div style="font-weight:800; color:${catRar.hex};">✨ ${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.74rem; color:var(--cyan);">Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="finishBattleWindow(true)">✅ ${lang === 'de' ? 'Belohnung einsammeln' : 'Claim Rewards'}</button></div>`, () => { drawChestPixelArt('boss-rew-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('boss-rew-item-cv', specialItem); if (catalystItem) drawItemPixelArt('boss-rew-cat-cv', catalystItem); });
+  const lang = getLang(), rar = specialItem ? getRarityMeta(specialItem.rarity) : null, catRar = catalystItem ? getRarityMeta(catalystItem.rarity) : null;
+  const setHTML = specialItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${rar.hex}; border-radius:12px; padding:9px; margin-bottom:8px;"><canvas id="boss-set-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div style="text-align:left;"><div style="font-size:0.7rem; color:#e9d5ff; font-weight:800;">👑 BOSS-SET-DROP!</div><div style="font-weight:800; color:${rar.hex};">${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.72rem; color:var(--muted);">⚔️ +${specialItem.str} | 💨 +${specialItem.agi}</div></div></div>` : '';
+  const catHTML = catalystItem ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid ${catRar.hex}; border-radius:12px; padding:9px; margin-bottom:8px;"><canvas id="boss-cat-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div style="text-align:left;"><div style="font-size:0.7rem; color:${ELEMENTS[catalystItem.elementKey]?.color || '#38bdf8'}; font-weight:800;">✨ ELEMENT-CATALYST-DROP!</div><div style="font-weight:800; color:${catRar.hex};">${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.72rem; color:var(--muted);">Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : '';
+  pushModal(`👑 ${lang === 'de' ? 'Boss besiegt!' : 'Boss Defeated!'}`, `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">${escapeHtml(bossName)}</div><div style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">+${state.godMode ? 0 : coinsEarned} 🪙 • +${xpEarned} XP</div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:9px; margin-bottom:8px;"><canvas id="boss-chest-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div style="text-align:left;"><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.72rem; color:var(--cyan);">${lang === 'de' ? 'Gespeichert im Truhen-Inventar!' : 'Saved in Chest Inventory!'}</div></div></div>${setHTML}${catHTML}<button class="btn btn-green" style="width:100%;" onclick="closeBossVictoryAndFinish()">✅ ${lang === 'de' ? 'Weiter' : 'Continue'}</button></div>`, () => { drawChestPixelArt('boss-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('boss-set-cv', specialItem); if (catalystItem) drawItemPixelArt('boss-cat-cv', catalystItem); });
 }
+function closeBossVictoryAndFinish() { popModal(); finishBattleWindow(true); }
 function finishBattleWindow(won) {
   stopBossIdleLoop();
-  const finishedFloor = battleState.floor;
   battleState.active = false; battleState.busy = false; battleState.bossIntroCharging = false; activeBattleWindow = false; modalStack = [];
   document.getElementById('modal-backdrop')?.classList.remove('open');
-  state.lastBattleOutcome = { floor: finishedFloor, won };
+  state.lastBattleOutcome = { floor: state.selectedDungeon, won };
   save();
 }
 
 /* ==========================================================================
-   8. PIXEL-ART ENGINE (EINZIGARTIGE MODELLE + DUNKLE OUTLINES + GLANZKANTEN)
+   8. PIXEL-ART ENGINE (LEBENDIGE BOSS-ANIMATION, WAFFEN-KOPIE IN HAND & ALLE SLOTS)
    ========================================================================== */
 function drawItemPixelArt(canvasId, item, silhouette = false) {
-  const cv = document.getElementById(canvasId);
-  if (!cv) return;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, cv.width, cv.height);
-
-  const art = item.art || 'sword';
-  const rar = getRarityMeta(item.rarity);
-  const outline = '#050811';
-
-  const baseTone = item.bossSetColor || rar.hex || '#94a3b8';
-  const mainCol = silhouette ? '#1e293b' : baseTone;
-  const darkCol = silhouette ? '#0f172a' : '#334155';
-  const hiCol = silhouette ? '#334155' : '#f8fafc';
-  const woodCol = silhouette ? '#1e293b' : '#78350f';
-  const woodHi = silhouette ? '#334155' : '#b45309';
-  const goldCol = silhouette ? '#334155' : '#fbbf24';
-
-  const px = 4;
-  const p = (x, y, w, h, col) => {
-    ctx.fillStyle = col;
-    ctx.fillRect(Math.round(x * px), Math.round(y * px), Math.round(w * px), Math.round(h * px));
-  };
+  const cv = document.getElementById(canvasId); if (!cv) return;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, p = (x, y, w, h, col) => { ctx.fillStyle = silhouette ? '#1e293b' : col; ctx.fillRect(x * px, y * px, w * px, h * px); };
   const po = (x, y, w, h, col) => {
-    p(x - 1, y, 1, h, outline);
-    p(x + w, y, 1, h, outline);
-    p(x, y - 1, w, 1, outline);
-    p(x, y + h, w, 1, outline);
+    if (!silhouette) { ctx.fillStyle = '#05070c'; ctx.fillRect((x - 1) * px, y * px, px, h * px); ctx.fillRect((x + w) * px, y * px, px, h * px); ctx.fillRect(x * px, (y - 1) * px, w * px, px); ctx.fillRect(x * px, (y + h) * px, w * px, px); }
     p(x, y, w, h, col);
   };
+  const rar = getRarityMeta(item.rarity || 0), isSecret = item.rarity === 99;
+  const accent = item.bossSetColor || (isSecret ? '#e879f9' : rar.hex);
+  const bladeMain = isSecret ? '#f5d0fe' : (item.rarity >= 6 ? accent : '#e2e8f0');
+  const bladeEdge = isSecret ? '#38bdf8' : (item.rarity >= 5 ? '#fef08a' : '#94a3b8');
+  const wood = '#92400e', metal = item.bossSetColor || (isSecret ? '#c084fc' : '#64748b');
+  const artRaw = String(item.art || item.slot || '').toLowerCase();
+  const art =
+    (artRaw === 'cuirass' || artRaw === 'chestplate' || artRaw === 'chest' || artRaw === 'plate') ? 'armor' :
+    (artRaw === 'greaves' || artRaw === 'leggings' || artRaw === 'legs') ? 'pants' :
+    (artRaw === 'sabatons' || artRaw === 'shoes' || artRaw === 'boots') ? 'boots' :
+    (artRaw === 'helmet' || artRaw === 'greathelm') ? 'helm' : artRaw;
 
-  if (art === 'hood') {
-    po(6, 5, 12, 12, mainCol);
-    po(8, 12, 8, 5, outline);
-    p(7, 6, 10, 2, hiCol);
-    p(5, 16, 14, 3, darkCol);
-  } else if (art === 'helm') {
-    po(6, 4, 12, 13, mainCol);
-    p(11, 4, 2, 13, hiCol);
-    po(7, 10, 10, 3, outline);
-    p(11, 10, 2, 6, outline);
-    po(4, 15, 3, 4, darkCol);
-    po(17, 15, 3, 4, darkCol);
-  } else if (art === 'bonehelm') {
-    po(6, 6, 12, 11, mainCol);
-    po(3, 3, 4, 7, hiCol);
-    po(17, 3, 4, 7, hiCol);
-    p(8, 10, 3, 3, outline);
-    p(13, 10, 3, 3, outline);
-    p(9, 15, 6, 2, darkCol);
-  } else if (art === 'armor') {
-    po(5, 5, 14, 14, mainCol);
-    po(2, 5, 4, 6, darkCol);
-    po(18, 5, 4, 6, darkCol);
-    p(7, 6, 10, 2, hiCol);
-    p(10, 7, 4, 10, goldCol);
-    po(5, 16, 14, 3, goldCol);
-  } else if (art === 'pants') {
-    po(6, 4, 12, 5, darkCol);
-    po(6, 9, 5, 11, mainCol);
-    po(13, 9, 5, 11, mainCol);
-    p(7, 9, 2, 10, hiCol);
-    p(14, 9, 2, 10, hiCol);
-    p(6, 5, 12, 2, goldCol);
-  } else if (art === 'greaves') {
-    po(6, 3, 5, 8, mainCol);
-    po(13, 3, 5, 8, mainCol);
-    po(5, 11, 6, 9, darkCol);
-    po(13, 11, 6, 9, darkCol);
-    p(7, 4, 2, 14, hiCol);
-    p(14, 4, 2, 14, hiCol);
-    p(5, 18, 6, 2, goldCol);
-    p(13, 18, 6, 2, goldCol);
-  } else if (art === 'boots') {
-    po(6, 4, 5, 11, darkCol);
-    po(13, 4, 5, 11, darkCol);
-    po(5, 15, 7, 5, mainCol);
-    po(12, 15, 7, 5, mainCol);
-    p(6, 15, 5, 1, hiCol);
-    p(13, 15, 5, 1, hiCol);
-  } else if (art === 'dagger') {
-    po(11, 3, 2, 10, mainCol);
-    p(11, 3, 1, 9, hiCol);
-    po(8, 13, 8, 2, goldCol);
-    po(11, 15, 2, 5, woodCol);
-    po(10, 20, 4, 2, goldCol);
-  } else if (art === 'sword') {
-    po(11, 2, 2, 12, mainCol);
-    p(11, 2, 1, 11, hiCol);
-    po(7, 14, 10, 2, goldCol);
-    po(11, 16, 2, 5, woodCol);
-    po(10, 21, 4, 2, goldCol);
-  } else if (art === 'gsword') {
-    po(10, 1, 4, 14, mainCol);
-    p(11, 1, 1, 13, hiCol);
-    po(5, 15, 14, 2, goldCol);
-    po(10, 17, 4, 4, woodCol);
-    po(9, 21, 6, 2, goldCol);
-  } else if (art === 'hammer') {
-    po(5, 3, 14, 7, mainCol);
-    p(6, 4, 12, 2, hiCol);
-    po(11, 10, 2, 12, woodCol);
-    p(11, 10, 1, 11, woodHi);
-  } else if (art === 'morningstar') {
-    po(11, 15, 2, 7, woodCol);
-    p(12, 11, 1, 4, darkCol);
-    p(14, 9, 1, 3, darkCol);
-    po(12, 4, 6, 6, mainCol);
-    p(13, 5, 2, 2, hiCol);
-    p(11, 6, 1, 2, goldCol);
-    p(18, 6, 1, 2, goldCol);
-    p(14, 3, 2, 1, goldCol);
-    p(14, 10, 2, 1, goldCol);
-  } else if (art === 'bow') {
-    po(6, 3, 2, 18, woodCol);
-    po(8, 5, 2, 3, woodHi);
-    po(8, 16, 2, 3, woodHi);
-    po(10, 7, 2, 2, mainCol);
-    po(10, 15, 2, 2, mainCol);
-    p(6, 3, 1, 18, hiCol);
-  } else if (art === 'crossbow') {
-    po(11, 4, 2, 17, woodCol);
-    po(4, 6, 16, 3, mainCol);
-    p(5, 6, 14, 1, hiCol);
-    po(10, 12, 4, 3, goldCol);
-  } else if (art === 'spear') {
-    po(11, 2, 2, 2, hiCol);
-    po(10, 4, 4, 5, mainCol);
-    po(11, 9, 2, 13, woodCol);
-    po(9, 9, 6, 1, goldCol);
-  } else if (art === 'axe') {
-    po(11, 4, 2, 18, woodCol);
-    po(13, 4, 6, 9, mainCol);
-    p(17, 5, 2, 7, hiCol);
-    po(9, 6, 4, 5, darkCol);
-  } else if (art === 'blade') {
-    po(12, 2, 3, 4, hiCol);
-    po(10, 6, 4, 5, mainCol);
-    po(8, 11, 4, 4, darkCol);
-    po(7, 15, 8, 2, goldCol);
-    po(10, 17, 3, 4, woodCol);
-  } else if (art === 'dualsword') {
-    po(6, 3, 2, 13, mainCol);
-    po(4, 16, 6, 2, goldCol);
-    po(16, 3, 2, 13, hiCol);
-    po(14, 16, 6, 2, goldCol);
-  } else if (art === 'daggerbow') {
-    po(5, 3, 2, 18, woodCol);
-    po(13, 4, 2, 9, hiCol);
-    po(11, 13, 6, 2, goldCol);
-    po(13, 15, 2, 4, darkCol);
-  } else if (art === 'chainhammer') {
-    po(5, 3, 14, 6, mainCol);
-    po(11, 9, 2, 4, darkCol);
-    po(10, 13, 4, 3, goldCol);
-    po(11, 16, 2, 6, woodCol);
-  } else if (art === 'spearbow') {
-    po(5, 3, 2, 18, woodCol);
-    po(14, 2, 2, 19, hiCol);
-    po(12, 11, 6, 2, goldCol);
-  } else if (art === 'twinaxe') {
-    po(11, 2, 2, 20, woodCol);
-    po(4, 6, 7, 8, mainCol);
-    po(13, 6, 7, 8, mainCol);
-  } else if (art === 'magestaff') {
-    po(11, 8, 2, 14, woodCol);
-    po(8, 3, 8, 6, mainCol);
-    p(10, 4, 4, 3, hiCol);
-  } else if (art === 'assassinsdagger') {
-    po(10, 2, 4, 12, mainCol);
-    p(11, 3, 1, 10, hiCol);
-    po(7, 14, 10, 2, goldCol);
-    po(10, 16, 4, 5, darkCol);
-  } else if (art === 'ring') {
-    po(6, 6, 12, 12, mainCol);
-    po(9, 9, 6, 6, outline);
-    po(10, 4, 4, 3, hiCol);
-  } else if (art === 'rune') {
-    po(6, 4, 12, 16, darkCol);
-    po(8, 6, 8, 12, mainCol);
-    p(11, 8, 2, 8, hiCol);
-    p(9, 11, 6, 2, hiCol);
-  } else if (art === 'shield') {
-    po(5, 4, 14, 11, mainCol);
-    po(7, 15, 10, 4, darkCol);
-    po(10, 19, 4, 2, goldCol);
-    p(10, 7, 4, 7, hiCol);
-    p(7, 10, 10, 3, hiCol);
-  } else if (art === 'potion') {
-    po(9, 3, 6, 3, woodCol);
-    po(8, 6, 8, 3, goldCol);
-    po(5, 9, 14, 11, mainCol);
-    p(7, 11, 3, 6, hiCol);
-  } else if (art === 'amulet') {
-    po(10, 2, 4, 2, goldCol);
-    po(7, 4, 2, 5, goldCol);
-    po(15, 4, 2, 5, goldCol);
-    po(7, 9, 10, 10, mainCol);
-    p(9, 11, 4, 4, hiCol);
-  } else if (art === 'tome') {
-    po(5, 3, 14, 18, darkCol);
-    po(7, 5, 10, 14, mainCol);
-    p(11, 7, 2, 10, hiCol);
-    p(9, 11, 6, 2, goldCol);
-  } else if (art === 'lantern') {
-    po(9, 2, 6, 2, goldCol);
-    po(6, 5, 12, 13, darkCol);
-    po(8, 7, 8, 9, mainCol);
-    p(10, 8, 4, 5, hiCol);
-    po(5, 18, 14, 3, goldCol);
-  } else if (art === 'fang') {
-    po(6, 4, 12, 4, goldCol);
-    po(7, 8, 10, 5, mainCol);
-    po(9, 13, 6, 5, darkCol);
-    po(11, 18, 2, 3, hiCol);
-  } else if (art === 'catalyst') {
-    po(6, 5, 12, 14, mainCol);
-    po(9, 8, 6, 8, hiCol);
-    p(11, 3, 2, 2, goldCol);
-    p(11, 19, 2, 2, goldCol);
-  } else {
-    po(5, 5, 14, 14, mainCol);
-    p(7, 7, 4, 4, hiCol);
+  switch (art) {
+    case 'catalyst':
+      po(7, 3, 10, 18, accent); p(9, 5, 6, 14, '#f8fafc'); p(10, 7, 4, 10, accent);
+      p(11, 1, 2, 2, '#fef08a'); p(11, 21, 2, 2, '#fef08a'); break;
+    case 'hood':
+      po(6, 4, 12, 16, metal); p(8, 11, 8, 5, '#09070d'); p(9, 13, 2, 2, accent); p(13, 13, 2, 2, accent); break;
+    case 'bonehelm':
+      po(6, 4, 12, 14, '#f1f5f9'); p(4, 3, 3, 6, '#e2e8f0'); p(17, 3, 3, 6, '#e2e8f0');
+      p(8, 10, 3, 3, '#09070d'); p(13, 10, 3, 3, '#09070d'); p(9, 15, 6, 3, '#cbd5e1'); break;
+    case 'helm':
+      po(6, 4, 12, 14, metal); p(11, 2, 2, 16, accent); p(7, 10, 10, 3, '#09070d'); p(9, 11, 6, 1, accent); break;
+    case 'armor':
+      po(4, 5, 16, 14, metal); po(2, 5, 4, 6, accent); po(18, 5, 4, 6, accent);
+      p(10, 6, 4, 12, accent); p(7, 8, 10, 2, bladeEdge); break;
+    case 'pants':
+      po(5, 4, 14, 5, metal); po(5, 9, 5, 11, metal); po(14, 9, 5, 11, metal);
+      p(6, 15, 3, 4, accent); p(15, 15, 3, 4, accent); break;
+    case 'boots':
+      po(5, 5, 6, 10, metal); po(5, 14, 11, 5, accent); po(14, 10, 5, 9, metal);
+      p(6, 12, 4, 2, bladeEdge); break;
+    case 'dagger':
+      po(11, 3, 2, 11, bladeMain); po(8, 14, 8, 2, accent); po(11, 16, 2, 5, wood); break;
+    case 'sword':
+      po(11, 2, 2, 13, bladeMain); p(12, 2, 1, 13, bladeEdge); po(7, 15, 10, 2, accent); po(11, 17, 2, 5, wood); break;
+    case 'gsword':
+      po(10, 1, 4, 15, bladeMain); p(12, 1, 2, 15, accent); po(5, 16, 14, 2, accent); po(10, 18, 4, 5, wood); break;
+    case 'hammer':
+      po(11, 9, 2, 13, wood); po(5, 3, 14, 7, metal); p(5, 4, 2, 5, accent); p(17, 4, 2, 5, accent); break;
+    case 'morningstar':
+      po(11, 11, 2, 11, wood); po(7, 4, 10, 8, metal); p(11, 2, 2, 2, accent); p(5, 7, 2, 2, accent); p(17, 7, 2, 2, accent); break;
+    case 'bow':
+      po(6, 3, 2, 18, wood); po(8, 3, 8, 2, accent); po(8, 19, 8, 2, accent); p(16, 5, 2, 14, '#e2e8f0'); p(10, 12, 11, 2, bladeEdge); break;
+    case 'crossbow':
+      po(11, 6, 2, 16, wood); po(4, 5, 16, 3, accent); p(11, 2, 2, 6, bladeMain); break;
+    case 'spear':
+      po(11, 8, 2, 14, wood); po(10, 2, 4, 7, bladeMain); p(11, 1, 2, 2, accent); break;
+    case 'axe':
+      po(11, 5, 2, 17, wood); po(12, 3, 8, 10, bladeMain); p(18, 4, 2, 8, accent); break;
+    case 'blade':
+      po(10, 2, 3, 14, bladeMain); p(13, 4, 2, 10, accent); po(8, 16, 8, 2, '#334155'); po(11, 18, 2, 4, wood); break;
+    case 'dualsword':
+      po(6, 3, 2, 13, bladeMain); po(4, 16, 6, 2, accent); po(16, 3, 2, 13, bladeMain); po(14, 16, 6, 2, accent); break;
+    case 'daggerbow':
+      po(6, 4, 2, 16, accent); po(11, 3, 2, 12, bladeMain); po(9, 15, 6, 2, bladeEdge); break;
+    case 'chainhammer':
+      po(11, 13, 2, 9, wood); po(10, 10, 4, 3, '#94a3b8'); po(6, 3, 12, 7, metal); p(6, 4, 12, 2, accent); break;
+    case 'spearbow':
+      po(11, 2, 2, 20, bladeMain); po(5, 7, 14, 2, accent); p(5, 9, 2, 6, wood); p(17, 9, 2, 6, wood); break;
+    case 'twinaxe':
+      po(11, 2, 2, 20, wood); po(3, 5, 8, 11, bladeMain); po(13, 5, 8, 11, bladeMain); p(3, 6, 2, 9, accent); p(19, 6, 2, 9, accent); break;
+    case 'magestaff':
+      po(11, 8, 2, 14, wood); po(8, 2, 8, 7, accent); p(10, 4, 4, 3, '#fff'); break;
+    case 'assassinsdagger':
+      po(11, 2, 2, 14, '#1e293b'); p(11, 2, 1, 14, accent); po(7, 15, 10, 2, '#e879f9'); po(11, 17, 2, 5, '#0f172a'); break;
+    case 'ring':
+      po(6, 7, 12, 12, accent); p(9, 10, 6, 6, '#070c18'); p(10, 4, 4, 4, bladeEdge); break;
+    case 'rune':
+      po(6, 4, 12, 16, metal); p(11, 7, 2, 10, accent); p(8, 11, 8, 2, accent); break;
+    case 'shield':
+      po(5, 4, 14, 13, metal); po(7, 16, 10, 4, metal); p(11, 6, 2, 11, accent); p(7, 10, 10, 2, accent); break;
+    case 'potion':
+      po(9, 3, 6, 4, wood); po(6, 8, 12, 12, accent); p(8, 10, 8, 8, '#fff'); break;
+    case 'amulet':
+      po(10, 3, 4, 3, '#fbbf24'); po(7, 8, 10, 11, accent); p(10, 11, 4, 5, '#fff'); break;
+    case 'tome':
+      po(5, 4, 14, 16, accent); p(7, 6, 10, 12, '#f8fafc'); p(9, 9, 6, 6, metal); break;
+    case 'lantern':
+      po(10, 2, 4, 3, metal); po(6, 6, 12, 13, metal); p(8, 8, 8, 9, '#fef08a'); break;
+    case 'fang':
+      po(8, 4, 8, 6, '#f8fafc'); po(10, 10, 5, 6, '#e2e8f0'); po(12, 16, 3, 5, accent); break;
+    default:
+      po(6, 6, 12, 12, metal); p(9, 9, 6, 6, accent); break;
   }
 }
 
 function drawChestPixelArt(canvasId, chestArt = 'wood') {
   const cv = document.getElementById(canvasId); if (!cv) return;
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const pal = {
-    wood:    { body: '#92400e', lid: '#b45309', trim: '#fbbf24' },
-    steel:   { body: '#475569', lid: '#64748b', trim: '#e2e8f0' },
-    diamond: { body: '#0284c7', lid: '#38bdf8', trim: '#e0f2fe' },
-    vault:   { body: '#6d28d9', lid: '#8b5cf6', trim: '#fde047' },
-    monarch: { body: '#1e1b4b', lid: '#4338ca', trim: '#f0abfc' },
-    gold:    { body: '#b45309', lid: '#f59e0b', trim: '#fef08a' }
-  }[chestArt] || { body: '#92400e', lid: '#b45309', trim: '#fbbf24' };
-  const px = 4;
-  ctx.fillStyle = '#050811'; ctx.fillRect(3 * px, 5 * px, 18 * px, 15 * px);
-  ctx.fillStyle = pal.lid; ctx.fillRect(4 * px, 6 * px, 16 * px, 6 * px);
-  ctx.fillStyle = pal.body; ctx.fillRect(4 * px, 12 * px, 16 * px, 7 * px);
-  ctx.fillStyle = pal.trim; ctx.fillRect(4 * px, 11 * px, 16 * px, 2 * px); ctx.fillRect(10 * px, 10 * px, 4 * px, 5 * px);
+  const px = 4, p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c'); p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c'); p(x, y, w, h, col); };
+  const pal = { wood: ['#92400e', '#fbbf24'], steel: ['#475569', '#38bdf8'], diamond: ['#0284c7', '#a5f3fc'], vault: ['#581c87', '#facc15'], monarch: ['#1e1b4b', '#e879f9'], gold: ['#b45309', '#fef08a'] }[chestArt] || ['#92400e', '#fbbf24'];
+  po(3, 6, 18, 14, pal[0]); p(3, 11, 18, 2, pal[1]); p(6, 6, 2, 14, pal[1]); p(16, 6, 2, 14, pal[1]); po(10, 9, 4, 6, pal[1]);
 }
 
-function drawHeroPixelArt(canvasId) {
+function drawHeroPixelArt(canvasId = 'hero-canvas') {
   const cv = document.getElementById(canvasId); if (!cv) return;
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+  const px = 4, p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c'); p(x, y - 1, w, 1, '#05070c'); p(x, y + h, w, 1, '#05070c'); p(x, y, w, h, col); };
   const app = state.appearance || { hair: '#92400e', outfit: '#1e293b', trim: '#38bdf8' };
-  const eqHelm = state.inventory.find(i => i.uid === state.equipped.helm);
-  const eqChest = state.inventory.find(i => i.uid === state.equipped.chest);
-  const eqLegs = state.inventory.find(i => i.uid === state.equipped.legs);
-  const eqBoots = state.inventory.find(i => i.uid === state.equipped.boots);
-  const eqWeapon = state.inventory.find(i => i.uid === state.equipped.weapon);
-  const eqAcc = state.inventory.find(i => i.uid === state.equipped.accessory);
-  const px = 4;
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x * px), Math.round(y * px), Math.round(w * px), Math.round(h * px)); };
-  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#050811'); p(x + w, y, 1, h, '#050811'); p(x, y - 1, w, 1, '#050811'); p(x, y + h, w, 1, '#050811'); p(x, y, w, h, col); };
-  const rCol = (it, fb) => it ? (it.bossSetColor || getRarityMeta(it.rarity).hex) : fb;
+  const eq = {
+    helm: state.inventory.find(i => i.uid === state.equipped.helm),
+    chest: state.inventory.find(i => i.uid === state.equipped.chest),
+    legs: state.inventory.find(i => i.uid === state.equipped.legs),
+    boots: state.inventory.find(i => i.uid === state.equipped.boots),
+    weapon: state.inventory.find(i => i.uid === state.equipped.weapon),
+    accessory: state.inventory.find(i => i.uid === state.equipped.accessory)
+  };
+  const tierCol = (it, fb) => !it ? fb : (it.bossSetColor || (it.rarity === 99 ? '#e879f9' : getRarityMeta(it.rarity).hex));
+  const auraEl = document.getElementById('hero-aura');
+  if (auraEl) {
+    const hasSecret = Object.values(eq).some(it => it && it.rarity === 99), topRarity = Math.max(0, ...Object.values(eq).filter(Boolean).map(it => it.rarity === 99 ? 13 : it.rarity));
+    if (hasSecret || topRarity >= 5) { auraEl.classList.add('active'); auraEl.style.background = hasSecret ? 'radial-gradient(circle, rgba(232,121,249,0.75) 0%, rgba(56,189,248,0.35) 55%, transparent 75%)' : `radial-gradient(circle, ${getRarityMeta(topRarity).hex}88 0%, transparent 75%)`; }
+    else auraEl.classList.remove('active');
+  }
+  const legCol = eq.legs ? tierCol(eq.legs, '#334155') : app.outfit;
+  po(10, 24, 4, 9, legCol); po(18, 24, 4, 9, legCol);
+  const bootCol = eq.boots ? tierCol(eq.boots, '#0f172a') : '#0f172a';
+  po(9, 32, 6, 5, bootCol); po(18, 32, 6, 5, bootCol);
+  const chestCol = eq.chest ? tierCol(eq.chest, app.outfit) : app.outfit;
+  po(9, 14, 14, 10, chestCol);
+  if (eq.chest) { p(15, 15, 2, 8, '#f8fafc'); po(7, 14, 3, 4, chestCol); po(22, 14, 3, 4, chestCol); }
+  po(11, 5, 10, 9, '#fed7aa'); p(13, 8, 2, 2, '#09070d'); p(18, 8, 2, 2, '#09070d');
+  if (eq.helm) {
+    const hc = tierCol(eq.helm, app.trim); po(10, 2, 12, 5, hc);
+    if (eq.helm.art === 'bonehelm') { p(8, 2, 2, 4, '#f1f5f9'); p(22, 2, 2, 4, '#f1f5f9'); }
+    else p(15, 1, 2, 3, app.trim);
+  } else po(10, 2, 12, 4, app.hair);
+  if (eq.accessory) {
+    const ac = tierCol(eq.accessory, app.trim);
+    if (eq.accessory.art === 'shield') { po(4, 16, 6, 10, ac); p(6, 18, 2, 6, '#f8fafc'); }
+    else if (eq.accessory.art === 'catalyst') { po(5, 17, 4, 8, ac); p(6, 19, 2, 4, '#fff'); }
+    else { po(5, 20, 4, 4, ac); }
+  }
+  if (eq.weapon) {
+    const wc = tierCol(eq.weapon, app.trim);
+    const wBlade = eq.weapon.rarity === 99 ? '#f5d0fe' : (eq.weapon.rarity >= 6 ? wc : '#e2e8f0');
+    const wEdge = eq.weapon.rarity === 99 ? '#38bdf8' : (eq.weapon.rarity >= 5 ? '#fef08a' : '#94a3b8');
+    const wMetal = eq.weapon.bossSetColor || (eq.weapon.rarity === 99 ? '#c084fc' : '#64748b');
+    const wArt = String(eq.weapon.art || 'sword').toLowerCase();
 
-  po(11, 5, 10, 9, '#fed7aa');
-  p(13, 8, 2, 2, '#09070d'); p(17, 8, 2, 2, '#09070d');
-  if (eqHelm) {
-    const hc = rCol(eqHelm, app.trim);
-    if (eqHelm.art === 'hood') { po(10, 3, 12, 7, hc); p(10, 7, 2, 8, hc); p(20, 7, 2, 8, hc); }
-    else if (eqHelm.art === 'bonehelm') { po(10, 4, 12, 5, '#e2e8f0'); po(9, 1, 2, 4, '#f8fafc'); po(21, 1, 2, 4, '#f8fafc'); }
-    else { po(10, 3, 12, 5, hc); p(15, 2, 2, 3, '#fde047'); }
-  } else { po(10, 3, 12, 4, app.hair); }
-
-  const chestCol = rCol(eqChest, app.outfit);
-  po(10, 14, 12, 10, chestCol);
-  p(12, 15, 8, 2, app.trim);
-  if (eqChest && eqChest.rarity === 99) p(14, 17, 4, 4, '#e879f9');
-
-  const legCol = rCol(eqLegs, '#1e293b');
-  po(11, 24, 4, 7, legCol); po(17, 24, 4, 7, legCol);
-  const bootCol = rCol(eqBoots, '#0f172a');
-  po(10, 31, 5, 4, bootCol); po(17, 31, 5, 4, bootCol);
-
-  if (eqWeapon) {
-    const wc = rCol(eqWeapon, app.trim);
-    if (eqWeapon.art === 'bow' || eqWeapon.art === 'spearbow') { po(23, 8, 2, 18, '#b45309'); p(25, 9, 2, 16, wc); }
-    else if (eqWeapon.art === 'hammer' || eqWeapon.art === 'chainhammer') { po(24, 10, 2, 18, '#78350f'); po(21, 7, 8, 5, wc); }
-    else if (eqWeapon.art === 'axe' || eqWeapon.art === 'twinaxe') { po(24, 8, 2, 20, '#78350f'); po(26, 9, 4, 7, wc); }
-    else if (eqWeapon.art === 'dagger' || eqWeapon.art === 'assassinsdagger') { po(24, 14, 2, 10, wc); p(23, 21, 4, 2, '#fbbf24'); }
-    else { po(24, 4, 2, 22, wc); p(22, 21, 6, 2, '#fbbf24'); }
-  } else { po(24, 10, 2, 15, app.trim); }
-
-  if (eqAcc) {
-    const ac = rCol(eqAcc, '#38bdf8');
-    if (eqAcc.art === 'shield') { po(4, 14, 5, 10, ac); p(6, 16, 2, 6, '#f8fafc'); }
-    else { po(5, 18, 4, 4, ac); }
+    if (wArt === 'chainhammer') {
+      // Kopie des Ketten-Kriegshammers in der Hand (Kette + Hammerkopf)
+      po(25, 18, 2, 8, '#92400e');
+      p(25, 15, 2, 3, '#94a3b8');
+      p(24, 12, 2, 3, '#cbd5e1');
+      po(22, 5, 9, 6, wMetal);
+      p(22, 6, 9, 2, wc);
+      p(21, 6, 1, 4, wEdge);
+      p(31, 6, 1, 4, wEdge);
+    } else if (wArt === 'hammer') {
+      po(25, 13, 2, 14, '#92400e');
+      po(22, 6, 9, 7, wMetal);
+      p(22, 7, 2, 5, wc);
+      p(29, 7, 2, 5, wc);
+    } else if (wArt === 'morningstar') {
+      po(25, 15, 2, 12, '#92400e');
+      po(22, 8, 8, 7, wMetal);
+      p(25, 6, 2, 2, wc);
+      p(20, 11, 2, 2, wc);
+      p(30, 11, 2, 2, wc);
+    } else if (wArt === 'gsword') {
+      po(25, 3, 3, 18, wBlade);
+      p(27, 3, 1, 18, wc);
+      po(22, 21, 9, 2, wc);
+      po(25, 23, 3, 4, '#92400e');
+    } else if (wArt === 'dagger' || wArt === 'assassinsdagger') {
+      po(25, 11, 2, 9, wArt === 'assassinsdagger' ? '#1e293b' : wBlade);
+      p(26, 11, 1, 9, wc);
+      po(23, 20, 6, 2, wc);
+      po(25, 22, 2, 4, '#92400e');
+    } else if (wArt === 'bow' || wArt === 'daggerbow') {
+      po(24, 6, 2, 18, '#92400e');
+      p(26, 6, 4, 2, wc);
+      p(26, 22, 4, 2, wc);
+      p(30, 8, 1, 14, '#e2e8f0');
+      p(22, 14, 9, 2, wEdge);
+    } else if (wArt === 'crossbow') {
+      po(25, 12, 2, 13, '#92400e');
+      po(21, 11, 10, 2, wc);
+      p(25, 6, 2, 6, wBlade);
+    } else if (wArt === 'spear' || wArt === 'spearbow') {
+      po(25, 11, 2, 17, '#92400e');
+      po(24, 4, 4, 7, wBlade);
+      p(25, 2, 2, 2, wc);
+      if (wArt === 'spearbow') { p(22, 12, 8, 2, wc); }
+    } else if (wArt === 'axe' || wArt === 'twinaxe') {
+      po(25, 8, 2, 19, '#92400e');
+      po(26, 6, 5, 8, wBlade);
+      p(30, 7, 1, 6, wc);
+      if (wArt === 'twinaxe') { po(21, 12, 4, 7, wBlade); }
+    } else if (wArt === 'dualsword') {
+      po(24, 7, 2, 14, wBlade);
+      po(22, 21, 6, 2, wc);
+      po(28, 9, 2, 13, wBlade);
+      po(26, 22, 6, 2, wc);
+    } else if (wArt === 'magestaff') {
+      po(25, 11, 2, 16, '#92400e');
+      po(23, 5, 6, 6, wc);
+      p(25, 7, 2, 2, '#fff');
+    } else {
+      po(25, 5, 2, 16, wBlade);
+      p(26, 5, 1, 16, wEdge);
+      po(22, 21, 8, 2, wc);
+      po(25, 23, 2, 4, '#92400e');
+    }
   }
 }
 
 function drawEnemyPixelArt(canvasId, world, kind, silhouette = false, animSec = 0) {
   const cv = document.getElementById(canvasId); if (!cv) return;
   const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-  const c = silhouette ? '#1e293b' : (world ? world.color : '#ef4444');
-  const px = 4;
-  const p = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x * px), Math.round(y * px), Math.round(w * px), Math.round(h * px)); };
-  const po = (x, y, w, h, col) => { p(x - 1, y, 1, h, '#050811'); p(x + w, y, 1, h, '#050811'); p(x, y - 1, w, 1, '#050811'); p(x, y + h, w, 1, '#050811'); p(x, y, w, h, col); };
-  const bob = kind === 'boss' ? Math.round(Math.sin(animSec * 3.1) * 1.4) : 0;
+  const px = 4, p = (x, y, w, h, col) => { ctx.fillStyle = silhouette ? '#05070d' : col; ctx.fillRect(x * px, y * px, w * px, h * px); };
+  const po = (x, y, w, h, col) => {
+    if (!silhouette) { ctx.fillStyle = '#05070c'; ctx.fillRect((x - 1) * px, y * px, px, h * px); ctx.fillRect((x + w) * px, y * px, px, h * px); ctx.fillRect(x * px, (y - 1) * px, w * px, px); ctx.fillRect(x * px, (y + h) * px, w * px, px); }
+    p(x, y, w, h, col);
+  };
+  const col = (world && world.color) || '#ef4444';
+  const style = (world && world.bossStyle) || '';
 
   if (kind === 'boss') {
-    const eyeCol = silhouette ? '#0f172a' : '#fde047';
-    po(4, 4 + bob, 24, 24, c);
-    p(2, 1 + bob, 5, 7, '#f8fafc'); p(25, 1 + bob, 5, 7, '#f8fafc');
-    p(9, 11 + bob, 4, 4, eyeCol); p(19, 11 + bob, 4, 4, eyeCol);
-    p(10, 20 + bob, 12, 3, '#09070d');
+    const breath = Math.round(Math.sin(animSec * 4.2) * 1.4);
+    const armSwing = Math.round(Math.cos(animSec * 3.1) * 1.6);
+    const eyeGlow = Math.sin(animSec * 7.5) > 0 ? '#fde047' : '#ef4444';
+
+    if (style === 'skeleton_king') {
+      po(10, 4 + breath, 14, 11, '#f1f5f9');
+      p(8, 2 + breath, 3, 5, '#fbbf24'); p(16, 1 + breath, 2, 4, '#fbbf24'); p(23, 2 + breath, 3, 5, '#fbbf24');
+      p(12, 8 + breath, 3, 3, '#09070d'); p(19, 8 + breath, 3, 3, '#09070d');
+      p(13, 9 + breath, 1, 1, eyeGlow); p(20, 9 + breath, 1, 1, eyeGlow);
+      po(8, 15 + breath, 18, 12, '#334155');
+      po(4, 16 + armSwing, 4, 9, '#e2e8f0'); po(26, 16 - armSwing, 4, 9, '#e2e8f0');
+      po(28, 4 - armSwing, 3, 26, '#fbbf24');
+      po(11, 27, 5, 6, '#1e293b'); po(18, 27, 5, 6, '#1e293b');
+      return;
+    }
+    if (style === 'blood_knight') {
+      po(10, 5 + breath, 14, 10, '#991b1b');
+      p(16, 1 + breath, 2, 4, '#fca5a5');
+      p(12, 9 + breath, 10, 2, eyeGlow);
+      po(7, 15 + breath, 20, 13, '#7f1d1d');
+      po(4, 16 + armSwing, 3, 10, '#dc2626'); po(27, 16 - armSwing, 3, 10, '#dc2626');
+      po(29, 2 - armSwing, 3, 28, '#f87171');
+      po(11, 28, 5, 5, '#450a0a'); po(18, 28, 5, 5, '#450a0a');
+      return;
+    }
+    if (style === 'frost_monarch') {
+      po(10, 4 + breath, 14, 11, '#bae6fd');
+      p(8, 1 + breath, 3, 6, '#38bdf8'); p(23, 1 + breath, 3, 6, '#38bdf8');
+      p(12, 8 + breath, 3, 3, '#0f172a'); p(19, 8 + breath, 3, 3, '#0f172a');
+      p(13, 9 + breath, 1, 1, '#ffffff'); p(20, 9 + breath, 1, 1, '#ffffff');
+      po(7, 15 + breath, 20, 13, '#0284c7');
+      po(3, 13 + armSwing, 4, 12, '#7dd3fc'); po(27, 13 - armSwing, 4, 12, '#7dd3fc');
+      po(11, 28, 5, 5, '#0369a1'); po(18, 28, 5, 5, '#0369a1');
+      return;
+    }
+    if (style === 'ant_king') {
+      po(9, 4 + breath, 16, 11, '#3b0764');
+      p(7, 1 + breath, 3, 4, '#e879f9'); p(24, 1 + breath, 3, 4, '#e879f9');
+      p(11, 8 + breath, 4, 3, eyeGlow); p(19, 8 + breath, 4, 3, eyeGlow);
+      po(6, 15 + breath, 22, 13, '#581c87');
+      po(2, 17 + armSwing, 4, 11, '#c084fc'); po(28, 17 - armSwing, 4, 11, '#c084fc');
+      po(10, 28, 5, 5, '#2e1065'); po(19, 28, 5, 5, '#2e1065');
+      return;
+    }
+    if (style === 'dragon_emperor' || style === 'monarch_ashborn') {
+      po(9, 3 + breath, 16, 12, '#1e1b4b');
+      p(6, 1 + breath, 4, 6, col); p(24, 1 + breath, 4, 6, col);
+      p(12, 8 + breath, 3, 3, eyeGlow); p(19, 8 + breath, 3, 3, eyeGlow);
+      po(5, 15 + breath, 24, 14, '#312e81');
+      po(2, 12 + armSwing, 3, 14, col); po(29, 12 - armSwing, 3, 14, col);
+      po(10, 29, 6, 4, '#0f172a'); po(18, 29, 6, 4, '#0f172a');
+      return;
+    }
+    po(9, 4 + breath, 16, 11, col);
+    p(7, 2 + breath, 3, 5, '#fbbf24'); p(24, 2 + breath, 3, 5, '#fbbf24');
+    p(12, 8 + breath, 3, 3, '#09070d'); p(19, 8 + breath, 3, 3, '#09070d');
+    p(13, 9 + breath, 1, 1, eyeGlow); p(20, 9 + breath, 1, 1, eyeGlow);
+    po(6, 15 + breath, 22, 13, '#1e293b');
+    po(3, 16 + armSwing, 3, 10, col); po(28, 16 - armSwing, 3, 10, col);
+    po(10, 28, 5, 5, '#0f172a'); po(19, 28, 5, 5, '#0f172a');
     return;
   }
-  const map = {
-    skeleton:  () => { po(8, 5, 16, 12, '#e2e8f0'); p(11, 9, 3, 3, '#09070d'); p(18, 9, 3, 3, '#09070d'); po(10, 17, 12, 11, c); },
-    mutant:    () => { po(6, 6, 20, 22, c); p(10, 11, 3, 3, '#fef08a'); p(19, 11, 3, 3, '#fef08a'); },
-    slime:     () => { po(5, 12, 22, 15, c); p(9, 16, 3, 3, '#09070d'); p(20, 16, 3, 3, '#09070d'); },
-    serpent:   () => { po(7, 8, 18, 8, c); po(11, 16, 14, 6, c); po(6, 22, 14, 6, c); },
-    spider:    () => { po(9, 11, 14, 11, c); p(3, 14, 6, 2, c); p(23, 14, 6, 2, c); p(4, 20, 5, 2, c); p(23, 20, 5, 2, c); },
-    wyvern:    () => { po(8, 7, 16, 13, c); p(2, 10, 6, 7, '#f59e0b'); p(24, 10, 6, 7, '#f59e0b'); po(12, 20, 8, 8, c); },
-    gargoyle:  () => { po(7, 6, 18, 16, c); p(2, 8, 5, 9, '#94a3b8'); p(25, 8, 5, 9, '#94a3b8'); po(10, 22, 12, 6, c); },
-    maw:       () => { po(5, 6, 22, 21, '#311042'); p(8, 10, 16, 12, c); p(10, 13, 12, 6, '#f43f5e'); },
-    stalker:   () => { po(9, 4, 14, 24, c); p(11, 9, 10, 3, '#38bdf8'); },
-    construct: () => { po(6, 5, 20, 22, '#64748b'); p(10, 10, 12, 7, c); p(13, 12, 6, 3, '#fde047'); }
-  };
-  (map[kind] || map.skeleton)();
+
+  switch (kind) {
+    case 'skeleton': po(11, 6, 10, 10, '#f1f5f9'); p(13, 10, 2, 2, '#09070d'); p(17, 10, 2, 2, '#09070d'); po(11, 17, 10, 9, '#475569'); po(12, 26, 3, 6, '#e2e8f0'); po(17, 26, 3, 6, '#e2e8f0'); break;
+    case 'slime': po(7, 15, 18, 13, col); p(11, 19, 2, 3, '#09070d'); p(19, 19, 2, 3, '#09070d'); break;
+    case 'spider': po(11, 14, 10, 8, '#1e293b'); p(13, 17, 2, 2, col); p(17, 17, 2, 2, col); p(6, 18, 5, 2, col); p(21, 18, 5, 2, col); p(7, 22, 3, 7, col); p(22, 22, 3, 7, col); break;
+    case 'serpent': po(8, 18, 16, 9, col); po(18, 10, 9, 9, col); p(23, 13, 2, 2, '#fde047'); break;
+    case 'wyvern': po(10, 11, 12, 11, col); p(3, 12, 7, 6, '#475569'); p(22, 12, 7, 6, '#475569'); p(13, 14, 2, 2, '#fde047'); break;
+    case 'gargoyle': po(9, 7, 14, 12, '#475569'); p(7, 5, 3, 5, col); p(22, 5, 3, 5, col); p(12, 11, 2, 2, col); p(18, 11, 2, 2, col); po(10, 19, 12, 11, '#334155'); break;
+    case 'construct': po(8, 6, 16, 22, '#64748b'); p(12, 12, 8, 4, col); po(10, 28, 12, 4, '#334155'); break;
+    case 'stalker': po(10, 9, 12, 14, '#0f172a'); p(12, 13, 3, 2, col); p(17, 13, 3, 2, col); po(11, 23, 4, 8, col); po(17, 23, 4, 8, col); break;
+    case 'maw': po(7, 10, 18, 18, '#1e1b4b'); p(10, 16, 12, 7, col); p(11, 14, 2, 2, '#fff'); p(19, 14, 2, 2, '#fff'); break;
+    default: po(8, 9, 16, 18, col); p(11, 14, 3, 3, '#09070d'); p(18, 14, 3, 3, '#09070d'); po(10, 27, 4, 5, '#1e293b'); po(18, 27, 4, 5, '#1e293b'); break;
+  }
 }
 
 /* ==========================================================================
-   9. HAUPT-RENDERING & TAB-NAVIGATION
+   9. RENDER-PIPELINE & START
    ========================================================================== */
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + tabName)?.classList.add('active');
-  document.getElementById('nav-' + tabName)?.classList.add('active');
-  renderAll();
-}
-function applyStaticI18N() {
-  setTextIfExists('hdr-sub', t('sub')); setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest'));
-  setTextIfExists('lbl-habits-title', t('habitsTitle')); setTextIfExists('lbl-new-habit', t('newHabit')); setTextIfExists('lbl-rand-quest-title', t('randQuestTitle'));
-  setTextIfExists('lbl-rand-quest-sub', t('randQuestSub')); setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn'));
-  setTextIfExists('lbl-auto-equip', t('autoEquip')); setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn'));
-  setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn')); setTextIfExists('lbl-slot-helm', t('slotHelm')); setTextIfExists('lbl-slot-chest', t('slotChest'));
-  setTextIfExists('lbl-slot-legs', t('slotLegs')); setTextIfExists('lbl-slot-boots', t('slotBoots')); setTextIfExists('lbl-slot-weapon', t('slotWeapon'));
-  setTextIfExists('lbl-slot-accessory', t('slotAcc')); setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor'));
-  setTextIfExists('nav-lbl-quests', t('quests')); setTextIfExists('nav-lbl-char', t('char')); setTextIfExists('nav-lbl-dungeons', t('dungeons'));
-}
 function renderCharacter() {
   const lang = getLang(), stats = computeStats();
   setTextIfExists('char-lvl', state.level);
-  const needed = xpNeeded(state.level);
-  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LVL 150' : `${state.xp} / ${needed} XP`);
-  const xpBar = document.getElementById('xp-bar'); if (xpBar) xpBar.style.width = (state.level >= MAX_LEVEL ? 100 : Math.min(100, (state.xp / needed) * 100)) + '%';
+  const need = xpNeeded(state.level);
+  setTextIfExists('xp-text', state.level >= MAX_LEVEL ? 'MAX LVL (150)' : `${state.xp} / ${need} XP`);
+  const xpBar = document.getElementById('xp-bar');
+  if (xpBar) xpBar.style.width = state.level >= MAX_LEVEL ? '100%' : `${Math.min(100, (state.xp / need) * 100)}%`;
   setTextIfExists('char-streak-val', state.streak);
-  setTextIfExists('char-streak-boost', state.streak > 0 ? `+15% ${lang === 'de' ? 'Alle Stats aktiv' : 'All Stats active'}` : '+0% All Stats');
-  setTextIfExists('stat-hp', stats.hp); setTextIfExists('sub-hp', t('levelGrowth')); setTextIfExists('stat-def', stats.def);
-  setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`); setTextIfExists('stat-str', stats.str); setTextIfExists('sub-str', t('dmgStat'));
-  setTextIfExists('stat-agi', stats.agi); setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
-  setTextIfExists('inv-count', state.inventory.length); setTextIfExists('chest-inv-count', state.chestInventory.length);
+  setTextIfExists('char-streak-boost', stats.streakBoostPct > 0 ? `+${stats.streakBoostPct}% All Stats` : '+0% All Stats');
+  setTextIfExists('stat-hp', stats.hp); setTextIfExists('stat-def', stats.def); setTextIfExists('stat-str', stats.str); setTextIfExists('stat-agi', stats.agi);
+  setTextIfExists('sub-hp', t('levelGrowth')); setTextIfExists('sub-str', t('dmgStat'));
+  setTextIfExists('stat-res-label', `${stats.resistPct}${t('resistSuffix')}`); setTextIfExists('stat-dodge-label', `${stats.dodgePct}${t('dodgeSuffix')}`);
+  setTextIfExists('inv-count', state.inventory.length); setTextIfExists('chest-inv-count', (state.chestInventory || []).length);
   const setBox = document.getElementById('active-set-bonus-box');
-  if (setBox) { if (stats.setBonus) { setBox.style.display = 'block'; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`; } else setBox.style.display = 'none'; }
-  const auraEl = document.getElementById('hero-aura');
-  const eqItems = Object.values(state.equipped).map(uid => state.inventory.find(i => i.uid === uid)).filter(Boolean);
-  const highestRank = eqItems.reduce((mx, it) => Math.max(mx, it.rarity === 99 ? 13 : it.rarity), -1);
-  if (auraEl) {
-    if (state.godMode || highestRank >= 12) { auraEl.className = 'avatar-aura active'; auraEl.style.background = 'radial-gradient(circle, rgba(232,121,249,0.75), rgba(56,189,248,0.35), transparent 72%)'; }
-    else if (highestRank >= 8) { auraEl.className = 'avatar-aura active'; auraEl.style.background = 'radial-gradient(circle, rgba(251,191,36,0.65), transparent 72%)'; }
-    else if (highestRank >= 5) { auraEl.className = 'avatar-aura active'; auraEl.style.background = 'radial-gradient(circle, rgba(56,189,248,0.55), transparent 72%)'; }
-    else { auraEl.className = 'avatar-aura'; auraEl.style.background = 'transparent'; }
+  if (setBox) {
+    if (stats.setBonus) { setBox.style.display = 'block'; setBox.textContent = `👑 ${stats.setBonus[lang]} (4/4): +${stats.setBonus.bonus.hp}% HP, +${stats.setBonus.bonus.str}% STR, +${stats.setBonus.bonus.def}% DEF, +${stats.setBonus.bonus.agi}% AGI`; }
+    else setBox.style.display = 'none';
   }
-  ['helm', 'chest', 'legs', 'boots', 'weapon', 'accessory'].forEach(slot => {
-    const slotEl = document.getElementById('slot-' + slot), valEl = slotEl?.querySelector('.slot-val'), it = state.inventory.find(i => i.uid === state.equipped[slot]);
-    if (slotEl) slotEl.className = 'equip-slot ' + (it ? getRarityMeta(it.rarity).cls : '');
-    if (valEl) valEl.textContent = it ? tplName(it) : (lang === 'de' ? 'Leer' : 'Empty');
-    const icoId = 'slot-ico-' + slot;
-    if (it) drawItemPixelArt(icoId, it);
-    else { const cv = document.getElementById(icoId); if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+  const slotMap = { helm: 'lbl-slot-helm', chest: 'lbl-slot-chest', legs: 'lbl-slot-legs', boots: 'lbl-slot-boots', weapon: 'lbl-slot-weapon', accessory: 'lbl-slot-accessory' };
+  const labelMap = { helm: 'slotHelm', chest: 'slotChest', legs: 'slotLegs', boots: 'slotBoots', weapon: 'slotWeapon', accessory: 'slotAcc' };
+  Object.keys(slotMap).forEach(sl => {
+    setTextIfExists(slotMap[sl], t(labelMap[sl]));
+    const slotEl = document.getElementById('slot-' + sl), valEl = slotEl?.querySelector('.slot-val'), cvId = 'slot-ico-' + sl, cv = document.getElementById(cvId);
+    const eqItem = state.inventory.find(i => i.uid === state.equipped[sl]);
+    if (eqItem) {
+      const rar = getRarityMeta(eqItem.rarity);
+      if (valEl) { valEl.textContent = tplName(eqItem); valEl.style.color = rar.hex; }
+      if (slotEl) slotEl.style.borderColor = rar.hex;
+      if (cv) drawItemPixelArt(cvId, eqItem);
+    } else {
+      if (valEl) { valEl.textContent = lang === 'de' ? 'Leer' : 'Empty'; valEl.style.color = 'var(--muted)'; }
+      if (slotEl) slotEl.style.borderColor = 'var(--border)';
+      if (cv) { const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height); }
+    }
   });
   drawHeroPixelArt('hero-canvas');
 }
-function renderAll() {
-  applyStaticI18N();
-  setTextIfExists('coin-count', state.coins);
+
+function renderLabels() {
+  setTextIfExists('hdr-sub', t('sub')); setTextIfExists('nav-lbl-quests', t('quests')); setTextIfExists('nav-lbl-char', t('char')); setTextIfExists('nav-lbl-dungeons', t('dungeons'));
+  setTextIfExists('lbl-shop-btn', t('shopBtn')); setTextIfExists('lbl-daily-chest', t('dailyChest')); setTextIfExists('lbl-habits-title', t('habitsTitle'));
+  setTextIfExists('lbl-new-habit', t('newHabit')); setTextIfExists('lbl-rand-quest-title', t('randQuestTitle')); setTextIfExists('lbl-rand-quest-sub', t('randQuestSub'));
+  setTextIfExists('lbl-inv-btn', t('invBtn')); setTextIfExists('lbl-chest-inv-btn', t('chestInvBtn')); setTextIfExists('lbl-auto-equip', t('autoEquip'));
+  setTextIfExists('lbl-catalog-btn', t('catalogBtn')); setTextIfExists('lbl-forge-btn', t('forgeBtn')); setTextIfExists('lbl-bestiary-btn', t('bestiaryBtn'));
+  setTextIfExists('lbl-dungeon-path-title', t('pathTitle')); setTextIfExists('lbl-enter-floor', t('enterFloor')); setTextIfExists('coin-count', state.coins);
   const godBadge = document.getElementById('god-badge');
   if (godBadge) godBadge.style.display = state.godMode ? 'inline-flex' : 'none';
-  renderCharacter();
-  renderQuests();
-  renderDungeonPath();
+}
+
+function renderAll() { renderLabels(); renderQuests(); renderCharacter(); renderDungeonPath(); }
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.add('active');
+  document.getElementById('nav-' + tab)?.classList.add('active');
+  renderAll();
 }
 
 renderAll();
 setInterval(() => {
-  if (!battleState.busy && !animationLocked) {
-    state.habits.forEach(syncHabitWeekIfNeeded);
-    enforceStrictStreakRules(Date.now(), false);
-    renderQuests();
-  }
-}, 60000);
+  state.habits.forEach(syncHabitWeekIfNeeded);
+  const prevStreak = state.streak;
+  enforceStrictStreakRules(Date.now(), false);
+  if (prevStreak !== state.streak) save();
+  else { renderQuests(); renderCharacter(); }
+}, 30000);
