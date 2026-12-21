@@ -232,6 +232,13 @@ const TOP6_WHEEL_POOL = [
   { id: 'w_sec', rarity: 99, weight: 0.9,de: 'Geheimnis',    en: 'Secret' }
 ];
 
+const ARMOR_ROADMAP = [
+  { floors: '100–110', setKey: 'set_antares',  elem: 'lightning', de: 'Drachenkaiser-Set + Lightning Catalyst', en: 'Dragon Emperor Set + Lightning Catalyst' },
+  { floors: '111–125', setKey: 'set_abyss',    elem: 'darkness',  de: 'Abyss-Set + Dunkelheit Catalyst',      en: 'Abyss Set + Darkness Catalyst' },
+  { floors: '126–140', setKey: 'set_nebular',  elem: 'aether',    de: 'Nebular-Set + Äther Catalyst',         en: 'Nebular Set + Aether Catalyst' },
+  { floors: '141–150', setKey: 'set_ashborn',  elem: 'sunfire',   de: 'Monarchen-Set + Sonnenglut Catalyst',  en: 'Monarch Set + Sunfire Catalyst' }
+];
+
 const DUNGEON_WORLDS = [
   { min: 1,   max: 10,  de: 'Die Grabstätte',        en: 'The Catacombs',       color: '#cbd5e1', element: 'frost',     armorDropPct: 22, catalystDropPct: 14, weakArt: 'sword',           weakName: { de: 'Ritterschwert', en: 'Sword' },                         weakBonusPct: 30, bossStyle: 'skeleton_king',  mobs: [{ de: 'Kleines Magier-Skelett', en: 'Mini Mage Skeleton', kind: 'skeleton' }, { de: 'Riesen-Skelett', en: 'Giant Skeleton', kind: 'gargoyle' }, { de: 'Bogenschützen-Skelett', en: 'Archer Skeleton', kind: 'stalker' }], boss: { de: 'Skelettkönig Baruka', en: 'Skeleton King Baruka', kind: 'boss' } },
   { min: 11,  max: 20,  de: 'Die Apokalypse',        en: 'The Apocalypse',      color: '#4ade80', element: 'poison',    armorDropPct: 24, catalystDropPct: 14, weakArt: 'dagger',          weakName: { de: 'Giftdolch', en: 'Dagger' },                          weakBonusPct: 30, bossStyle: 'plague_behemoth',  mobs: [{ de: 'Großer Zombie-Mutant', en: 'Giant Zombie Mutant', kind: 'mutant' }, { de: 'Sporen-Schleim', en: 'Spore Slime', kind: 'slime' }, { de: 'Seuchen-Schlange', en: 'Blight Serpent', kind: 'serpent' }], boss: { de: 'Seuchen-Koloss Necros', en: 'Plague Behemoth Necros', kind: 'boss' } },
