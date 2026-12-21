@@ -1062,8 +1062,29 @@ function renderSelectedFloorSummary() {
     else postBox.style.display = 'none';
   } else postBox.style.display = 'none';
 }
-function advanceToNextFloor() { if (state.selectedDungeon < MAX_FLOOR) { state.selectedDungeon++; state.lastBattleOutcome = null; save(); } }
-function retreatFromFloor() { state.lastBattleOutcome = null; renderSelectedFloorSummary(); }
+function advanceToNextFloor() {
+  stopBossIdleLoop();
+  battleState.active = false;
+  battleState.busy = false;
+  battleState.bossIntroCharging = false;
+  activeBattleWindow = false;
+  if (state.selectedDungeon < MAX_FLOOR) {
+    const nextFloor = state.selectedDungeon + 1;
+    if (state.maxDungeon < nextFloor) state.maxDungeon = nextFloor;
+    state.selectedDungeon = nextFloor;
+    state.lastBattleOutcome = null;
+    save();
+  }
+}
+function retreatFromFloor() {
+  stopBossIdleLoop();
+  battleState.active = false;
+  battleState.busy = false;
+  battleState.bossIntroCharging = false;
+  activeBattleWindow = false;
+  state.lastBattleOutcome = null;
+  renderDungeonPath();
+}
 
 let battleState = { active: false, busy: false, bossIntroCharging: false, bossRevealed: true, floor: 1, world: null, isBoss: false, enemies: [], waveIdx: 0, playerHp: 100, playerMaxHp: 100 };
 let bossIdleRafId = null;
@@ -1329,8 +1350,8 @@ function openBossVictoryModal(bossName, floor, coinsEarned, xpEarned, chestEntry
   const lang = getLang(), rar = specialItem ? getRarityMeta(specialItem.rarity) : null, catRar = catalystItem ? getRarityMeta(catalystItem.rarity) : null, setDef = BOSS_ARMOR_SETS[floor];
   pushModal(lang === 'de' ? '🏆 BOSS BESIEGT' : '🏆 BOSS DEFEATED', `<div style="text-align:center;"><div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:6px;">👑 ${escapeHtml(bossName)} ${lang === 'de' ? 'besiegt!' : 'Defeated!'}</div><div style="background:#070c18; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; font-size:0.84rem; font-weight:800;"><span style="color:var(--gold);">+${state.godMode ? 0 : coinsEarned} 🪙</span> • <span style="color:var(--cyan);">+${xpEarned} XP</span></div><div style="display:flex; align-items:center; gap:10px; background:#070c18; border:1px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-chest-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:800; color:var(--gold);">${escapeHtml(chestEntry[lang] || chestEntry.de)}</div><div style="font-size:0.72rem; color:var(--muted);">${lang === 'de' ? 'Gespeichert im Truhen-Inventar!' : 'Saved in Chest Inventory!'}</div></div></div>${specialItem && rar ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${rar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-set-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:900; color:${rar.hex};">${escapeHtml(tplName(specialItem))}</div><div style="font-size:0.72rem; color:#e9d5ff;">${setDef ? escapeHtml(setDef[lang]) : 'Boss-Set'} • ⚔️ +${specialItem.str}</div></div></div>` : ''}${catalystItem && catRar ? `<div style="display:flex; align-items:center; gap:10px; background:#070c18; border:2px solid ${catRar.hex}; border-radius:12px; padding:10px; margin-bottom:10px; text-align:left;"><canvas id="boss-rew-cat-cv" width="96" height="96" style="width:48px; height:48px;"></canvas><div><div style="font-weight:900; color:${catRar.hex};">${escapeHtml(tplName(catalystItem))}</div><div style="font-size:0.72rem; color:#bae6fd;">✨ Second-Hit ${catalystItem.catalystPct}% • ⚔️ +${catalystItem.str}</div></div></div>` : ''}<button class="btn btn-green" style="width:100%;" onclick="closeBossVictoryAndFinish(${floor})">✅ ${lang === 'de' ? 'Weiter' : 'Continue'}</button></div>`, () => { drawChestPixelArt('boss-rew-chest-cv', chestEntry.chestArt || 'diamond'); if (specialItem) drawItemPixelArt('boss-rew-set-cv', specialItem); if (catalystItem) drawItemPixelArt('boss-rew-cat-cv', catalystItem); });
 }
-function closeBossVictoryAndFinish(floor) { stopBossIdleLoop(); battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor, won: true }; save(); }
-function finishBattleWindow(won) { stopBossIdleLoop(); battleState.active = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor: battleState.floor, won }; save(); }
+function closeBossVictoryAndFinish(floor) { stopBossIdleLoop(); battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor, won: true }; save(); }
+function finishBattleWindow(won) { stopBossIdleLoop(); battleState.active = false; battleState.busy = false; activeBattleWindow = false; modalStack = []; document.getElementById('modal-backdrop')?.classList.remove('open'); state.lastBattleOutcome = { floor: battleState.floor, won }; save(); }
 
 /* ==========================================================================
    8. HOCHAUFLÖSENDES PIXEL-ART SYSTEM (OUTLINES, TEXTUREN, BOSSE UNVERÄNDERT)
@@ -1345,7 +1366,7 @@ function drawItemPixelArt(canvasId, item, silhouette = false) {
   const col = silhouette ? '#334155' : (item.bossSetColor || (isSecret ? '#e879f9' : rar.hex));
   const shade = silhouette ? '#1e293b' : '#0f172a';
   const hi = silhouette ? '#64748b' : '#f8fafc';
-  const g = Math.max(24, Math.floor(cv.width / 4));
+  const g = Math.max(1, cv.width / 32);
   const p = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * g, y * g, w * g, h * g); };
   const po = (x, y, w, h, c) => {
     p(x - 1, y, 1, h, '#05070c'); p(x + w, y, 1, h, '#05070c');
